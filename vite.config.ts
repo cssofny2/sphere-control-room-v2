@@ -22,7 +22,10 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'charts', test: /node_modules[\/](recharts|d3-[^\/]+|victory-vendor)[\/]/, priority: 20 },
-            { name: 'three', test: /node_modules[\/]three[\/]/, priority: 20 },
+            { name: 'three-core', test: /node_modules[\/]three[\/]build[\/]three\.core\.js$/, priority: 30, includeDependenciesRecursively: false },
+            { name: 'three', test: /node_modules[\/]three[\/]build[\/]/, priority: 25, includeDependenciesRecursively: false },
+            { name: 'three-addons', test: /node_modules[\/]three[\/]examples[\/]/, priority: 20, includeDependenciesRecursively: false },
+            { name: 'icons', test: /node_modules[\/]lucide-react[\/]/, priority: 15, includeDependenciesRecursively: false },
             { name: 'react', test: /node_modules[\/](react|react-dom|scheduler)[\/]/, priority: 10 }
           ]
         }
