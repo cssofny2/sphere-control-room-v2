@@ -1,21 +1,15 @@
 import React, { memo, useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import WorkspaceHeader from './WorkspaceHeader';
-import LabOverview from './overview/LabOverview';
 import HelpDialog from './overview/HelpDialog';
 // The realistic WebGL lab loads on demand so three.js stays out of the main bundle.
 // The chunk also carries the audio engine (Foley) and the technician voice system, so none of it downloads until the 3D view is allowed to mount.
 import { useShallow } from 'zustand/react/shallow';
 import { dispatch, getLabState, initLabStores, onLabTransition, resetLabStores, useEnvironmentStore, useInstrumentStore, useLab } from './state/labStores';
 import { RunLibrary, SessionRestore } from './persistence/SessionUI';
-import { BundleImport } from './persistence/BundleUI';
-import ProtocolWorkspace from './protocol/ProtocolWorkspace';
 import { LOC1_FIELDS, toLoc1Csv, toLoc1Record } from './protocol/loc1';
-import { RunCompare } from './analysis/RunCompare';
 import { DIFFICULTIES, availableAt, difficultyHelp, isDifficulty } from './features/difficulty';
 import { createPortal } from 'react-dom';
-import { AnalyticsReport } from './analysis/AnalyticsReport';
-import { RunReviewCard } from './technician/RunReviewCard';
 import { Timeline, installTelemetry, useTelemetrySamples } from './features/Timeline';
 import { EmptyState, SaveImageButton, ShortcutsDialog, Sparkline } from './features/UiBits';
 import { ToastHost, toast } from './features/toast';
@@ -23,7 +17,6 @@ import { INITIAL_CHORD, isTypingTarget, stepHotkey } from './features/hotkeys';
 import { fmtNum } from './features/format';
 import { markerRadius, pointMarkers } from './features/pointMarkers';
 import { PageBoundary } from './features/PageBoundary';
-import { LearningPaths } from './curriculum/LearningPaths';
 import { fromTorr, fmtTemperature, getUnits } from './features/units';
 import { useUnits } from './features/useUnits';
 import { TemplatePicker } from './simulation/TemplatePicker';
@@ -31,13 +24,23 @@ import { installDisplaySettings } from './features/displaySettings';
 import { hashForPage, isEmbed, pageFromHash, shareUrl } from './features/route';
 import { installModalA11y } from './features/modalA11y';
 import { Announcer } from './features/Announcer';
-import { FieldAnalysis } from './spatial/FieldAnalysis';
 import { coverage as spatialCoverage } from './spatial/field';
 import { buildBundle, canonicalJson, sha256Hex } from './domain/bundle';
 import { COMMIT } from './siteInfo';
 import { createAutosave } from './persistence/autosave';
 import { MAX_RECORDS, mergeRecords } from './persistence/sessions';
 import type { KV } from './persistence/store';
+const LabOverview = lazy(() => import('./overview/LabOverview'));
+const ProtocolWorkspace = lazy(() => import('./protocol/ProtocolWorkspace'));
+const Scope = lazy(() => import('./features/ScopePanel'));
+const LdvPanel = lazy(() => import('./features/LdvPanel'));
+const LearningPaths = lazy(() => import('./curriculum/LearningPaths').then(m => ({ default: m.LearningPaths })));
+const AnalyticsReport = lazy(() => import('./analysis/AnalyticsReport').then(m => ({ default: m.AnalyticsReport })));
+const FieldAnalysis = lazy(() => import('./spatial/FieldAnalysis').then(m => ({ default: m.FieldAnalysis })));
+const RunCompare = lazy(() => import('./analysis/RunCompare').then(m => ({ default: m.RunCompare })));
+const RunReviewCard = lazy(() => import('./technician/RunReviewCard').then(m => ({ default: m.RunReviewCard })));
+const BundleImport = lazy(() => import('./persistence/BundleUI').then(m => ({ default: m.BundleImport })));
+const PlanBuilder = lazy(() => import('./PlanBuilder'));
 const Insights = lazy(() => import('./insights/Insights').then(m => ({ default: m.Insights })));
 const SettingsPage = lazy(() => import('./features/SettingsPage').then(m => ({ default: m.SettingsPage })));
 const ChangelogPage = lazy(() => import('./features/ChangelogPage').then(m => ({ default: m.ChangelogPage })));
@@ -46,14 +49,12 @@ const LabScene3D = lazy(() => import('./labscene/LabScene3D'));
 const EngineeringTwin3D = lazy(() => import('./engineering/EngineeringTwin3D'));
 const Schematic = lazy(() => import('./engineering/Schematic'));
 import { OVERVIEW_HELP } from './overview/overviewHelp';
-import PlanBuilder from './PlanBuilder';
 import { createIdentifier, createRunContract, captureSettings, MODEL_VERSION, type RunContract, type SimulationEvent } from './domain/run';
 import type { AcquisitionContract } from './domain/acquisition';
 import { buildAxisPlan, buildPointPlan, validateAxisSettings, type PlanIssue } from './simulation/plan';
 import { BASE_FREQUENCY, buildSweep, trueFrequency } from './simulation/model';
 import { failureMessage, fitTrace, measureTrace } from './simulation/measurement';
 import { summarizePositions } from './simulation/stats';
-import { paletteEntries, execute as executeAction } from './technician/actions';
 import { installLabSelectionSync } from './engineering/selection';
 import { APP_VERSION, AUTHOR, COPYRIGHT_LINE } from './siteInfo';
 import { EMPTY_OPERATOR, hasOperator, loadOperator, operatorFullName, operatorTag, sanitizeProfile, saveOperator } from './features/operator';
@@ -64,9 +65,7 @@ import { AlertGlyph, AlertStrip, PageAlert } from './features/AlertBadge';
 import { PAGE_ALERT_KEYS, worstAlert, type AlertKey } from './features/alerts';
 import { LabClock } from './features/LabClock';
 import { OperatorModal, OperatorWelcome } from './features/OperatorProfile';
-import LiveOperationWindow from './features/LiveOperationWindow';
-import LdvPanel from './features/LdvPanel';
-import Scope from './features/ScopePanel';
+const LiveOperationWindow = lazy(() => import('./features/LiveOperationWindow'));
 import './features/features.css';
 import { ScopePowerArt, StartupChecklist } from './features/StartupChecklist';
 import { CAM_PRESETS, ChamberViewControls, VIEW_MODES, type CamPreset, type ChamberViewId, type ViewMode } from './features/ChamberViewControls';
@@ -1541,7 +1540,7 @@ export default function MetrologyLab() {
             <label>Simulation level <select aria-label="Simulation difficulty" value={difficulty} onChange={e => chooseDifficulty(e.target.value)}>{DIFFICULTIES.map(level => <option key={level}>{level}</option>)}</select></label>
             <span>{difficultyHelp[difficulty]}</span>
           </div>
-          {!availableAt(difficulty, active) ? <div role="status" className="rounded border border-amber-700 p-3 text-sm">This workspace is not available at the {difficulty} level. Choose a higher level or return to the console.</div> : <>
+          {!availableAt(difficulty, active) ? <div role="status" className="rounded border border-amber-700 p-3 text-sm">This workspace is not available at the {difficulty} level. Choose a higher level or return to the console.</div> : <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading workspace…</div>}>
           {active === "dashboard" && (difficulty === "Beginner" ? <div className="space-y-4"><div className="beginner-card"><h1>Welcome to the simulator</h1><p>This is a simulation, not physical laboratory equipment. Use the Power button above to start, then open a guided learning path or ask the Copilot for help.</p><div><button className="chrome-button" onClick={() => navigate("learn")}>Open learning paths</button> <button className="chrome-button" onClick={() => navigate("copilot")}>Open Copilot</button></div><p>Change the simulation level above when you are ready for more instruments.</p></div><LatestChangesCard onOpenChangelog={() => navigate("changelog")} /></div> : <><PageAlert k="facility" name="Facility" onGo={navigate} /><Dashboard state={state} dispatch={dispatch} f0={f0} validationResult={validationResult} sweep={performSweep} HelpInfo={HelpInfo} onSaveOperator={saveProfile} onOpenChangelog={() => navigate("changelog")} /></>)}
           {active === "overview" && <LabOverview state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS, resolveHelp }} />}
           {active === "chamber" && <><PageAlert k={["chamber", "pumps", "stage"]} name="Chamber & stage" onGo={navigate} /><Chamber state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
@@ -1562,7 +1561,7 @@ export default function MetrologyLab() {
           {active === "notebook" && <LabNotebook state={state} dispatch={dispatch} validationResult={validationResult} f0={f0} />}
           {active === "faults" && <FaultInjector state={state} dispatch={dispatch} />}
           {active === "challenges" && <ChallengeMode state={state} dispatch={dispatch} HelpInfo={HelpInfo} />}
-          </>}
+          </Suspense>}
                   </PageBoundary>
         </section>
 
@@ -1855,7 +1854,7 @@ export default function MetrologyLab() {
       )}
 
       {operatorOpen && <OperatorModal operator={state.operator} onSave={p => { saveProfile(p); }} onClear={clearProfile} onClose={() => setOperatorOpen(false)} />}
-      <LiveOperationWindow onOpenPage={navigate} />
+      <Suspense fallback={null}><LiveOperationWindow onOpenPage={navigate} /></Suspense>
     </div>
   );
 }
@@ -1951,21 +1950,27 @@ function VnaCalibrationModal({ state, dispatch, close }) {
 
 function CommandPalette({ state, dispatch, close, performSweep, exportCsv, exportJson }) {
   const [query, setQuery] = useState("");
+  const [actionsMod, setActionsMod] = useState<typeof import('./technician/actions') | null>(null);
   const inputRef = useRef(null);
 
   useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => {
+    let alive = true;
+    import('./technician/actions').then(m => { if (alive) setActionsMod(m); });
+    return () => { alive = false; };
+  }, []);
 
   const ctx = { getState: () => state, dispatch, helpers: { performSweep, exportCsv, exportJson } };
-  const commands = paletteEntries(state).map(e => ({
+  const commands = actionsMod ? actionsMod.paletteEntries(state).map(e => ({
     label: e.disabled ? `${e.label} — ${e.reason}` : e.label,
     category: e.category, disabled: e.disabled, reason: e.reason,
     action: () => {
-      const r = executeAction(ctx, e.id);
+      const r = actionsMod.execute(ctx, e.id);
       if (r.status === "needs-confirmation") {
-        dispatch({ type: "SET_UI", patch: { confirmModal: { title: `Confirm: ${e.label}`, desc: r.text, onConfirm: () => { executeAction(ctx, e.id, {}, { confirmed: true }); dispatch({ type: "SET_UI", patch: { confirmModal: null } }); } } } });
+        dispatch({ type: "SET_UI", patch: { confirmModal: { title: `Confirm: ${e.label}`, desc: r.text, onConfirm: () => { actionsMod.execute(ctx, e.id, {}, { confirmed: true }); dispatch({ type: "SET_UI", patch: { confirmModal: null } }); } } } });
       } else if (r.status !== "started") dispatch({ type: "ALARM", text: `${e.label}: ${r.reason}`, severity: "warning" });
     },
-  }));
+  })) : [];
 
   const filtered = commands.filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
 
