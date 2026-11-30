@@ -15,11 +15,12 @@ import { buildSystem } from './persona';
 import { KNOWLEDGE } from './knowledge.generated';
 import { toolDefinitions } from './actions';
 import { runnerTools } from './taskRunner';
-import { capUsd, clientKey, createSpend, originAllowed } from './guards';
+import { capUsd, clientKey, createLimiter, createSpend, originAllowed } from './guards';
 
 const MAX_BODY = 64 * 1024, MAX_MESSAGES = 40, MAX_TEXT = 4000, MAX_TOOL_RESULTS_PER_TURN = 8, MAX_TOKENS = 350;
 const KB_TEXT = KNOWLEDGE.map(e => `## ${e.title}\n${e.text}`).join('\n\n');
 const TOOLS = runnerTools(toolDefinitions());
+const TOOLS_LEN = JSON.stringify(TOOLS).length;
 const TOOL_NAMES = new Set(TOOLS.map(t => t.name));
 
 type Env = Record<string, string | undefined>;
@@ -29,15 +30,6 @@ export type Deps = { env: Env; client: () => { messages: { stream(p: any): Strea
 const json = (status: number, body: unknown, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...extra } });
 
-// ——— best-effort per-instance limits (serverless instances are ephemeral; see PR notes for hard limits) ———
-const hits = new Map<string, number[]>();
-function rateLimited(key: string, now: number, perMin: number): boolean {
-  const arr = (hits.get(key) || []).filter(t => now - t < 60000);
-  if (arr.length >= perMin) { hits.set(key, arr); return true; }
-  arr.push(now); hits.set(key, arr);
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some(t => now - t < 60000)) hits.delete(k);
-  return false;
-}
 /** Validates and rebuilds the messages so only known fields reach the model. Returns an error string or the clean list. */
 export function cleanMessages(raw: unknown): { ok: true; messages: any[] } | { ok: false; error: string } {
   if (!Array.isArray(raw) || raw.length < 1 || raw.length > MAX_MESSAGES) return { ok: false, error: 'bad_messages' };
@@ -72,42 +64,55 @@ function costUsd(u: any, env: Env): number {
   return (inp + out + cr + cw) / 1e6;
 }
 
+function estimateUsd(messages: any[], snap: string, env: Env): number {
+  const pin = Number(env.TECHNICIAN_PRICE_IN_PER_MTOK) || 3, pout = Number(env.TECHNICIAN_PRICE_OUT_PER_MTOK) || 15;
+  const estInTokens = Math.ceil((KB_TEXT.length + TOOLS_LEN + snap.length + JSON.stringify(messages).length) / 4);
+  return (estInTokens * pin + MAX_TOKENS * pout) / 1e6;
+}
+
 export function createHandler(deps: Deps) {
-  const env = deps.env; const nowMs = deps.now || (() => Date.now()); const spend = createSpend();
+  const env = deps.env; const nowMs = deps.now || (() => Date.now());
+  const limited = createLimiter(), spend = createSpend();
   return async function handle(req: Request): Promise<Response> {
     if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' }, { allow: 'POST' });
     if (!originAllowed(req, env)) return json(403, { error: 'forbidden_origin' });
     if (!env.ANTHROPIC_API_KEY) return json(503, { error: 'no_key' });
     const len = Number(req.headers.get('content-length') || 0); if (len > MAX_BODY) return json(413, { error: 'too_large' });
     const perMin = Number(env.TECHNICIAN_RATE_PER_MIN) || 20;
-    if (rateLimited(clientKey(req), nowMs(), perMin)) return json(429, { error: 'rate_limited' }, { 'retry-after': '30' });
+    if (limited(clientKey(req), nowMs(), perMin)) return json(429, { error: 'rate_limited' }, { 'retry-after': '30' });
     const cap = capUsd(env.TECHNICIAN_DAILY_CAP_USD, 5);
-    const estimate = MAX_TOKENS * ((Number(env.TECHNICIAN_PRICE_OUT_PER_MTOK) || 15) / 1e6);
 
     let body: any; try { const text = await req.text(); if (text.length > MAX_BODY) return json(413, { error: 'too_large' }); body = JSON.parse(text); } catch { return json(400, { error: 'bad_json' }); }
     const cleaned = cleanMessages(body?.messages); if (cleaned.ok === false) return json(400, { error: cleaned.error });
     let snap = ''; try { snap = JSON.stringify(body?.snapshot ?? {}); } catch { snap = '{}'; } if (snap.length > 4000) return json(413, { error: 'snapshot_too_large' });
-    if (!spend.reserve(nowMs(), cap, estimate)) return json(503, { error: 'cap_reached' });
+    const estimate = estimateUsd(cleaned.messages, snap, env);
+    const lease = spend.acquire(nowMs(), cap, estimate);
+    if (!lease) return json(503, { error: 'cap_reached' });
 
     const system = [...buildSystem(KB_TEXT), { type: 'text' as const, text: `LIVE SNAPSHOT (the truth about the lab right now):\n${snap}` }];
-    const client = deps.client();
+    let client: { messages: { stream(p: any): StreamLike } };
+    try { client = deps.client(); } catch { lease.release(); return json(502, { error: 'upstream' }); }
     const enc = new TextEncoder();
+    let stream: StreamLike | null = null;
     const body$ = new ReadableStream({
       async start(controller) {
         const send = (o: unknown) => { try { controller.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`)); } catch { /* client already disconnected */ } };
-        let stream: StreamLike | null = null;
         req.signal?.addEventListener('abort', () => { try { stream?.abort?.(); } catch { /* ignore */ } });
         try {
           stream = client.messages.stream({ model: env.TECHNICIAN_MODEL || 'claude-sonnet-5-5', max_tokens: MAX_TOKENS, system, tools: TOOLS as any, messages: cleaned.messages });
           stream.on('text', d => send({ type: 'text', delta: d }));
           const final = await stream.finalMessage();
           for (const b of final.content) if (b.type === 'tool_use') send({ type: 'tool_use', id: b.id, name: b.name, input: b.input });
-          spend.settle(estimate, costUsd(final.usage, env));
+          lease.settle(costUsd(final.usage, env));
           send({ type: 'done', stop_reason: final.stop_reason || 'end_turn' });
         } catch (e) {
-          spend.settle(estimate, 0);
+          lease.release();
           const status = (e as any)?.status; send({ type: 'error', code: status === 429 ? 'rate_limited' : 'upstream', message: 'The AI service had a problem.' });
-        } finally { try { controller.close(); } catch { /* already closed */ } }
+        } finally { lease.release(); try { controller.close(); } catch { /* already closed */ } }
+      },
+      cancel() {
+        try { stream?.abort?.(); } catch { /* ignore */ }
+        lease.release();
       },
     });
     return new Response(body$, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-accel-buffering': 'no' } });

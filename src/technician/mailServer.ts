@@ -112,15 +112,17 @@ export function createMailHandler(deps: MailDeps) {
       case 'draft': {
         if (!env.ANTHROPIC_API_KEY || !deps.client) return json(503, { error: 'no_key' });
         const m = (await store.load()).find(x => x.id === String(b.id || '')); if (!m) return json(404, { error: 'not_found' });
-        const estimate = 0.02;
-        if (!spend.reserve(nowMs(), capUsd(env.TECHNICIAN_DAILY_CAP_USD, 5), estimate)) return json(503, { error: 'cap_reached' });
+        const lease = spend.acquire(nowMs(), capUsd(env.TECHNICIAN_DAILY_CAP_USD, 5), 0.02);
+        if (!lease) return json(503, { error: 'cap_reached' });
         let snap = ''; try { snap = JSON.stringify(b.snapshot ?? {}).slice(0, 3000); } catch { snap = '{}'; }
+        let charged = 0;
         try {
           const r = await deps.client().messages.create({ model: env.TECHNICIAN_MODEL || 'claude-sonnet-5-5', max_tokens: 400, system: `${DRAFT_SYSTEM}\n\nLIVE LAB SNAPSHOT: ${snap}`, messages: [{ role: 'user', content: `From: ${m.from}\nSubject: ${m.subject}\n\n${m.text}` }] });
-          const u = r.usage || {}; spend.settle(estimate, ((u.input_tokens || 0) * 3 + (u.output_tokens || 0) * 15) / 1e6);
+          const u = r.usage || {}; charged = ((u.input_tokens || 0) * 3 + (u.output_tokens || 0) * 15) / 1e6;
           const draft = r.content.filter((x: any) => x.type === 'text').map((x: any) => x.text).join('').replace(/[*_#`]/g, '').trim().slice(0, 1500);
           return draft ? json(200, { draft }) : json(502, { error: 'empty' });
-        } catch { spend.settle(estimate, 0); return json(502, { error: 'upstream' }); }
+        } catch { return json(502, { error: 'upstream' }); }
+        finally { lease.settle(charged); }
       }
       case 'send': {
         if (!canSend) return json(503, { error: 'send_not_configured' });

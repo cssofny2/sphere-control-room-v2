@@ -56,3 +56,28 @@ nowT += 86400000;
   assert.equal(G.capUsd('abc', 5), 5); assert.equal(G.capUsd('', 5), 5); assert.equal(G.capUsd(undefined, 5), 5); assert.equal(G.capUsd('-1', 5), 5); assert.equal(G.capUsd('Infinity', 5), 5); assert.equal(G.capUsd('2.5', 5), 2.5);
   nowT += 86400000; const { handler } = mk({ text: ['x'], usage: { input_tokens: 0, output_tokens: 1000000 } }, { ...env, TECHNICIAN_DAILY_CAP_USD: 'abc' });
   await read(await handler(req(good, { ip: '4.4.4.4' }))); await read(await handler(req(good, { ip: '4.4.4.5' }))); assert.equal((await handler(req(good, { ip: '4.4.4.6' }))).status, 503); console.log('PASS invalid spend cap falls back to the default'); }
+// CWE-362: concurrent requests reserve worst-case input+output spend before upstream starts, release on cancel/error, and cannot bypass rate limit via headers
+{ let started = 0; const release = [];
+  const slowClient = () => ({ messages: { stream() { started++; return { on() {}, finalMessage() { return new Promise(resolve => release.push(() => resolve({ content: [], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10 } }))); } }; } } });
+  const h = API.createHandler({ env: { ...env, TECHNICIAN_DAILY_CAP_USD: '0.1', TECHNICIAN_RATE_PER_MIN: '50' }, client: slowClient, now: () => nowT });
+  const batch = await Promise.all(Array.from({ length: 10 }, (_, i) => h(req(good, { ip: `10.0.0.${i}` }))));
+  const okRes = batch.filter(r => r.status === 200), capRes = batch.filter(r => r.status === 503);
+  assert.ok(okRes.length >= 1 && okRes.length <= 2, `only 1-2 concurrent requests fit under $0.10 cap (got ${okRes.length})`);
+  assert.equal(capRes.length, 10 - okRes.length);
+  const reads = okRes.map(r => read(r));
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(started, okRes.length, 'blocked concurrent requests never reach the upstream client');
+  while (release.length) release.shift()();
+  await Promise.all(reads);
+  assert.equal((await h(req(good, { ip: '10.0.1.1' }))).status, 200, 'settling low actual spend frees the reserved budget');
+  // rotating x-tech-session or prepending spoofed x-forwarded-for cannot bypass rate limit
+  const hLim = API.createHandler({ env: { ...env, TECHNICIAN_RATE_PER_MIN: '2' }, client: fake({ text: ['x'] }).client, now: () => nowT });
+  assert.equal((await hLim(req(good, { ip: '1.1.1.1, 198.51.100.9', headers: { 'x-tech-session': 'sess-a' } }))).status, 200);
+  assert.equal((await hLim(req(good, { ip: '2.2.2.2, 198.51.100.9', headers: { 'x-tech-session': 'sess-b' } }))).status, 200);
+  assert.equal((await hLim(req(good, { ip: '3.3.3.3, 198.51.100.9', headers: { 'x-tech-session': 'sess-c' } }))).status, 429);
+  // synchronous client throw releases reservation instead of leaking budget
+  let failOnce = true;
+  const flaky = API.createHandler({ env: { ...env, TECHNICIAN_DAILY_CAP_USD: '0.05' }, client: () => { if (failOnce) { failOnce = false; throw new Error('boom'); } return fake({ text: ['ok'] }).client(); }, now: () => nowT });
+  assert.equal((await flaky(req(good, { ip: '10.0.2.1' }))).status, 502);
+  assert.equal((await flaky(req(good, { ip: '10.0.2.2' }))).status, 200);
+  console.log('PASS concurrent spend cap reservation, error release, and rate-limit anti-bypass'); }

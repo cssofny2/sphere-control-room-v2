@@ -48,6 +48,11 @@ await ok('tts: upstream errors become 502, upstream 429 stays 429, and nothing l
   const bad = S.createTtsHandler({ env: { OPENAI_API_KEY: 'k' }, fetchImpl: async () => new Response('boom', { status: 500 }) }); const r = await bad(post({ text: 'hi.' })); assert.equal(r.status, 502); assert.deepEqual(await r.json(), { error: 'upstream' });
   assert.equal((await S.createTtsHandler({ env: { OPENAI_API_KEY: 'k' }, fetchImpl: async () => new Response('', { status: 429 }) })(post({ text: 'hi.' }))).status, 429);
   assert.equal((await S.createTtsHandler({ env: { OPENAI_API_KEY: 'k' }, fetchImpl: async () => { throw new Error('net'); } })(post({ text: 'hi.' }))).status, 502);
+  // upstream 500 must release its reservation so the spend cap is not leaked
+  let failFirst = true;
+  const leakCheck = S.createTtsHandler({ env: { ELEVENLABS_API_KEY: 'k', TECHNICIAN_TTS_DAILY_CAP_USD: '0.01' }, fetchImpl: async () => { if (failFirst) { failFirst = false; return new Response('err', { status: 500 }); } return mp3(); } });
+  assert.equal((await leakCheck(post({ text: 'x'.repeat(100) }, { ip: '3.3.3.1' }))).status, 502);
+  assert.equal((await leakCheck(post({ text: 'x'.repeat(100) }, { ip: '3.3.3.2' }))).status, 200);
 });
 
 // ——— client ———

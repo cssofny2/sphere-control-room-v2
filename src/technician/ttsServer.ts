@@ -8,7 +8,7 @@
 // Request:  GET  -> { enabled: boolean, provider?: 'elevenlabs' | 'openai' }
 //           POST { text: string } -> audio/mpeg, or { error } (429 busy, 400 bad request, 403 origin, 502 upstream, 501 not configured)
 // Same guards as the other endpoints: same-origin only, per-client rate limit, a daily spend cap, short bodies. Text and audio are never logged or stored.
-import { createLimiter, createSpend, clientKey, json, originAllowed, type Env } from './guards';
+import { capUsd, createLimiter, createSpend, clientKey, json, originAllowed, type Env } from './guards';
 
 const MAX_BODY = 2048, MAX_TEXT = 420;
 export type TtsDeps = { env: Env; fetchImpl?: typeof fetch; now?: () => number };
@@ -23,7 +23,7 @@ export function providerOf(env: Env): Provider | null { return env.ELEVENLABS_AP
 export function createTtsHandler(deps: TtsDeps) {
   const env = deps.env, nowMs = deps.now || (() => Date.now()), limited = createLimiter(), spend = createSpend();
   const doFetch = () => deps.fetchImpl || fetch;
-  const cap = () => Number(env.TECHNICIAN_TTS_DAILY_CAP_USD) > 0 ? Number(env.TECHNICIAN_TTS_DAILY_CAP_USD) : 2;
+  const cap = () => capUsd(env.TECHNICIAN_TTS_DAILY_CAP_USD, 2);
   const rate = () => Number(env.TECHNICIAN_TTS_RATE_PER_MIN) > 0 ? Number(env.TECHNICIAN_TTS_RATE_PER_MIN) : 24;
 
   async function synth(p: Provider, text: string, signal: AbortSignal): Promise<Response> {
@@ -52,15 +52,18 @@ export function createTtsHandler(deps: TtsDeps) {
     if (!text || text.length > MAX_TEXT) return json(400, { error: 'bad_text' });
     const now = nowMs();
     const estimate = text.length * USD_PER_CHAR[p];
-    if (limited(clientKey(req), now, rate()) || !spend.reserve(now, cap(), estimate)) return json(429, { error: 'busy' }, { 'retry-after': '30' });
+    if (limited(clientKey(req), now, rate())) return json(429, { error: 'busy' }, { 'retry-after': '30' });
+    const lease = spend.acquire(now, cap(), estimate);
+    if (!lease) return json(429, { error: 'busy' }, { 'retry-after': '30' });
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
+    let charged = 0;
     try {
       const r = await synth(p, text, ctl.signal);
       if (!r.ok) return json(r.status === 429 ? 429 : 502, { error: r.status === 429 ? 'busy' : 'upstream' });
       const audio = await r.arrayBuffer(); if (!audio.byteLength) return json(502, { error: 'upstream' });
-      spend.settle(estimate, estimate);
+      charged = estimate;
       return new Response(audio, { status: 200, headers: { 'content-type': 'audio/mpeg', 'cache-control': 'no-store', 'x-tts-provider': p } });
-    } catch { spend.settle(estimate, 0); return json(502, { error: 'upstream' }); }
-    finally { clearTimeout(timer); }
+    } catch { return json(502, { error: 'upstream' }); }
+    finally { lease.settle(charged); clearTimeout(timer); }
   };
 }

@@ -26,6 +26,15 @@ const prod = { VERCEL_ENV: 'production' };
   const lim = mk({ TECHNICIAN_LOOKUP_RATE_PER_MIN: '2' }); const r = []; for (let i = 0; i < 3; i++) r.push((await lim(req({ query: 'q' }, { ip: '3.3.3.3' }))).status); assert.deepEqual(r, [200, 200, 429]);
   const capH = mk({ TECHNICIAN_LOOKUP_DAILY_CAP_USD: '0.02' }); assert.equal((await capH(req({ query: 'q' }, { ip: '4.4.4.1' }))).status, 200); assert.equal((await capH(req({ query: 'q' }, { ip: '4.4.4.2' }))).status, 503);
   const bad = LS.createLookupHandler({ env: { ...prod, ANTHROPIC_API_KEY: 'k' }, client: () => ({ messages: { create: async () => { throw Object.assign(new Error('x'), { status: 500 }); } } }) }); assert.equal((await bad(req({ query: 'q' }, { ip: '5.5.5.5' }))).status, 502);
+  // concurrent lookups isolate per-request reservations and block bursts past the cap
+  let lookupCalls = 0; const lookupRelease = [];
+  const conc = LS.createLookupHandler({ env: { ...prod, ANTHROPIC_API_KEY: 'k', TECHNICIAN_LOOKUP_DAILY_CAP_USD: '0.03', TECHNICIAN_LOOKUP_RATE_PER_MIN: '20' }, client: () => ({ messages: { create: () => new Promise(res => { lookupCalls++; lookupRelease.push(() => res({ content: [{ type: 'text', text: 'ok' }], usage: { input_tokens: 10, output_tokens: 10 } })); }) } }), now: () => T0 });
+  const pending = Promise.all([conc(req({ query: 'a' }, { ip: '5.5.1.1' })), conc(req({ query: 'b' }, { ip: '5.5.1.2' })), conc(req({ query: 'c' }, { ip: '5.5.1.3' }))]);
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(lookupCalls, 1, 'concurrent lookup burst past cap never reaches upstream');
+  while (lookupRelease.length) lookupRelease.shift()();
+  const concStatuses = (await pending).map(r => r.status).sort();
+  assert.deepEqual(concStatuses, [200, 503, 503]);
   console.log('PASS look-up endpoint: web search, https-only sources, origin, size, rate and spend limits'); }
 
 // ——— inbound mail ———
