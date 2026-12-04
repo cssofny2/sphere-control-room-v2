@@ -42,7 +42,7 @@ function BootScreen({ p }: { p: number }) {
   const tests = ['Acquisition ADC', 'Timebase PLL', 'Trigger system', 'Probe interfaces', 'Display'];
   return (
     <div className="sx-boot" role="status" aria-label="Oscilloscope starting up">
-      <div className="sx-boot-logo">TEKTRONIX</div><div className="sx-boot-sub">5 SERIES MSO · 1 GHz · 12-bit</div>
+      <div className="sx-boot-logo">TELEDYNE LECROY</div><div className="sx-boot-sub">WAVESURFER 4104HD · 1 GHz · 12-bit · 4 CH</div>
       <ul>{tests.map((t, i) => <li key={t} className={p > (i + 1) / (tests.length + 0.5) ? 'ok' : ''}><span>{p > (i + 1) / (tests.length + 0.5) ? '✓' : '…'}</span>{t}</li>)}</ul>
       <div className="sx-boot-bar"><i style={{ width: `${Math.round(p * 100)}%` }} /></div>
     </div>
@@ -115,7 +115,7 @@ export const Scope = memo(function Scope({ HelpInfo }: { HelpInfo: any }) {
     img.onload = () => {
       const cv = document.createElement('canvas'); cv.width = 1000; cv.height = 560; const g = cv.getContext('2d'); if (!g) return;
       g.fillStyle = '#02060a'; g.fillRect(0, 0, 1000, 560); g.drawImage(img, 0, 0, 1000, 500);
-      g.fillStyle = '#9fd3f0'; g.font = '14px ui-monospace,monospace'; g.fillText(`SPHERE Tektronix 5 Series MSO  ·  ${stamp}${who ? `  ·  operator ${who}` : ''}  ·  ${fmtT(sc.timebase * 1e-6)}/div`, 12, 530);
+      g.fillStyle = '#9fd3f0'; g.font = '14px ui-monospace,monospace'; g.fillText(`SPHERE Teledyne LeCroy WaveSurfer 4104HD  ·  ${stamp}${who ? `  ·  operator ${who}` : ''}  ·  ${fmtT(sc.timebase * 1e-6)}/div`, 12, 530);
       cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `sphere-scope-${stamp.replace(/[: ]/g, '-')}.png`; a.click(); window.setTimeout(() => URL.revokeObjectURL(a.href), 3000); setSaved(`Saved ${stamp}`); dispatch({ type: 'EVENT', text: 'Oscilloscope screen saved as PNG.', level: 'info', subsystem: 'SCOPE' }); }, 'image/png');
     };
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml.includes('xmlns=') ? xml : xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}`;
@@ -126,7 +126,7 @@ export const Scope = memo(function Scope({ HelpInfo }: { HelpInfo: any }) {
     <div className="space-y-4 sx-root">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold flex items-center">Tektronix 5 Series MSO — Oscilloscope <HelpInfo termKey="scope" /></h1>
+          <h1 className="text-xl font-bold flex items-center">Teledyne LeCroy WaveSurfer 4104HD — Oscilloscope <HelpInfo termKey="scope" /></h1>
           <p className="mt-1 text-sm text-zinc-400 max-w-3xl">A window onto the raw electrical and vibration signals of the experiment. Each channel is wired to one real signal in the lab, so what you see changes when you change the lab.</p>
         </div>
         <div className="flex items-center gap-2"><AlertBadge info={alert} showIdle name="Oscilloscope" /><LabClock variant="block" sim={full.facility?.simulationTime} /></div>

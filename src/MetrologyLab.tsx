@@ -18,14 +18,14 @@ const LIMIT_MM = 35.0;
 const WARMUP_SECONDS = 15;
 
 const GLOSSARY = {
-  sphere: { title: "S.P.H.E.R.E.", desc: "Standardized Precision Housing for Experimental Resonance Evaluation. A rigorously controlled environment designed to isolate variables affecting resonant measurements." },
+  sphere: { title: "S.P.H.E.R.E.", desc: "Spatial Positioning Harmonic Empirical Resonance Experiment. An open experimental metrology program testing whether a controlled hollow copper sphere exhibits a reproducible location-associated resonance change." },
   location_variable: { title: "Location Variable", desc: "The core hypothesis being tested: that a test object's specific spatial coordinates (X, Y, Z) within a defined environment systematically alters its measured physical properties, such as resonance." },
-  vna: { title: "Keysight E5080B VNA", desc: "Vector Network Analyzer. An instrument used to measure network parameters. Here, it measures the S11 reflection coefficient to identify precise resonant frequencies via an RF coupling fixture." },
+  vna: { title: "Keysight E5080B VNA", desc: "Vector Network Analyzer (2- or 4-port; low-frequency option 9 kHz to 4.5 GHz). Measures complex S11 reflection and S21 transmission to characterize sphere, probe, and fixture response." },
   s11: { title: "S11 (Reflection Coefficient)", desc: "Represents how much power is reflected from the antenna/probe. A sharp 'dip' indicates power is being absorbed and resonating within the test sphere." },
   span: { title: "Frequency Span", desc: "The width of the frequency range being swept by the VNA. A narrower span provides higher resolution around a specific resonance point." },
-  ldv: { title: "Polytec PSV-500 LDV", desc: "3D Scanning Laser Doppler Vibrometer. Uses interferometry of a reflected laser beam to measure mechanical displacement (vibration) of the sphere surface at sub-picometer resolutions." },
-  clock: { title: "SRS FS725 Rubidium Clock", desc: "A highly stable atomic frequency standard providing a precise 10 MHz reference signal to all instruments, ensuring internal clocks do not drift." },
-  scope: { title: "Tektronix 5 Series MSO", desc: "Mixed Signal Oscilloscope. Used here to monitor raw time-domain waveforms, trigger signals, and characterize ambient environmental noise." },
+  ldv: { title: "Polytec PSV-500-3D-HV LDV", desc: "3D Scanning Laser Doppler Vibrometer (up to 25 MHz; current alternative VibroScan QTec Xtra 3D up to 32 MHz). Uses non-contact laser interferometry to measure surface vibration and mode shapes." },
+  clock: { title: "SRS FS725 Rubidium Clock", desc: "Stanford Research Systems FS725 10 MHz Rubidium frequency reference (<6 min to lock, <7 min to 1e-9) with optional external 1 PPS disciplining and holdover monitoring." },
+  scope: { title: "Teledyne LeCroy WaveSurfer 4104HD", desc: "Four-channel 1 GHz, 12-bit oscilloscope (5 GS/s on 2 ch, 2.5 GS/s on 4 ch) for excitation verification, transient recording, and channel-coherence checks." },
   chamber: { title: "Thermal-Vacuum Chamber", desc: "A custom enclosure isolating the experiment from air mass loading, thermal fluctuations, and acoustic noise." },
   faraday_cage: { title: "Faraday Cage", desc: "A grounded metallic shield surrounding the experiment. It blocks external electromagnetic interference (EMI) and radio frequency (RF) noise." },
   vibration_platform: { title: "Active Vibration Isolation", desc: "Pneumatic or piezoelectric dampeners that decouple the optical table from floor vibrations (seismic, footsteps, HVAC)." },
@@ -2055,7 +2055,7 @@ function Scope({ state, dispatch, HelpInfo }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold flex items-center">Tektronix 5 Series MSO Hardware Front Panel <HelpInfo termKey="scope" /></h1>
+        <h1 className="text-xl font-bold flex items-center">Teledyne LeCroy WaveSurfer 4104HD Oscilloscope Front Panel <HelpInfo termKey="scope" /></h1>
         <p className="mt-1 text-sm text-zinc-400">Mixed signal oscilloscope simulation featuring physical-grade screen graphics, channel inputs, and timebase knob controls.</p>
       </div>
 

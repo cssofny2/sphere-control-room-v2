@@ -75,6 +75,42 @@ export function toLoc1Record(record: Record<string, any>, index: number, configu
   };
 }
 
+export const WHITEPAPER_VERSION = '1.0';
+export const WHITEPAPER_DATE = '2026-10-22';
+export const WHITEPAPER_URL = 'https://spheredesci.org/whitepaper/';
+export const WHITEPAPER_DOI = '10.5281/zenodo.23583932';
+
+export const WHITEPAPER_SCHEMA_ID = 'SPHERE-WP-v1.0-export';
+export const WHITEPAPER_SCHEMA_VERSION = '1.0';
+
+/** Minimum CSV/JSON export fields specified in Whitepaper v1.0 Section 3.4. */
+export const WHITEPAPER_EXPORT_FIELDS = [
+  'experiment_id',
+  'run_id',
+  'artifact_id',
+  'coded_position',
+  'timestamp_utc',
+  'monotonic_time',
+  'instrument_id',
+  'calibration_id',
+  'acquisition_configuration_hash',
+  'frequency_hz',
+  'frequency_standard_uncertainty_hz',
+  'reference_frequency_hz',
+  'frequency_ratio',
+  'temperature_K',
+  'pressure_Pa',
+  'drive_amplitude',
+  'clock_lock_status',
+  'external_reference_status',
+  'quality_flags',
+  'raw_record_hash',
+  'analysis_version',
+] as const;
+
+export type WhitepaperExportField = typeof WHITEPAPER_EXPORT_FIELDS[number];
+export type WhitepaperExportRecord = Record<WhitepaperExportField, string | number | boolean | null>;
+
 export function toLoc1Csv(rows: readonly Loc1Record[]): string {
   const quote = (value: string | number | boolean | null): string => {
     const raw = value === null ? '' : String(value);
@@ -83,3 +119,75 @@ export function toLoc1Csv(rows: readonly Loc1Record[]): string {
   };
   return [LOC1_FIELDS.map(quote).join(','), ...rows.map(row => LOC1_FIELDS.map(field => quote(row[field])).join(','))].join('\n');
 }
+
+/** Map a simulator record to the Whitepaper v1.0 Section 3.4 minimum export schema without fabricating unmeasured values. */
+export function toWhitepaperRecord(
+  record: Record<string, any>,
+  index: number,
+  configurationHash: string,
+  rawRecordHash: string | null = null,
+  experimentId = 'SPHERE-SIM-LOC1'
+): WhitepaperExportRecord {
+  const contract = record.contract || {};
+  const f0 = finite(record.resonance);
+  const fRef = finite(record.referenceFrequencyHz);
+  const tempC = finite(record.temp);
+  const pressureTorr = finite(record.pressure);
+  const timestamp = typeof record.timestamp === 'string' && !Number.isNaN(Date.parse(record.timestamp))
+    ? new Date(record.timestamp).toISOString()
+    : null;
+  const flags: string[] = [];
+  if (record.dataOrigin !== 'imported') flags.push('synthetic');
+  if (record.valid === false || record.excluded) flags.push('invalid');
+  if (record.fit && record.fit.ok === false) flags.push('fit_failed');
+  if (record.clockLocked === false) flags.push('clock_unlocked');
+  if (record.clockHoldover === true) flags.push('clock_holdover');
+
+  const clockLockStatus = record.clockLocked === true
+    ? (record.clockHoldover === true ? 'HOLDOVER' : 'LOCKED')
+    : record.clockLocked === false ? 'UNLOCKED' : 'UNKNOWN';
+  const externalRefStatus = record.clockHoldover === true
+    ? 'HOLDOVER_1PPS_LOST'
+    : record.externalRef === true
+      ? 'DISCIPLINED_1PPS'
+      : record.externalRef === false
+        ? 'FREE_RUNNING'
+        : 'UNREPORTED';
+
+  return {
+    experiment_id: typeof record.experimentId === 'string' ? record.experimentId : experimentId,
+    run_id: typeof record.runId === 'string' ? record.runId : `run-${index + 1}`,
+    artifact_id: typeof record.artifactId === 'string' ? record.artifactId : null,
+    coded_position: typeof record.codedPosition === 'string' ? record.codedPosition : null,
+    timestamp_utc: timestamp,
+    monotonic_time: finite(contract.simulationTime) ?? finite(record.simulationTime) ?? null,
+    instrument_id: typeof record.instrumentId === 'string' ? record.instrumentId : 'KEYSIGHT-E5080B-SIM',
+    calibration_id: typeof record.calibrationId === 'string' ? record.calibrationId : null,
+    acquisition_configuration_hash: configurationHash || null,
+    frequency_hz: f0,
+    frequency_standard_uncertainty_hz: finite(record.uncertaintyHz),
+    reference_frequency_hz: fRef,
+    frequency_ratio: f0 !== null && fRef !== null && fRef > 0 ? Number((f0 / fRef).toFixed(12)) : null,
+    temperature_K: tempC === null ? null : Number((tempC + 273.15).toFixed(4)),
+    pressure_Pa: pressureTorr === null ? null : Number((pressureTorr * 133.322368).toFixed(6)),
+    drive_amplitude: finite(record.driveAmplitude),
+    clock_lock_status: clockLockStatus,
+    external_reference_status: externalRefStatus,
+    quality_flags: flags.join(';'),
+    raw_record_hash: rawRecordHash,
+    analysis_version: typeof record.modelVersion === 'string' ? record.modelVersion : 'sphere-teaching-model-v2',
+  };
+}
+
+export function toWhitepaperCsv(rows: readonly WhitepaperExportRecord[]): string {
+  const quote = (value: string | number | boolean | null): string => {
+    const raw = value === null ? '' : String(value);
+    const text = /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  return [
+    WHITEPAPER_EXPORT_FIELDS.map(quote).join(','),
+    ...rows.map(row => WHITEPAPER_EXPORT_FIELDS.map(field => quote(row[field])).join(',')),
+  ].join('\n');
+}
+

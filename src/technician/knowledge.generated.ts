@@ -216,9 +216,11 @@ export const KNOWLEDGE: KBEntry[] = [
    "goal",
    "hypothesis",
    "location variable",
-   "what is this"
+   "what is this",
+   "whitepaper",
+   "doi"
   ],
-  "text": "S.P.H.E.R.E. stands for Standardized Precision Housing for Experimental Resonance Evaluation. It is a tightly controlled environment built to isolate the variables that affect resonant measurements. The simulated lab measures how a test sphere's resonance changes when its position (X, Y, Z) inside the chamber changes."
+  "text": "S.P.H.E.R.E. stands for Spatial Positioning Harmonic Empirical Resonance Experiment. It is an open experimental metrology program (proposal stage, no measurement results yet) testing whether a controlled hollow copper sphere exhibits a reproducible location-associated resonance change relative to a stationary reference sphere. The Version 1.0 whitepaper (October 22, 2026) is published at spheredesci.org/whitepaper and archived under Zenodo DOI 10.5281/zenodo.23583932, alongside the live OSF Protocol LOC-1 preregistration."
  },
  {
   "id": "project.the-location-variable-hypothesis",
@@ -232,7 +234,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "coordinates",
    "why move the stage"
   ],
-  "text": "The core hypothesis is that a test object's spatial coordinates inside a defined environment systematically change its measured physical properties, such as resonant frequency. To test that, the stage moves the sphere to many known positions and the network analyzer records the resonance at each one. Temperature, pressure, RF noise, vibration and clock drift are controlled or modelled so that any remaining shift can be tied to position."
+  "text": "The core hypothesis (inspired by the Bashar material, treated strictly as a speculative testable question rather than established physics) asks whether moving a controlled copper sphere between specified positions (0.40 m center-to-center A/B separation) produces a repeatable resonance change above 230 kHz relative to a stationary reference sphere. In the simulator, temperature, pressure, RF noise, vibration and clock drift are controlled or modelled so students can separate conventional confounds from any residual."
  },
  {
   "id": "project.what-equipment-is-in-the-lab",
@@ -246,7 +248,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "list",
    "hardware"
   ],
-  "text": "The legacy teaching simulator includes a Rubidium clock, VNA, LDV, oscilloscope, vacuum-training fixtures, thermostat, and workstation. Its XYZ travel and vacuum pumpdown are legacy training behaviors, not LOC-1 requirements. The separate LOC-1 Protocol Workspace is explicitly synthetic and provisional: it models an atmospheric thermal enclosure, fixed A/B positions 0.40 m apart, copper artifacts no larger than 1 cm, and an exploratory-only electromagnetic diagnostic. The whitepaper, preregistration, and authoritative LOC-1 export schema are not bundled with this repository, so the protocol fields and educational values must not be described as verified compliance or experimental evidence."
+  "text": "The Whitepaper v1.0 diagnostic stack specifies a Polytec PSV-500-3D-HV laser Doppler vibrometer (up to 25 MHz; current alternative VibroScan QTec Xtra 3D up to 32 MHz), a Keysight E5080B VNA (low-frequency option 9 kHz to 4.5 GHz), Langer EMV or ETS-Lindgren near-field probes, an SRS FS725 Rubidium 10 MHz reference (with optional 1 PPS disciplining and holdover monitoring), and a Teledyne LeCroy WaveSurfer 4104HD 1 GHz 12-bit oscilloscope. The simulator models these instruments plus a separate LOC-1 Protocol Workspace with the Whitepaper Section 3.4 21-field export schema, M0-M5 hardware milestones, and synthetic A/B training runs. All simulator outputs are educational and not experimental evidence."
  },
  {
   "id": "project.main-screens-of-the-app",
@@ -609,7 +611,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "sphere",
    "s.p.h.e.r.e."
   ],
-  "text": "Standardized Precision Housing for Experimental Resonance Evaluation. A rigorously controlled environment designed to isolate variables affecting resonant measurements."
+  "text": "Spatial Positioning Harmonic Empirical Resonance Experiment. An open experimental metrology program investigating whether a controlled hollow copper sphere exhibits a reproducible location-associated resonance change."
  },
  {
   "id": "glossary.location_variable",
@@ -624,12 +626,12 @@ export const KNOWLEDGE: KBEntry[] = [
  {
   "id": "glossary.vna",
   "source": "MetrologyLabV3.tsx GLOSSARY",
-  "title": "Exploratory Electromagnetic Diagnostic",
+  "title": "Keysight E5080B VNA (Exploratory)",
   "keywords": [
    "vna",
-   "exploratory electromagnetic diagnostic"
+   "keysight e5080b vna (exploratory)"
   ],
-  "text": "The simulator's VNA model is an exploratory diagnostic only, not a secondary confirmatory channel. It measures modeled S11 responses and does not provide physical experimental evidence."
+  "text": "2- or 4-port Vector Network Analyzer (low-frequency option 9 kHz to 4.5 GHz) measuring complex S11 reflection and S21 transmission. In the simulator it is an exploratory electromagnetic diagnostic; agreement with optical LDV must be demonstrated rather than presumed."
  },
  {
   "id": "glossary.s11",
@@ -654,12 +656,12 @@ export const KNOWLEDGE: KBEntry[] = [
  {
   "id": "glossary.ldv",
   "source": "MetrologyLabV3.tsx GLOSSARY",
-  "title": "Polytec PSV-500 LDV",
+  "title": "Polytec PSV-500-3D-HV LDV",
   "keywords": [
    "ldv",
-   "polytec psv-500 ldv"
+   "polytec psv-500-3d-hv ldv"
   ],
-  "text": "3D Scanning Laser Doppler Vibrometer. Uses interferometry of a reflected laser beam to measure mechanical displacement (vibration) of the sphere surface at sub-picometer resolutions."
+  "text": "3D Scanning Laser Doppler Vibrometer (up to 25 MHz; current alternative VibroScan QTec Xtra 3D up to 32 MHz). Uses non-contact laser interferometry to measure surface vibration and mode shapes without attached sensor mass."
  },
  {
   "id": "glossary.clock",
@@ -669,17 +671,17 @@ export const KNOWLEDGE: KBEntry[] = [
    "clock",
    "srs fs725 rubidium clock"
   ],
-  "text": "A highly stable atomic frequency standard providing a precise 10 MHz reference signal to all instruments, ensuring internal clocks do not drift."
+  "text": "Stanford Research Systems FS725 10 MHz Rubidium frequency reference (<6 min to lock, <7 min to 1e-9) with optional external 1 PPS disciplining. Loss of 1 PPS raises a holdover flag; sharing 10 MHz does not by itself synchronize acquisition timestamps."
  },
  {
   "id": "glossary.scope",
   "source": "MetrologyLabV3.tsx GLOSSARY",
-  "title": "Tektronix 5 Series MSO",
+  "title": "Teledyne LeCroy WaveSurfer 4104HD",
   "keywords": [
    "scope",
-   "tektronix 5 series mso"
+   "teledyne lecroy wavesurfer 4104hd"
   ],
-  "text": "Mixed Signal Oscilloscope. Used here to monitor raw time-domain waveforms, trigger signals, and characterize ambient environmental noise."
+  "text": "Four-channel 1 GHz, 12-bit oscilloscope (5 GS/s on 2 channels, 2.5 GS/s on 4 channels) for excitation verification, transient recording, and channel-coherence checks."
  },
  {
   "id": "glossary.chamber",

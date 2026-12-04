@@ -65,7 +65,7 @@ export function ScopePowerArt({ power, booting, progress }: { power: boolean; bo
       <g transform="translate(222 22)">{[0, 1, 2, 3].map(i => <g key={i} transform={`translate(${(i % 2) * 26} ${Math.floor(i / 2) * 28})`}><circle cx="12" cy="12" r="10" fill="#0e131b" stroke="#52627a" strokeWidth="2" /><line x1="12" y1="12" x2="12" y2="5" stroke="#7dd3fc" strokeWidth="2" strokeLinecap="round" transform={`rotate(${-40 + i * 30} 12 12)`} /></g>)}</g>
       <g transform="translate(224 86)">{['#ffe066', '#22d3ee', '#f472b6', '#4ade80'].map((c, i) => <circle key={c} cx={6 + i * 13} cy="8" r="5" fill="#0a1118" stroke={c} strokeWidth="2" />)}</g>
       <g transform="translate(236 118)"><circle cx="14" cy="10" r="11" fill={power ? '#3a2508' : '#1c222b'} stroke={power ? '#f59e0b' : '#52627a'} strokeWidth="2" style={power ? { filter: 'drop-shadow(0 0 6px #f59e0b)' } : undefined} /><path d="M14 4 V10 M9.5 7 a6 6 0 1 0 9 0" stroke={power ? '#fde68a' : '#8393a7'} strokeWidth="2" fill="none" strokeLinecap="round" /></g>
-      <text x="16" y="138" fontSize="8" fill="#8393a7" fontFamily="ui-monospace,monospace">Tektronix 5 Series MSO · power button, bottom right</text>
+      <text x="16" y="138" fontSize="8" fill="#8393a7" fontFamily="ui-monospace,monospace">Teledyne LeCroy WaveSurfer 4104HD · power button, bottom right</text>
     </svg>
   );
 }

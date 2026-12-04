@@ -145,7 +145,7 @@ export function buildDetail(ctx: DetailCtx, knobs: { panel: string; mesh: THREE.
 
   // ── rack hardware: indicator rows, vents, labels, fan unit ──
   const rackLeds: { m: THREE.MeshBasicMaterial; panel: string; k: number }[] = [];
-  const panelNames: Record<string, string> = { clock: 'SRS FS725', vna: 'EXPLORATORY VNA', scope: 'TEK MSO5', ldv: 'POLYTEC PSV-500', daq: 'DAQ / TIMING' };
+  const panelNames: Record<string, string> = { clock: 'SRS FS725', vna: 'E5080B VNA', scope: 'LECROY 4104HD', ldv: 'POLYTEC PSV-500', daq: 'DAQ / TIMING' };
   for (const p of ctx.panels) {
     const lb = label(panelNames[p.name] || p.name, 0.16, 0.026); lb.mesh.position.set(-0.18, p.y - p.h / 2 + 0.018, 0.275); rack.add(lb.mesh);
     for (let k = 0; k < 4; k++) { const m = basic({ color: 0x334155 }); const l = new THREE.Mesh(track(new THREE.SphereGeometry(0.006, 8, 6)), m); l.position.set(0.1 + k * 0.032, p.y - p.h / 2 + 0.018, 0.275); rack.add(l); rackLeds.push({ m, panel: p.name, k }); }

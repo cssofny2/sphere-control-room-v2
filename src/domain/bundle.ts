@@ -63,7 +63,7 @@ export async function buildBundle(input: BuildInput): Promise<Bundle> {
     format: BUNDLE_FORMAT, schemaVersion: BUNDLE_SCHEMA_VERSION, modelVersion: MODEL_VERSION,
     app: { version: input.appVersion, commit: input.commit }, createdAt: (input.now ?? new Date()).toISOString(), dataOrigin: 'simulation',
     citation: { title: 'S.P.H.E.R.E. Metrology Lab', author: 'Michael P. Goodman', orcid: 'https://orcid.org/0009-0008-3796-5857', url: 'https://lab.spheredesci.org',
-      note: 'Simulated teaching data. Not experimental evidence.' },
+      note: 'Simulated teaching data aligned with Project S.P.H.E.R.E. Whitepaper v1.0 (https://spheredesci.org/whitepaper/, DOI: 10.5281/zenodo.23583932). Not experimental evidence.' },
     runs: [...counts].map(([runId, records]) => ({ runId, records })),
     records: input.records,
     loc1Schema: { id: LOC1_SCHEMA_ID, version: LOC1_SCHEMA_VERSION, fields: LOC1_FIELDS },

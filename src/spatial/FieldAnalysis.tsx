@@ -13,7 +13,10 @@ export function FieldAnalysis({ records, blind, dispatch, canMove }: { records: 
   const [repeats, setRepeats] = useState(3);
   return (
     <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 shadow-2xl space-y-3 text-xs">
-      <div className="text-xs font-bold uppercase text-zinc-300 border-b border-zinc-800 pb-2">Field model and next points</div>
+      <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase text-zinc-300 border-b border-zinc-800 pb-2">
+        <span>Field model and next points</span>
+        <span className="rounded border border-amber-500/50 bg-amber-950/60 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber-200">ILLUSTRATIVE MODEL</span>
+      </div>
       <div className="flex justify-between text-zinc-400" title="Share of the ±35 mm stage cube within 10 mm of a measured point">
         <span>Coverage (within 10 mm):</span><span className="font-mono text-sky-300">{(cov * 100).toFixed(0)}%</span>
       </div>
@@ -30,7 +33,7 @@ export function FieldAnalysis({ records, blind, dispatch, canMove }: { records: 
             ))}
           </tbody></table>
           {fit.unconstrained.length > 0 && <p className="mt-1 text-amber-300">Not measured along {fit.unconstrained.map(a => a.toUpperCase()).join(', ')} (less than 2 mm of spread), so those slopes are unknown.</p>}
-          <p className="mt-1 text-[10px] text-zinc-500">± is one standard deviation from the scatter around the fit. Simulated data only.</p>
+          <p className="mt-1 text-[10px] text-zinc-500">± is one standard deviation from the scatter around the fit. Diverging colour scales are centered on a reference value and do not represent mathematical divergence (∇·F). Residuals do not automatically imply new physics (Whitepaper v1.0 Sec. 3.2–3.3).</p>
         </div>
       ) : <p className="text-zinc-500">{why}</p>}
       <div>

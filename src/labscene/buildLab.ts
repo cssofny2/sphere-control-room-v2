@@ -122,7 +122,7 @@ export function buildLab(renderer: THREE.WebGLRenderer): Lab {
   const wb = canvasTex(1024, 560, (c, w, h) => {
     c.fillStyle = '#fbfcfd'; c.fillRect(0, 0, w, h);
     c.fillStyle = '#1f3a5f'; c.font = '700 54px system-ui,sans-serif'; c.fillText('Project S.P.H.E.R.E.', 48, 92);
-    c.font = '500 26px system-ui,sans-serif'; c.fillStyle = '#51647a'; c.fillText('Standardized Precision Housing for Experimental Resonance Evaluation', 48, 140);
+    c.font = '500 26px system-ui,sans-serif'; c.fillStyle = '#51647a'; c.fillText('Spatial Positioning Harmonic Empirical Resonance Experiment', 48, 140);
     c.strokeStyle = '#1f6feb'; c.lineWidth = 4; c.beginPath(); c.arc(190, 330, 80, 0, 7); c.stroke(); c.beginPath(); c.ellipse(190, 330, 80, 24, 0, 0, 7); c.stroke();
     c.strokeStyle = '#d62d2d'; c.beginPath(); c.moveTo(190, 150); c.lineTo(190, 250); c.stroke(); c.fillStyle = '#d62d2d'; c.beginPath(); c.moveTo(190, 262); c.lineTo(176, 236); c.lineTo(204, 236); c.fill();
     c.fillStyle = '#1f3a5f'; c.font = '600 34px ui-monospace,monospace'; c.fillText('f0 = f(x, y, z)  ?', 360, 300); c.fillText('Δf ≈ location variable', 360, 360);

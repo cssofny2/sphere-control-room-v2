@@ -55,10 +55,35 @@ console.log('PASS bundle round-trips with a stable SHA-256');
   assert.equal(row.data_origin, 'IMPORTED');
   assert.equal(row.configuration_hash, 'abc');
   assert.match(L.toLoc1Csv([{ ...row, run_id: '=HYPERLINK("https://example.test")' }]), /"'=HYPERLINK/);
+  const wpRow = L.toWhitepaperRecord({
+    id: 'wp-1',
+    runId: 'run-wp',
+    timestamp: '2026-10-22T12:00:00Z',
+    resonance: 230500.5,
+    uncertaintyHz: 0.015,
+    referenceFrequencyHz: 230500.0,
+    temp: 20.0,
+    pressure: 760,
+    clockLocked: true,
+    clockHoldover: true,
+    externalRef: false,
+    contract: { simulationTime: 42.5 },
+  }, 0, 'cfg-hash', 'raw-hash');
+  assert.equal(L.WHITEPAPER_EXPORT_FIELDS.length, 21);
+  assert.deepEqual(Object.keys(wpRow), [...L.WHITEPAPER_EXPORT_FIELDS]);
+  assert.equal(wpRow.temperature_K, 293.15);
+  assert.equal(wpRow.clock_lock_status, 'HOLDOVER');
+  assert.equal(wpRow.external_reference_status, 'HOLDOVER_1PPS_LOST');
+  assert.ok(String(wpRow.quality_flags).includes('clock_holdover'));
+  assert.ok(String(wpRow.quality_flags).includes('synthetic'));
+  const wpCsv = B.parseCsv(L.toWhitepaperCsv([wpRow]));
+  assert.deepEqual(wpCsv[0], [...L.WHITEPAPER_EXPORT_FIELDS]);
+  assert.equal(wpCsv[1].length, 21);
+  assert.match(L.toWhitepaperCsv([{ ...wpRow, run_id: '+CMD()' }]), /"'\+CMD\(\)"/);
   const image = I.svgDocument([], '#000', 12, 'Test');
   assert.match(image.svg, /Not a photograph of existing equipment/);
   assert.match(image.svg, /Copper artifact not to scale\./);
-  console.log('PASS LOC-1 exports contain exactly 25 fields and chart renders carry the evidentiary caption');
+  console.log('PASS LOC-1 (25-field) and Whitepaper v1.0 (21-field) exports and chart evidentiary captions verified');
 }
 
 {

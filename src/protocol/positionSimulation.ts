@@ -14,6 +14,7 @@ export interface PositionSimulationConfig {
   thermalCoefficientPpmPerK: number;
   maxTemperatureDifferenceK: number;
   clockLocked: boolean;
+  clockHoldover?: boolean;
 }
 
 export interface PositionObservation {
@@ -21,6 +22,7 @@ export interface PositionObservation {
   replicate: number;
   testFrequencyHz: number;
   referenceFrequencyHz: number;
+  frequencyRatio: number;
   normalizedRatioPpm: number;
   temperatureDifferenceK: number;
   qualityFlags: string[];
@@ -32,7 +34,10 @@ export interface PositionSimulationRun {
   seed: number;
   configuration: PositionSimulationConfig;
   observations: PositionObservation[];
+  meanRatio: Record<TestPosition, number>;
   meanRatioPpm: Record<TestPosition, number>;
+  /** Whitepaper Section 2.1 location contrast: Δ_ppb = 10^9 * (r̄_A - r̄_B). */
+  contrastPpb: number;
   contrastPpm: number;
   qualityFlags: string[];
 }
@@ -108,8 +113,9 @@ export function simulatePositionRun(config: PositionSimulationConfig): PositionS
       const referenceFrequencyHz = (
         config.nominalReferenceFrequencyHz + normalRandom(random) * config.fitNoiseStdHz
       ) * sharedClockScale;
+      const frequencyRatio = testFrequencyHz / referenceFrequencyHz;
       const normalizedRatioPpm = 1e6 * (
-        testFrequencyHz / referenceFrequencyHz / baselineRatio - 1
+        frequencyRatio / baselineRatio - 1
       );
       const qualityFlags: string[] = [];
 
@@ -117,12 +123,14 @@ export function simulatePositionRun(config: PositionSimulationConfig): PositionS
         qualityFlags.push('temperature_tolerance_exceeded');
       }
       if (!config.clockLocked) qualityFlags.push('clock_unlocked');
+      if (config.clockHoldover) qualityFlags.push('clock_holdover');
 
       observations.push({
         position,
         replicate,
         testFrequencyHz,
         referenceFrequencyHz,
+        frequencyRatio,
         normalizedRatioPpm,
         temperatureDifferenceK,
         qualityFlags,
@@ -130,6 +138,10 @@ export function simulatePositionRun(config: PositionSimulationConfig): PositionS
     }
   }
 
+  const meanRatio = {
+    A: mean(observations.filter(item => item.position === 'A').map(item => item.frequencyRatio)),
+    B: mean(observations.filter(item => item.position === 'B').map(item => item.frequencyRatio)),
+  };
   const meanRatioPpm = {
     A: mean(observations.filter(item => item.position === 'A').map(item => item.normalizedRatioPpm)),
     B: mean(observations.filter(item => item.position === 'B').map(item => item.normalizedRatioPpm)),
@@ -142,7 +154,9 @@ export function simulatePositionRun(config: PositionSimulationConfig): PositionS
     seed: config.seed,
     configuration: { ...config },
     observations,
+    meanRatio,
     meanRatioPpm,
+    contrastPpb: 1e9 * (meanRatio.A - meanRatio.B),
     contrastPpm: meanRatioPpm.B - meanRatioPpm.A,
     qualityFlags,
   };

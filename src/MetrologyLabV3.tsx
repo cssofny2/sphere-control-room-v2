@@ -7,7 +7,18 @@ import HelpDialog from './overview/HelpDialog';
 import { useShallow } from 'zustand/react/shallow';
 import { dispatch, getLabState, initLabStores, onLabTransition, resetLabStores, useEnvironmentStore, useInstrumentStore, useLab } from './state/labStores';
 import { RunLibrary, SessionRestore } from './persistence/SessionUI';
-import { LOC1_FIELDS, toLoc1Csv, toLoc1Record } from './protocol/loc1';
+import {
+  LOC1_FIELDS,
+  WHITEPAPER_DOI,
+  WHITEPAPER_EXPORT_FIELDS,
+  WHITEPAPER_SCHEMA_ID,
+  WHITEPAPER_SCHEMA_VERSION,
+  WHITEPAPER_URL,
+  toLoc1Csv,
+  toLoc1Record,
+  toWhitepaperCsv,
+  toWhitepaperRecord,
+} from './protocol/loc1';
 import { DIFFICULTIES, availableAt, difficultyHelp, isDifficulty } from './features/difficulty';
 import { createPortal } from 'react-dom';
 import { Timeline, installTelemetry, useTelemetrySamples } from './features/Timeline';
@@ -88,14 +99,14 @@ const LIMIT_MM = 35.0;
 const WARMUP_SECONDS = 15;
 
 const GLOSSARY = {
-  sphere: { title: "S.P.H.E.R.E.", desc: "Standardized Precision Housing for Experimental Resonance Evaluation. A rigorously controlled environment designed to isolate variables affecting resonant measurements." },
+  sphere: { title: "S.P.H.E.R.E.", desc: "Spatial Positioning Harmonic Empirical Resonance Experiment. An open experimental metrology program investigating whether a controlled hollow copper sphere exhibits a reproducible location-associated resonance change." },
   location_variable: { title: "Location Variable", desc: "The core hypothesis being tested: that a test object's specific spatial coordinates (X, Y, Z) within a defined environment systematically alters its measured physical properties, such as resonance." },
-  vna: { title: "Exploratory Electromagnetic Diagnostic", desc: "The simulator's VNA model is an exploratory diagnostic only, not a secondary confirmatory channel. It measures modeled S11 responses and does not provide physical experimental evidence." },
+  vna: { title: "Keysight E5080B VNA (Exploratory)", desc: "2- or 4-port Vector Network Analyzer (low-frequency option 9 kHz to 4.5 GHz) measuring complex S11 reflection and S21 transmission. In the simulator it is an exploratory electromagnetic diagnostic; agreement with optical LDV must be demonstrated rather than presumed." },
   s11: { title: "S11 (Reflection Coefficient)", desc: "Represents how much power is reflected from the antenna/probe. A sharp 'dip' indicates power is being absorbed and resonating within the test sphere." },
   span: { title: "Frequency Span", desc: "The width of the frequency range being swept by the VNA. A narrower span provides higher resolution around a specific resonance point." },
-  ldv: { title: "Polytec PSV-500 LDV", desc: "3D Scanning Laser Doppler Vibrometer. Uses interferometry of a reflected laser beam to measure mechanical displacement (vibration) of the sphere surface at sub-picometer resolutions." },
-  clock: { title: "SRS FS725 Rubidium Clock", desc: "A highly stable atomic frequency standard providing a precise 10 MHz reference signal to all instruments, ensuring internal clocks do not drift." },
-  scope: { title: "Tektronix 5 Series MSO", desc: "Mixed Signal Oscilloscope. Used here to monitor raw time-domain waveforms, trigger signals, and characterize ambient environmental noise." },
+  ldv: { title: "Polytec PSV-500-3D-HV LDV", desc: "3D Scanning Laser Doppler Vibrometer (up to 25 MHz; current alternative VibroScan QTec Xtra 3D up to 32 MHz). Uses non-contact laser interferometry to measure surface vibration and mode shapes without attached sensor mass." },
+  clock: { title: "SRS FS725 Rubidium Clock", desc: "Stanford Research Systems FS725 10 MHz Rubidium frequency reference (<6 min to lock, <7 min to 1e-9) with optional external 1 PPS disciplining. Loss of 1 PPS raises a holdover flag; sharing 10 MHz does not by itself synchronize acquisition timestamps." },
+  scope: { title: "Teledyne LeCroy WaveSurfer 4104HD", desc: "Four-channel 1 GHz, 12-bit oscilloscope (5 GS/s on 2 channels, 2.5 GS/s on 4 channels) for excitation verification, transient recording, and channel-coherence checks." },
   chamber: { title: "Controlled Thermal Enclosure", desc: "The LOC-1 concept uses an atmospheric-pressure, optical-window-compatible thermal enclosure. Vacuum pumping belongs only to a separate legacy training simulation." },
   faraday_cage: { title: "Faraday Cage", desc: "A grounded metallic shield surrounding the experiment. It blocks external electromagnetic interference (EMI) and radio frequency (RF) noise." },
   vibration_platform: { title: "Active Vibration Isolation", desc: "Pneumatic or piezoelectric dampeners that decouple the optical table from floor vibrations (seismic, footsteps, HVAC)." },
@@ -161,7 +172,7 @@ const initialState = {
   protocol: { dataOrigin: "SYNTHETIC", osfStrict: false, alpha: 0.01, separationM: 0.4 },
   macro: { status: "idle", message: "", startedAt: null as number | null, ldvScanId: null as string | null, result: null as any },
   facility: { power: false, speed: 1, simulationTime: 0, seededNoise: true, seed: 73421, mode: "training" },
-  clock: { power: false, warmup: 0, locked: false, holdover: false, distributionAmplifier: true, cableFault: false, timeSinceLock: 0 },
+  clock: { power: false, warmup: 0, locked: false, holdover: false, externalRef: true, distributionAmplifier: true, cableFault: false, timeSinceLock: 0 },
   chamber: {
     targetTemp: 20.0, temperature: 22.0, pressure: 760, vent: true, roughing: false,
     turbo: false, turboRpm: 0, roughingRpm: 0, pumpPhase: "vented", pumpPhaseTime: 0, pressureRate: 0, thermostat: true, faraday: true, isolation: true, doorOpen: false
@@ -1168,6 +1179,8 @@ export default function MetrologyLab() {
       temp: state.chamber.temperature,
       pressure: state.chamber.pressure,
       clockLocked: state.clock.locked && !state.failures.clockDrift && !state.clock.cableFault,
+      clockHoldover: Boolean(state.clock.holdover),
+      externalRef: state.clock.externalRef !== false && !state.clock.holdover,
       vnaCalibrated: state.vna.calibrated,
       faradayEnabled: state.chamber.faraday,
       isolationEnabled: state.chamber.isolation,
@@ -1229,11 +1242,12 @@ export default function MetrologyLab() {
         const rawPath = `SPHERE-LOC1/raw/${runId}/measurements.csv`;
         const manifest = {
           format: "SPHERE-LOC1-synthetic-provenance",
+          whitepaper: { version: WHITEPAPER_SCHEMA_VERSION, doi: WHITEPAPER_DOI, url: WHITEPAPER_URL },
           schema: { id: "SPHERE-LOC1-provisional", version: "0.1", fields: LOC1_FIELDS },
           dataOrigin: state.protocol.dataOrigin,
           files: [{ path: rawPath, bytes: new TextEncoder().encode(rawCsv).length, algorithm: "SHA-256", sha256: await sha256Hex(rawCsv) }],
           rawFiles: [{ path: rawPath, content: rawCsv }],
-          notice: "Synthetic educational data. Provisional schema; not an approved LOC-1 release."
+          notice: "Synthetic educational data aligned with Project S.P.H.E.R.E. Whitepaper v1.0. Not experimental evidence."
         };
         downloadBlob(new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" }), `${runId}-provenance-manifest.json`);
       } catch (error) {
@@ -1252,13 +1266,50 @@ export default function MetrologyLab() {
           return toLoc1Record(record, index, hash);
         }));
         const payload = {
+          whitepaper: { version: WHITEPAPER_SCHEMA_VERSION, doi: WHITEPAPER_DOI, url: WHITEPAPER_URL },
           schema: { id: "SPHERE-LOC1-provisional", version: "0.1", fields: LOC1_FIELDS },
           records: rows,
-          notice: "Synthetic educational data. Provisional schema; reconcile with SPHERE-WP-001 before external use."
+          notice: "Synthetic educational data. Legacy 25-field LOC-1 compatibility export; see Whitepaper v1.0 Section 3.4 export for the 21-field schema."
         };
         downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${state.experiment.id || "sphere-run"}-loc1.json`);
       } catch (error) {
         toast(`LOC-1 JSON export failed: ${error instanceof Error ? error.message : "unknown error"}`, "warn");
+      }
+    })();
+  };
+  const buildWhitepaperRows = async () => {
+    const hashes = new Map<string, string>();
+    return Promise.all(state.experiment.records.map(async (record, index) => {
+      const settings = canonicalJson(record.contract?.settings || {});
+      let configHash = hashes.get(settings);
+      if (!configHash) { configHash = await sha256Hex(settings); hashes.set(settings, configHash); }
+      const rawHash = await sha256Hex(canonicalJson(record));
+      return toWhitepaperRecord(record, index, configHash, rawHash);
+    }));
+  };
+  const exportWhitepaperJson = () => {
+    void (async () => {
+      try {
+        const rows = await buildWhitepaperRows();
+        const payload = {
+          whitepaper: { version: WHITEPAPER_SCHEMA_VERSION, doi: WHITEPAPER_DOI, url: WHITEPAPER_URL },
+          schema: { id: WHITEPAPER_SCHEMA_ID, version: WHITEPAPER_SCHEMA_VERSION, fields: WHITEPAPER_EXPORT_FIELDS },
+          records: rows,
+          notice: "Synthetic educational data formatted to Whitepaper v1.0 Section 3.4 minimum export schema. Not experimental evidence."
+        };
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${state.experiment.id || "sphere-run"}-wp-v1.json`);
+      } catch (error) {
+        toast(`Whitepaper JSON export failed: ${error instanceof Error ? error.message : "unknown error"}`, "warn");
+      }
+    })();
+  };
+  const exportWhitepaperCsv = () => {
+    void (async () => {
+      try {
+        const rows = await buildWhitepaperRows();
+        downloadBlob(new Blob([toWhitepaperCsv(rows)], { type: "text/csv;charset=utf-8" }), `${state.experiment.id || "sphere-run"}-wp-v1.csv`);
+      } catch (error) {
+        toast(`Whitepaper CSV export failed: ${error instanceof Error ? error.message : "unknown error"}`, "warn");
       }
     })();
   };
@@ -1552,7 +1603,7 @@ export default function MetrologyLab() {
           {active === "runs" && <><PageAlert k="experiment" name="Experiment run" onGo={navigate} /><Runs state={state} dispatch={dispatch} exportCsv={exportCsv} exportJson={exportJson} sweep={performSweep} HelpInfo={HelpInfo} /></>}
           {active === "training" && <TrainingMode state={state} dispatch={dispatch} HelpInfo={HelpInfo} />}
           {active === "copilot" && <LabCopilot state={state} dispatch={dispatch} validationResult={validationResult} f0={f0} />}
-          {active === "protocol" && <ProtocolWorkspace state={state} dispatch={dispatch} records={state.experiment.records} onExportJson={exportProtocolJson} onExportManifest={exportProtocolManifest} />}
+          {active === "protocol" && <ProtocolWorkspace state={state} dispatch={dispatch} records={state.experiment.records} onExportJson={exportProtocolJson} onExportManifest={exportProtocolManifest} onExportWhitepaperJson={exportWhitepaperJson} onExportWhitepaperCsv={exportWhitepaperCsv} />}
           {active === "timeline" && <Timeline />}
           {active === "insights" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading insights…</div>}><AnalyticsReport records={state.experiment.records} /><Insights records={state.experiment.records} events={state.events} operator={operatorFullName(state.operator)} /></Suspense>}
           {active === "settings" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading settings…</div>}><SettingsPage /></Suspense>}
@@ -2063,7 +2114,7 @@ function StartupWizard({ state, dispatch, close }) {
     { num: 5, title: "High-Vacuum Turbo Pump", desc: "Engage turbomolecular pump to reach deep vacuum (< 1e-3 Torr)." },
     { num: 6, title: "Thermal Stabilization", desc: "Allow active thermostat to settle temperature drift to < 0.03°C." },
     { num: 7, title: "Calibrate VNA & Enable RF", desc: "Power Keysight VNA, enable RF output, and execute calibration." },
-    { num: 8, title: "Power On the Oscilloscope", desc: "Switch on the Tektronix 5 Series scope. It runs a short self-test, then shows live waveforms: the RF tone, the vibrometer signal, the clock and the room around the chamber. Open the Oscilloscope page afterwards to try the guided scenarios." },
+    { num: 8, title: "Power On the Oscilloscope", desc: "Switch on the Teledyne LeCroy WaveSurfer 4104HD scope. It runs a short self-test, then shows live waveforms: the RF tone, the vibrometer signal, the clock and the room around the chamber. Open the Oscilloscope page afterwards to try the guided scenarios." },
     { num: 9, title: "Engage LDV System", desc: "Power Polytec vibrometer and open mechanical laser shutter." },
     { num: 10, title: "Home XYZ Stage", desc: "Home precision non-magnetic positioning stage to reference origin (0,0,0)." }
   ];
@@ -3766,12 +3817,13 @@ function Ldv({ state, dispatch, HelpInfo }) {
 function Clock({ state, dispatch, HelpInfo }) {
   const set = (domain, patch) => dispatch({ type: "PATCH", domain, patch });
   const pct = Math.min(100, state.clock.warmup / WARMUP_SECONDS * 100);
+  const extDisciplined = state.clock.externalRef !== false && !state.clock.holdover;
 
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold flex items-center">SRS FS725 Rubidium Frequency Standard <HelpInfo termKey="clock" /></h1>
-        <p className="mt-1 text-sm text-zinc-400">Atomic clock half-rack chassis simulation featuring status LEDs, 10 MHz reference outputs, and warm-up lock sequence.</p>
+        <p className="mt-1 text-sm text-zinc-400">10 MHz Rubidium reference (manufacturer spec: &lt;6 min to lock, &lt;7 min to 1×10⁻⁹; optional external 1 PPS disciplining). Loss of 1 PPS raises a holdover flag; sharing 10 MHz does not by itself synchronize acquisition timestamps (Whitepaper v1.0 Sec. 2.5).</p>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.1fr_.9fr]">
@@ -3784,24 +3836,29 @@ function Clock({ state, dispatch, HelpInfo }) {
             <div className="text-[10px] tracking-[.4em] text-zinc-500">ATOMIC REFERENCE OUTPUT</div>
             <div className="font-mono text-3xl text-emerald-300 mt-1">10.000 000 000 MHz</div>
           </div>
-          <div className="grid grid-cols-3 gap-3 pt-2">
+          <div className="grid grid-cols-4 gap-3 pt-2">
             <Lamp label="Power" on={state.clock.power}/>
             <Lamp label="Warmup" on={state.clock.power&&!state.clock.locked}/>
-            <Lamp label="Locked" on={state.clock.locked}/>
+            <Lamp label="Locked" on={state.clock.locked&&!state.clock.holdover}/>
+            <Lamp label="Holdover" on={state.clock.power&&state.clock.holdover}/>
           </div>
           <div className="pt-2">
-            <div className="mb-1 flex justify-between text-xs"><span className="text-zinc-400">Warmup Progress</span><span className="font-mono text-sky-300">{pct.toFixed(0)}%</span></div>
+            <div className="mb-1 flex justify-between text-xs"><span className="text-zinc-400">Warmup Progress (simulated)</span><span className="font-mono text-sky-300">{pct.toFixed(0)}%</span></div>
             <div className="h-2 overflow-hidden rounded bg-zinc-800"><div className="h-full bg-sky-500" style={{width:`${pct}%`}}/></div>
           </div>
         </div>
 
         <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 shadow-2xl space-y-3">
           <div className="text-xs font-bold uppercase text-zinc-300 border-b border-zinc-800 pb-2 flex items-center justify-between">
-            <span>Reference Distribution</span> <HelpInfo termKey="clock" />
+            <span>Reference Distribution &amp; 1 PPS Holdover</span> <HelpInfo termKey="clock" />
           </div>
-          <div className="flex items-center justify-between text-xs"><span>Clock Power</span><input type="checkbox" aria-label="Clock power" checked={state.clock.power} disabled={!state.facility.power} onChange={v => set("clock", { power: v.target.checked, warmup: v.target.checked ? state.clock.warmup : 0, locked: v.target.checked ? state.clock.locked : false })} /></div>
-          <FitRow label="VNA 10 MHz" value={state.clock.locked ? "Locked" : "Internal"} />
-          <FitRow label="LDV Sync" value={state.clock.locked ? "Locked" : "Internal"} />
+          <div className="flex items-center justify-between text-xs"><span>Clock Power</span><input type="checkbox" aria-label="Clock power" checked={state.clock.power} disabled={!state.facility.power} onChange={v => set("clock", { power: v.target.checked, warmup: v.target.checked ? state.clock.warmup : 0, locked: v.target.checked ? state.clock.locked : false, holdover: v.target.checked ? state.clock.holdover : false })} /></div>
+          <div className="flex items-center justify-between text-xs"><span>External 1 PPS Disciplining</span><input type="checkbox" aria-label="External 1 PPS disciplining" checked={extDisciplined} disabled={!state.clock.power} onChange={v => { const on = v.target.checked; set("clock", { externalRef: on, holdover: !on }); dispatch({ type: "EVENT", text: on ? "External 1 PPS disciplining restored; holdover cleared." : "External 1 PPS lost; Rubidium reference entered HOLDOVER mode (logged on subsequent exports).", level: on ? "info" : "warning", subsystem: "CLOCK" }); }} /></div>
+          <FitRow label="External 1 PPS" value={!state.clock.power ? "Off" : extDisciplined ? "Disciplined" : "Lost (Holdover)"} />
+          <FitRow label="VNA 10 MHz" value={state.clock.locked ? (state.clock.holdover ? "Holdover" : "Locked") : "Internal"} />
+          <FitRow label="LDV Sync" value={state.clock.locked ? (state.clock.holdover ? "Holdover" : "Locked") : "Internal"} />
+          <FitRow label="Oscilloscope Ref" value={state.clock.locked ? (state.clock.holdover ? "Holdover" : "Locked") : "Internal"} />
+          <p className="text-[10px] text-zinc-500 pt-1">Data recorded during holdover are explicitly flagged in Whitepaper v1.0 exports (`external_reference_status: HOLDOVER_1PPS_LOST`) and are never silently represented as externally disciplined.</p>
         </div>
       </div>
     </div>
