@@ -8,6 +8,7 @@ const runModule = await loadTypeScript(new URL('../src/domain/run.ts', import.me
 const operatorModule = await loadTypeScript(new URL('../src/features/operator.ts', import.meta.url));
 const scopeModule = await loadTypeScript(new URL('../src/features/scopeModel.ts', import.meta.url));
 const ldvModule = await loadTypeScript(new URL('../src/features/ldvModel.ts', import.meta.url));
+const ldvQueueModule = await loadTypeScript(new URL('../src/features/ldvQueue.ts', import.meta.url));
 const modelModule = await loadTypeScript(new URL('../src/simulation/model.ts', import.meta.url));
 const sessionsModule = await loadTypeScript(new URL('../src/persistence/sessions.ts', import.meta.url));
 const measurementModule = await loadTypeScript(new URL('../src/simulation/measurement.ts', import.meta.url));
@@ -29,7 +30,7 @@ const selected = ast.body.filter(node => {
   return false;
 }).map(node => source.slice(node.start, node.end)).join('\n');
 const js = transformSync('simulator.ts', selected).code;
-const sandbox = { ...planModule, ...runModule, ...operatorModule, ...scopeModule, ...ldvModule, ...modelModule, ...measurementModule, ...sessionsModule };
+const sandbox = { ...planModule, ...runModule, ...operatorModule, ...scopeModule, ...ldvModule, ...ldvQueueModule, ...modelModule, ...measurementModule, ...sessionsModule };
 vm.runInNewContext(`${js}\nglobalThis.logic={initialState,reducer,tick,getMeasurementValidation,evaluateScanRecord,buildSweep,trueFrequency,buildQualitySummary};`, sandbox);
 const L = sandbox.logic;
 const fresh = () => JSON.parse(JSON.stringify(L.initialState));
@@ -260,3 +261,42 @@ console.log('PASS run-bound identity/deduplication guard without claiming full r
   assert.match(macro.notebook[0].text, /One-click macro complete/);
   console.log('PASS Copilot macro prepares safely, retains prior records and records completed results');
 }
+
+{
+  let q = fresh();
+  q = L.reducer(q, { type: 'POWER', value: true });
+  q = L.reducer(q, { type: 'PATCH', domain: 'facility', patch: { speed: 60 } });
+  q = L.reducer(q, { type: 'PATCH', domain: 'ldv', patch: { power: true, shutter: true, alignmentX: 2, focus: 3, grid: 64 } });
+  q = L.reducer(q, { type: 'LDV_AUTOFOCUS' });
+  assert.equal(q.ldv.focus, 0, 'QuickSnap autofocus resets focus to 0');
+
+  const steps = [
+    ldvQueueModule.withUid({ kind: 'align' }),
+    ldvQueueModule.scanStep('point'),
+    ldvQueueModule.scanStep('modemap', { grid: 16 }),
+  ];
+  q = L.reducer(q, { type: 'LDV_QUEUE_RUN', name: 'Regression 3-step', steps, opts: { autoAlign: false, retryPoor: false } });
+  assert.equal(q.ldv.queueRun.status, 'running');
+  q = step(q, 200);
+  assert.equal(q.ldv.queueRun.status, 'done', 'queue completes all steps in simulation ticks');
+  assert.equal(q.ldv.queueRun.entries.length, 3);
+  assert.ok(q.ldv.scanHistory.length >= 2, 'completed scans are pushed to scanHistory');
+  assert.equal(q.ldv.grid, 64, 'grid setting is restored after macro completion');
+
+  // Test pause, resume, skip, abort, and clear history
+  let q2 = L.reducer(q, { type: 'LDV_QUEUE_RUN', name: 'Skip-Abort test', steps: [ldvQueueModule.scanStep('fft'), ldvQueueModule.scanStep('damping')], opts: { autoAlign: false } });
+  q2 = L.tick(q2, 0.05);
+  assert.equal(q2.ldv.scanActive, true);
+  q2 = L.reducer(q2, { type: 'LDV_QUEUE_PAUSE' });
+  assert.equal(q2.ldv.queueRun.status, 'paused');
+  q2 = L.reducer(q2, { type: 'LDV_QUEUE_RESUME' });
+  assert.equal(q2.ldv.queueRun.status, 'running');
+  q2 = L.reducer(q2, { type: 'LDV_QUEUE_SKIP' });
+  assert.equal(q2.ldv.queueRun.entries[0].status, 'skipped');
+  q2 = L.reducer(q2, { type: 'LDV_QUEUE_ABORT' });
+  assert.equal(q2.ldv.queueRun.status, 'aborted');
+  q2 = L.reducer(q2, { type: 'LDV_CLEAR_HISTORY' });
+  assert.equal(q2.ldv.scanHistory.length, 0);
+  console.log('PASS LDV macro queue runs end-to-end, restores grid, and supports pause/resume/skip/abort');
+}
+

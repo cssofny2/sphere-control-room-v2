@@ -193,16 +193,17 @@ function draw(ctx: CanvasRenderingContext2D, W: number, H: number, dpr: number, 
   ctx.stroke();
   ctx.beginPath(); ctx.arc(W / 2, H / 2, 34 * k + 8, 0, 7); ctx.strokeStyle = '#e879f933'; ctx.stroke();
 
-  /* scale bar: 2 mm of a 10 mm sphere */
-  const sbw = R * 0.4, sbx = W / 2 - sbw / 2, sby = H - m - 8;
+  /* scale bar: 2 mm of a 10 mm sphere (placed top-left under head label so bottom OSD never collides) */
+  const fs = clamp(W / 56, 8.5, 12.5);
+  const sbw = R * 0.4, sbx = m + 6, sby = m + 6 + fs + 10;
   ctx.fillStyle = '#f5d0fe'; ctx.fillRect(sbx, sby, sbw, 2); ctx.fillRect(sbx, sby - 3, 1.2, 8); ctx.fillRect(sbx + sbw - 1, sby - 3, 1.2, 8);
 
   /* OSD */
-  const fs = clamp(W / 54, 9, 13); ctx.font = `${fs}px ${MONO}`; ctx.textBaseline = 'top'; ctx.shadowColor = '#000'; ctx.shadowBlur = 3;
+  ctx.font = `${fs}px ${MONO}`; ctx.textBaseline = 'top'; ctx.shadowColor = '#000'; ctx.shadowBlur = 3;
   ctx.fillStyle = '#f5d0fe'; ctx.textAlign = 'left'; ctx.fillText(`LIVE VIDEO · HEAD ${head + 1}`, m + 6, m + 6);
-  ctx.textAlign = 'center'; ctx.fillText('2 mm', W / 2, sby - fs - 4);
+  ctx.fillText('2 mm', sbx + sbw + 6, sby - fs * 0.45);
   ctx.textBaseline = 'bottom'; ctx.textAlign = 'left'; ctx.fillText(`FOCUS ${f1(p.focus)}  X ${f1(p.beamX)}  Y ${f1(p.beamY)}`, m + 6, H - m - 6);
-  ctx.textAlign = 'right'; ctx.fillText(`SCAN ${Math.round(prog * 100)}%  point ${Math.round(prog * total)}/${total}`, W - m - 6, H - m - 6);
+  ctx.textAlign = 'right'; ctx.fillText(`SCAN ${Math.round(prog * 100)}%  ${Math.round(prog * total)}/${total}`, W - m - 6, H - m - 6);
   ctx.textBaseline = 'top';
   if (p.scanning) {
     const on = Math.floor(t * 1.6) % 2 === 0; ctx.fillStyle = '#ff3b4e'; ctx.fillText('REC', W - m - 6, m + 6);

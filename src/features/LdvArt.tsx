@@ -84,7 +84,7 @@ export function HeadDiagram({ power, shutter, scanning, stalled, quality, progre
       <text x="264" y="94" textAnchor="middle" fontSize="8.5" fill="#a78bfa" fontFamily="ui-monospace,monospace">beam splitter</text>
       <path d="M264 76 V132" stroke={on ? '#ff4d63' : '#3a2a52'} strokeWidth={on ? 2.6 : 1.2} fill="none" className={on ? 'lx-beam' : ''} filter={on ? `url(#${uid}g)` : undefined} />
       <g transform="translate(264 140)"><g className={scanning && !stalled ? 'lx-mirror' : ''}><rect x="-20" y="-6" width="40" height="12" rx="3" fill="#1a1230" stroke="#e879f9" strokeWidth="1.6" /><rect x="-17" y="-3" width="34" height="3" fill="#f0abfc" opacity=".8" /></g></g>
-      <text x="300" y="144" fontSize="8.5" fill="#e879f9" fontFamily="ui-monospace,monospace">X–Y scanning mirrors</text>
+      <text x="236" y="144" textAnchor="end" fontSize="8.5" fill="#e879f9" fontFamily="ui-monospace,monospace">X–Y scanning mirrors</text>
       <g className={scanning && !stalled ? 'lx-sweep' : ''} style={{ transformOrigin: '264px 146px' }}><path d="M264 146 V214" stroke={on ? '#ff4d63' : '#3a2a52'} strokeWidth={on ? 2.6 : 1.2} fill="none" className={on ? 'lx-beam' : ''} filter={on ? `url(#${uid}g)` : undefined} /></g>
       <rect x="196" y="206" width="136" height="76" rx="10" fill="#0a1018" stroke="#3b4d62" strokeWidth="2" />
       <circle cx="264" cy="244" r="24" fill={`url(#${uid}cu)`} stroke="#fcd34d" />
@@ -92,11 +92,11 @@ export function HeadDiagram({ power, shutter, scanning, stalled, quality, progre
       {on && <circle className="lx-spot" cx="264" cy="222" r="3.4" fill="#ff8a98" filter={`url(#${uid}g)`} />}
       {scanning && !stalled && Array.from({ length: 16 }).map((_, i) => <circle key={i} className="lx-dot" cx={246 + (i % 4) * 12} cy={230 + Math.floor(i / 4) * 8} r="1.6" fill="#f0abfc" style={{ animationDelay: `${i * 0.12}s` }} />)}
       <path d="M270 214 C 330 190, 330 120, 292 70" stroke={on ? '#fde68a' : '#3a2a52'} strokeWidth={on ? 1.8 : 1} fill="none" strokeDasharray="6 5" opacity={0.25 + 0.75 * q * (on ? 1 : 0)} className={on ? 'lx-retline' : ''} />
-      <text x="338" y="168" fontSize="8.5" fill="#fde68a" fontFamily="ui-monospace,monospace">reflected light ({Math.round(quality)}%)</text>
-      <g transform="translate(380 40)"><rect width="110" height="70" rx="8" fill="#101a2a" stroke="#38bdf8" strokeWidth="1.6" /><text x="55" y="16" textAnchor="middle" fontSize="9" fontWeight="700" fill="#bae6fd" fontFamily="ui-monospace,monospace">DETECTOR + DECODER</text>
-        <path className={on ? 'lx-fringe' : ''} d="M8 44 q6 -20 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#5fd4ff" strokeWidth="1.8" opacity={on ? 0.4 + 0.6 * q : 0.15} /><text x="55" y="64" textAnchor="middle" fontSize="8" fill="#7dd3fc" fontFamily="ui-monospace,monospace">Doppler fringes → velocity</text></g>
-      <path d="M292 70 L380 70" stroke={on ? '#fde68a' : '#3a2a52'} strokeDasharray="4 4" fill="none" className={on ? 'lx-retline' : ''} />
-      {scanning && <g transform="translate(380 130)"><rect width="110" height="12" rx="6" fill="#0a0710" stroke="#3a2a52" /><rect x="1" y="1" width={108 * progress} height="10" rx="5" fill={stalled ? '#fb923c' : '#e879f9'} className={stalled ? 'lx-stall' : ''} /><text x="55" y="26" textAnchor="middle" fontSize="9" fill={stalled ? '#fdba74' : '#f5d0fe'} fontFamily="ui-monospace,monospace">{stalled ? 'STALLED' : `scanning ${Math.round(progress * 100)}%`}</text></g>}
+      <text x="336" y="168" fontSize="8.5" fill="#fde68a" fontFamily="ui-monospace,monospace">reflected light ({Math.round(quality)}%)</text>
+      <g transform="translate(374 40)"><rect width="128" height="72" rx="8" fill="#101a2a" stroke="#38bdf8" strokeWidth="1.6" /><text x="64" y="16" textAnchor="middle" fontSize="9" fontWeight="700" fill="#bae6fd" fontFamily="ui-monospace,monospace">DETECTOR + DECODER</text>
+        <path className={on ? 'lx-fringe' : ''} d="M12 42 q6 -18 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#5fd4ff" strokeWidth="1.8" opacity={on ? 0.4 + 0.6 * q : 0.15} /><text x="64" y="62" textAnchor="middle" fontSize="7.2" fill="#7dd3fc" fontFamily="ui-monospace,monospace">Doppler fringes → velocity</text></g>
+      <path d="M292 70 L374 70" stroke={on ? '#fde68a' : '#3a2a52'} strokeDasharray="4 4" fill="none" className={on ? 'lx-retline' : ''} />
+      {scanning && <g transform="translate(374 130)"><rect width="128" height="12" rx="6" fill="#0a0710" stroke="#3a2a52" /><rect x="1" y="1" width={126 * progress} height="10" rx="5" fill={stalled ? '#fb923c' : '#e879f9'} className={stalled ? 'lx-stall' : ''} /><text x="64" y="26" textAnchor="middle" fontSize="9" fill={stalled ? '#fdba74' : '#f5d0fe'} fontFamily="ui-monospace,monospace">{stalled ? 'STALLED' : `scanning ${Math.round(progress * 100)}%`}</text></g>}
     </svg>
   );
 }
@@ -171,8 +171,8 @@ export const SphereView = memo(function SphereView({
       g.globalAlpha = 1;
       g.fillStyle = '#9d8bb8'; g.font = '10px ui-monospace,monospace';
       const tag = fk === 'return' ? 'optical return' : fk === 'range' ? '3D geometry Δ' : `${LDV_MODES[mode].label} · ${cmp}`;
-      g.fillText(`${tag} · ${nn}×${nn}`, 8, size - 8);
-      g.fillStyle = '#6b5a85'; g.textAlign = 'right'; g.fillText('drag to rotate', size - 8, size - 8); g.textAlign = 'left';
+      g.fillText(`${tag} · ${nn}×${nn}`, 8, 14);
+      g.fillStyle = '#6b5a85'; g.textAlign = 'right'; g.fillText('drag to rotate', size - 8, size - 7); g.textAlign = 'left';
       if (activeAnim && visible && !document.hidden) raf = requestAnimationFrame(draw);
     };
     const request = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw); };

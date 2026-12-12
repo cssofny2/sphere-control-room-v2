@@ -5,6 +5,7 @@ const op = await loadTypeScript(new URL('../src/features/operator.ts', import.me
 const alerts = await loadTypeScript(new URL('../src/features/alerts.ts', import.meta.url));
 const scope = await loadTypeScript(new URL('../src/features/scopeModel.ts', import.meta.url));
 const ldv = await loadTypeScript(new URL('../src/features/ldvModel.ts', import.meta.url));
+const ldvQ = await loadTypeScript(new URL('../src/features/ldvQueue.ts', import.meta.url));
 const act = await loadTypeScript(new URL('../src/features/activity.ts', import.meta.url));
 
 // ── operator profile
@@ -60,18 +61,70 @@ const base = () => ({
   console.log('PASS scope: waveforms follow the lab, trigger arms/locks, FFT and measurements work');
 }
 
-// ── LDV: scans depend on conditions, stall reasons are explained
+// ── LDV: 13 scenarios, acquisition settings, overload clipping, 3D helpers, UFF export, and macro queue
 {
   const s = base(); const o = { f0: 230500, grid: 64, id: 'scan-test', iso: '2026-11-04T12:00:00Z', clock: '12:00:00', operator: 'MG' };
   const good = ldv.generateScan(s, 'modemap', o);
   assert.equal(good.field.length, 64); assert.equal(good.verdict, 'good');
   s.ldv.opticalQuality = 15; s.chamber.isolation = false;
   const bad = ldv.generateScan(s, 'modemap', o); assert.notEqual(bad.verdict, 'good'); assert.ok(bad.summary.some(t => t.startsWith('Why:')));
-  for (const id of ldv.LDV_SCENARIOS.map(x => x.id)) { const r = ldv.generateScan(base(), id, o); assert.ok(r.summary.length && r.verdictText, id); }
+  assert.equal(ldv.LDV_SCENARIOS.length, 13);
+  for (const id of ldv.LDV_SCENARIOS.map(x => x.id)) {
+    const r = ldv.generateScan(base(), id, o);
+    assert.ok(r.summary.length && r.verdictText, id);
+    assert.ok(r.field || r.series || r.map, `visual output present for ${id}`);
+  }
   const t = base(); t.ldv.shutter = false; assert.match(ldv.stallReason(t), /shutter/i);
   const u = base(); u.ldv.filter = '100 kHz'; assert.ok(ldv.generateScan(u, 'point', o).peakVel < good.peakVel / 3, '100 kHz filter cuts the resonance');
   assert.ok(ldv.scanSeconds('modemap', 900) > ldv.scanSeconds('modemap', 16));
-  console.log('PASS LDV scans: six scenarios, conditions change the verdict, stalls are explained');
+
+  // Overload clipping & waveform
+  const ov = base(); ov.ldv.range = '1 mm/s/V'; ov.ldv.genAmp = 5;
+  assert.equal(ldv.conditions(ov).overload, true, '1 mm/s/V with 5V drive overloads decoder');
+  const tdOv = ldv.generateScan(ov, 'timedomain', o);
+  assert.ok(Math.max(...tdOv.series.y) < 10.2, 'timedomain waveform is clipped near 9.5 mm/s');
+  assert.ok(tdOv.summary.some(line => /clipped/i.test(line)));
+
+  // FFT bandwidth, high-pass, speckle, averaging, startBlock
+  const bw = base(); bw.ldv.bandwidth = '100 kHz';
+  assert.ok(ldv.generateScan(bw, 'fft', o).summary.some(line => /OUTSIDE/i.test(line)));
+  const hp = base(); hp.chamber.faraday = false; hp.ldv.highpass = '100 Hz';
+  const hpOff = base(); hpOff.chamber.faraday = false; hpOff.ldv.highpass = 'Off';
+  assert.ok(ldv.generateScan(hp, 'noise', o).noiseFloor < ldv.generateScan(hpOff, 'noise', o).noiseFloor, '100 Hz highpass attenuates 60 Hz hum');
+  const av10 = base(); av10.ldv.averages = 10;
+  assert.ok(ldv.conditions(av10).noise < ldv.conditions(base()).noise, 'averaging reduces noise');
+  assert.ok(ldv.scanSeconds('point', 64, av10.ldv) > ldv.scanSeconds('point', 64, base().ldv), 'averaging increases scan time');
+  const noGen = base(); noGen.ldv.genOn = false;
+  assert.match(ldv.startBlock(noGen, 'transfer'), /generator/i);
+
+  // Unit conversions, 3D alignment residual, presets, UFF export
+  const disp = ldv.convertVelocity(4.2, 230500, 'disp'), acc = ldv.convertVelocity(4.2, 230500, 'accel');
+  assert.equal(disp.unit, 'nm'); assert.ok(disp.value > 2 && disp.value < 4);
+  assert.equal(acc.unit, 'm/s²'); assert.ok(acc.value > 5000);
+  assert.equal(ldv.fieldComponent(good.field, 8, 'x').length, 64);
+  assert.equal(ldv.headReturns(90, 0, 0, 0)[0], 90);
+  assert.ok(ldv.alignment3dErrorUm(base()) < ldv.alignment3dErrorUm({ ...base(), failures: { ldvMisalign: true } }));
+  assert.equal(ldv.LDV_DECODER_PRESETS.length, 4);
+  const uffField = ldv.exportUff(good); assert.ok(uffField.includes('   151') && uffField.includes('    55'));
+  const uffSeries = ldv.exportUff(ldv.generateScan(base(), 'fft', o)); assert.ok(uffSeries.includes('    58'));
+
+  // Queue & macro engine: 'all' covers all 13 scenarios, retryPoor, stopOnPoor, loops, CSV
+  const allMacro = ldvQ.BUILTIN_MACROS.find(m => m.id === 'all');
+  assert.ok(allMacro, 'all-tests macro exists');
+  const allScenarios = new Set(allMacro.steps.filter(st => st.kind === 'scan').map(st => st.scenario));
+  for (const sc of ldv.LDV_SCENARIOS) assert.ok(allScenarios.has(sc.id), `all macro includes ${sc.id}`);
+
+  let stPoor = base();
+  let run = ldvQ.createRun('Retry check', [ldvQ.scanStep('point')], { autoAlign: false, retryPoor: true, loops: 2 }, stPoor.ldv, 'm1', '2026-12-12T00:00:00Z', '00:00:00');
+  stPoor.ldv.queueRun = run;
+  let res = ldvQ.advanceQueue(stPoor.ldv, { dt: 0.1, newId: () => 's1', clock: '00:00:01', state: stPoor });
+  assert.equal(res.ldv.scanActive, true);
+  res = ldvQ.advanceQueue({ ...res.ldv, scanActive: false }, { dt: 0.1, finished: { ...good, id: 's1', scenario: 'point', verdict: 'poor' }, newId: () => 's2', clock: '00:00:02', state: stPoor });
+  assert.equal(res.ldv.queueRun.retried, true, 'POOR result triggers single retry');
+  assert.equal(res.ldv.queueRun.index, 0);
+  const csv = ldvQ.reportCsv(res.ldv.queueRun);
+  assert.ok(csv.includes('# SPHERE LDV macro report') && csv.includes('Point spectrum'));
+  console.log('PASS LDV scans & macros: 13 scenarios, settings, overload clipping, UFF export, and macro queue engine');
 }
 
 // ── live operation feed explains changes in plain English

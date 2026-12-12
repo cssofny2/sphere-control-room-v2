@@ -105,42 +105,42 @@ export function FrontEndPanel(p: FrontEndPanelProps) {
           <text x="13" y="94" className="lh-sil">0</text><text x="51" y="94" className="lh-sil">I</text>
           <text x="32" y="100" className="lh-sil">KEY · POWER</text>
           {([
-            [66, 'LASER ON', laser, RED, p.scanning],
-            [100, 'INTERLOCK', p.facilityPower, p.doorOpen ? RED : GRN, false],
-            [138, 'DECODER LOCK', p.power && (p.decoderLocked || !!p.overload), p.overload ? RED : GRN, !!p.overload],
-            [191, 'TRIG', p.power && !!p.triggerArmed, AMB, false],
+            [63, 'LASER', laser, RED, p.scanning],
+            [95, 'INTERLOCK', p.facilityPower, p.doorOpen ? RED : GRN, false],
+            [131, 'DEC LOCK', p.power && (p.decoderLocked || !!p.overload), p.overload ? RED : GRN, !!p.overload],
+            [185, 'TRIG', p.power && !!p.triggerArmed, AMB, false],
             [236, 'SCAN', p.power && (p.scanning || p.stalled), p.stalled ? AMB : MAG, p.scanning && !p.stalled],
           ] as [number, string, boolean, string, boolean][]).map(([x, t, on, c, bl]) => (
-            <g key={t}><Lamp x={x} y={46} r={3.8} color={c} on={on} blink={bl} /><text x={x} y="58" className="lh-sil" fontSize="4.4">{t}</text></g>
+            <g key={t}><Lamp x={x} y={46} r={3.6} color={c} on={on} blink={bl} /><text x={x} y="58" className="lh-sil" fontSize="4.2">{t}</text></g>
           ))}
           {p.onTracking ? (
             <Btn label="Decoder tracking filter" pressed={!!p.tracking} disabled={!p.power} onAct={p.onTracking}>
-              <rect x="159" y="38" width="20" height="24" fill="transparent" />
-              <Lamp x={169} y={46} r={3.8} color={GRN} on={p.power && !!p.tracking} />
-              <text x={169} y="58" className="lh-sil" fontSize="4.4">TRK</text>
+              <rect x="152" y="38" width="18" height="24" fill="transparent" />
+              <Lamp x={161} y={46} r={3.6} color={GRN} on={p.power && !!p.tracking} />
+              <text x={161} y="58" className="lh-sil" fontSize="4.2">TRK</text>
             </Btn>
           ) : (
-            <g><Lamp x={169} y={46} r={3.8} color={GRN} on={p.power && !!p.tracking} /><text x={169} y="58" className="lh-sil" fontSize="4.4">TRK</text></g>
+            <g><Lamp x={161} y={46} r={3.6} color={GRN} on={p.power && !!p.tracking} /><text x={161} y="58" className="lh-sil" fontSize="4.2">TRK</text></g>
           )}
           {p.onGen ? (
             <Btn label="Internal signal generator" pressed={!!p.genOn} disabled={!p.power} onAct={p.onGen}>
-              <rect x="203" y="38" width="22" height="24" fill="transparent" />
-              <Lamp x={214} y={46} r={3.8} color={MAG} on={p.power && !!p.genOn} />
-              <text x={214} y="58" className="lh-sil" fontSize="4.4">GEN</text>
+              <rect x="200" y="38" width="20" height="24" fill="transparent" />
+              <Lamp x={210} y={46} r={3.6} color={MAG} on={p.power && !!p.genOn} />
+              <text x={210} y="58" className="lh-sil" fontSize="4.2">GEN</text>
             </Btn>
           ) : (
-            <g><Lamp x={214} y={46} r={3.8} color={MAG} on={p.power && !!p.genOn} /><text x={214} y="58" className="lh-sil" fontSize="4.4">GEN</text></g>
+            <g><Lamp x={210} y={46} r={3.6} color={MAG} on={p.power && !!p.genOn} /><text x={210} y="58" className="lh-sil" fontSize="4.2">GEN</text></g>
           )}
           <Btn label="Laser shutter" pressed={p.shutter} disabled={!p.power} onAct={p.onShutter}>
-            <rect className="lh-cap" x="64" y="68" width="48" height="18" rx="3" fill={p.shutter ? '#6b2230' : '#3a3447'} stroke="#0b0810" strokeWidth="1" />
-            <rect x="65" y="69" width="46" height="5" rx="2" fill="#fff" opacity=".12" />
-            <Lamp x={73} y={77} r={2.6} color={RED} on={p.power && p.shutter} />
-            <text x="81" y="79.2" className="lh-sil l lt">SHUTTER</text>
+            <rect className="lh-cap" x="62" y="68" width="46" height="18" rx="3" fill={p.shutter ? '#6b2230' : '#3a3447'} stroke="#0b0810" strokeWidth="1" />
+            <rect x="63" y="69" width="44" height="5" rx="2" fill="#fff" opacity=".12" />
+            <Lamp x={71} y={77} r={2.6} color={RED} on={p.power && p.shutter} />
+            <text x="79" y="79.2" className="lh-sil l lt">SHUTTER</text>
           </Btn>
-          <text x="128" y="70" className="lh-sil l">RANGE {unit}</text>
+          <text x="122" y="70" className="lh-sil l">RANGE {unit}</text>
           {RANGES.map((v, i) => {
-            const val = `${v} mm/s/V`;
-            const body = <><rect x={131 + i * 13 - 6} y="72" width="12" height="22" fill="transparent" /><Lamp x={131 + i * 13} y={79} r={2.3} color={GRN} on={p.power && i === rIdx} /><text x={131 + i * 13} y="90" className="lh-sil" fontSize="5">{v}</text></>;
+            const val = `${v} mm/s/V`, rx = 124 + i * 14;
+            const body = <><rect x={rx - 6.5} y="72" width="13" height="22" fill="transparent" /><Lamp x={rx} y={79} r={2.2} color={GRN} on={p.power && i === rIdx} /><text x={rx} y="90" className="lh-sil" fontSize="4.5">{v}</text></>;
             return p.onRange ? <Btn key={v} label={`Velocity range ${val}`} pressed={i === rIdx} disabled={!p.power} onAct={() => p.onRange!(val)}>{body}</Btn> : <g key={v}>{body}</g>;
           })}
         </g>

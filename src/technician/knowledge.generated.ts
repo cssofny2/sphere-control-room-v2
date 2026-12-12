@@ -964,6 +964,76 @@ export const KNOWLEDGE: KBEntry[] = [
   "text": "The four animated alert words. Running: the part is working. Stuck: it started something that cannot continue until you fix a blocker (for example pumping with the door open). Error: a fault or critical alarm. Needs attention: it works, but something should be checked (shielding off, calibration expired)."
  },
  {
+  "id": "glossary.fft_window",
+  "source": "MetrologyLabV3.tsx GLOSSARY",
+  "title": "FFT Window Function",
+  "keywords": [
+   "fft window",
+   "fft window function"
+  ],
+  "text": "Time weighting applied before the FFT (Hanning, Flat top, Blackman-Harris, Rectangular, Exponential). Shapes the trade-off between frequency sharpness (leakage) and amplitude accuracy."
+ },
+ {
+  "id": "glossary.coherence",
+  "source": "MetrologyLabV3.tsx GLOSSARY",
+  "title": "Coherence (γ²)",
+  "keywords": [
+   "coherence",
+   "coherence (γ²)"
+  ],
+  "text": "From 0 to 1: how much of the measured surface motion is linearly caused by the generator drive signal. Low coherence indicates floor noise, dropout, or non-linear rattle."
+ },
+ {
+  "id": "glossary.speckle_tracking",
+  "source": "MetrologyLabV3.tsx GLOSSARY",
+  "title": "Speckle Tracking",
+  "keywords": [
+   "speckle tracking",
+   "speckle tracking"
+  ],
+  "text": "PSV signal optimization that steers or locks onto bright laser speckle grains on rough copper, greatly reducing signal dropouts at the cost of extra scan time."
+ },
+ {
+  "id": "glossary.signal_generator",
+  "source": "MetrologyLabV3.tsx GLOSSARY",
+  "title": "Internal Signal Generator",
+  "keywords": [
+   "signal generator",
+   "internal signal generator"
+  ],
+  "text": "Built-in PSV Front-End excitation source (Periodic chirp, Burst chirp, White noise, Pseudo random, Sine, Sine sweep) feeding the RF/piezo driver and providing the phase reference."
+ },
+ {
+  "id": "glossary.tracking_filter",
+  "source": "MetrologyLabV3.tsx GLOSSARY",
+  "title": "Decoder Tracking Filter",
+  "keywords": [
+   "tracking filter",
+   "decoder tracking filter"
+  ],
+  "text": "Adaptive IF bandpass filter around the Doppler carrier that suppresses brief dropouts and noise spikes during scanning."
+ },
+ {
+  "id": "glossary.geometry_scan",
+  "source": "MetrologyLabV3.tsx GLOSSARY",
+  "title": "Geometry Scan Unit (PSV-G-500)",
+  "keywords": [
+   "geometry scan",
+   "geometry scan unit (psv-g-500)"
+  ],
+  "text": "Integrated 660–680 nm rangefinder laser that measures the 3D surface mesh of the sphere to verify centring and align the 3-head coordinate frame."
+ },
+ {
+  "id": "glossary.ldv_macro",
+  "source": "MetrologyLabV3.tsx GLOSSARY",
+  "title": "LDV Test Queue & Macros",
+  "keywords": [
+   "ldv macro",
+   "ldv test queue & macros"
+  ],
+  "text": "Unattended sequence of LDV scans, auto-align steps, settling waits, and baseline snapshots — including a single macro that runs all 13 tests in order."
+ },
+ {
   "id": "procedure.step1",
   "source": "MetrologyLabV3.tsx PROCEDURE_STEPS",
   "title": "Procedure step 1: Initialize Facility Power",
