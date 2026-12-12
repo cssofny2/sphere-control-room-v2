@@ -135,7 +135,14 @@ const GLOSSARY = {
   ldv_mode_shape: { title: "Mode Shape", desc: "The pattern of in-and-out movement over the whole sphere surface at one resonance. Where the surface moves a lot is an antinode; where it stays still is a node. The mode shape tells you which vibration the VNA is exciting." },
   operator_profile: { title: "Operator Profile", desc: "Your name, nickname and initials. Initials are stamped on every journal entry, alarm, notebook note and export, together with the real date and time, and Dr. Wire uses your nickname to greet you. It is stored only in this browser." },
   live_operation: { title: "Live Operation Window", desc: "An always-visible window that animates each action as it happens, highlights the equipment involved, and explains in plain English what it does and what to watch for next." },
-  alert_states: { title: "Running / Stuck / Error / Needs attention", desc: "The four animated alert words. Running: the part is working. Stuck: it started something that cannot continue until you fix a blocker (for example pumping with the door open). Error: a fault or critical alarm. Needs attention: it works, but something should be checked (shielding off, calibration expired)." }
+  alert_states: { title: "Running / Stuck / Error / Needs attention", desc: "The four animated alert words. Running: the part is working. Stuck: it started something that cannot continue until you fix a blocker (for example pumping with the door open). Error: a fault or critical alarm. Needs attention: it works, but something should be checked (shielding off, calibration expired)." },
+  fft_window: { title: "FFT Window Function", desc: "Time weighting applied before the FFT (Hanning, Flat top, Blackman-Harris, Rectangular, Exponential). Shapes the trade-off between frequency sharpness (leakage) and amplitude accuracy." },
+  coherence: { title: "Coherence (γ²)", desc: "From 0 to 1: how much of the measured surface motion is linearly caused by the generator drive signal. Low coherence indicates floor noise, dropout, or non-linear rattle." },
+  speckle_tracking: { title: "Speckle Tracking", desc: "PSV signal optimization that steers or locks onto bright laser speckle grains on rough copper, greatly reducing signal dropouts at the cost of extra scan time." },
+  signal_generator: { title: "Internal Signal Generator", desc: "Built-in PSV Front-End excitation source (Periodic chirp, Burst chirp, White noise, Pseudo random, Sine, Sine sweep) feeding the RF/piezo driver and providing the phase reference." },
+  tracking_filter: { title: "Decoder Tracking Filter", desc: "Adaptive IF bandpass filter around the Doppler carrier that suppresses brief dropouts and noise spikes during scanning." },
+  geometry_scan: { title: "Geometry Scan Unit (PSV-G-500)", desc: "Integrated 660–680 nm rangefinder laser that measures the 3D surface mesh of the sphere to verify centring and align the 3-head coordinate frame." },
+  ldv_macro: { title: "LDV Test Queue & Macros", desc: "Unattended sequence of LDV scans, auto-align steps, settling waits, and baseline snapshots — including a single macro that runs all 13 tests in order." }
 };
 
 const TUTORIAL_VIDEOS = [
@@ -527,6 +534,7 @@ function reducer(state, action) {
       if (!state.facility.power || !l.power) return addAlarm(state, "3D scan rejected: power on the LDV first.", "warning");
       if (!l.shutter) return addAlarm(state, "3D scan rejected: open the laser shutter first.", "warning");
       if (state.chamber.doorOpen) return addAlarm(state, "3D scan rejected: close the chamber door (laser interlock).", "critical");
+      if (LDV_SCENARIO_BY_ID[scenario]?.needsGenerator && l.genOn === false) return addAlarm(state, "3D scan rejected: switch the signal generator on first.", "warning");
       if (l.scanActive) return addAlarm(state, "A 3D scan is already running.", "warning");
       const total = scanPointTotal(scenario, l.grid), title = LDV_SCENARIO_BY_ID[scenario].title;
       const scanId = createIdentifier("scan");

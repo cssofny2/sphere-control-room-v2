@@ -5,12 +5,12 @@ export type LdvVideoProps = {
   power: boolean; shutter: boolean; doorOpen: boolean;
   scanning: boolean; stalled: boolean; progress: number;
   returnPct: number; focus: number; beamX: number; beamY: number;
-  scenario: string; n: number; field?: number[];
+  scenario: string; n: number; field?: number[]; fieldKind?: 'velocity' | 'return' | 'range';
   head: 0 | 1 | 2; showGrid: boolean; vibrating?: boolean; height?: number;
 };
 
 /** Scenarios scanned as an n x n grid (others: single centre point, 'locscan' row of 7). 'geometry' = grid + lat/long mesh. */
-const GRID = ['modemap', 'dropout', 'geometry'];
+const GRID = ['modemap', 'dropout', 'geometry', 'alignment'];
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, Number.isFinite(v) ? v : a));
 const f1 = (v: number) => { const r = Math.round(v * 10) / 10 || 0; return (r >= 0 ? '+' : '') + r.toFixed(1); };
@@ -23,6 +23,14 @@ const LUT: string[] = Array.from({ length: 64 }, (_, i) => {
   return `rgb(${lerp(a[0], b[0], t)},${lerp(a[1], b[1], t)},${lerp(a[2], b[2], t)})`;
 });
 const ramp = (v: number) => LUT[Math.round(clamp((v + 1.6) / 3.2, 0, 1) * 63)];
+/* sequential ramp LUT for return maps */
+const SEQ_STOPS = [[11, 18, 32], [59, 15, 112], [140, 41, 129], [222, 73, 104], [254, 159, 109], [252, 253, 191]];
+const SEQ_LUT: string[] = Array.from({ length: 64 }, (_, i) => {
+  const s = (i / 63) * (SEQ_STOPS.length - 1), k = Math.min(SEQ_STOPS.length - 2, Math.floor(s)), f = s - k;
+  const a = SEQ_STOPS[k], b = SEQ_STOPS[k + 1], lerp = (x: number, y: number) => Math.round(x + (y - x) * f);
+  return `rgb(${lerp(a[0], b[0])},${lerp(a[1], b[1])},${lerp(a[2], b[2])})`;
+});
+const seqRamp = (v: number) => SEQ_LUT[Math.round(clamp(v, 0, 1) * 63)];
 
 /* serpentine scan layout, cached */
 interface Pt { u: number; v: number; fi: number; inside: boolean }
@@ -32,10 +40,11 @@ function layout(sc: string, n: number): Pt[] {
   if (key === cacheKey) return cacheVal;
   let pts: Pt[] = [];
   if (GRID.includes(sc)) {
-    for (let k = 0; k < n * n; k++) {
-      const row = Math.floor(k / n), c0 = k % n, col = row % 2 ? n - 1 - c0 : c0;
-      const u = ((col + 0.5) / n * 2 - 1) * 0.92, v = ((row + 0.5) / n * 2 - 1) * 0.92;
-      pts.push({ u, v, fi: row * n + col, inside: u * u + v * v <= 0.9 });
+    const gn = sc === 'alignment' ? 11 : n;
+    for (let k = 0; k < gn * gn; k++) {
+      const row = Math.floor(k / gn), c0 = k % gn, col = row % 2 ? gn - 1 - c0 : c0;
+      const u = ((col + 0.5) / gn * 2 - 1) * 0.92, v = ((row + 0.5) / gn * 2 - 1) * 0.92;
+      pts.push({ u, v, fi: row * gn + col, inside: sc === 'alignment' ? true : u * u + v * v <= 0.9 });
     }
   } else if (sc === 'locscan') pts = Array.from({ length: 7 }, (_, i) => ({ u: -0.72 + i * 0.24, v: 0, fi: -1, inside: true }));
   else pts = [{ u: 0, v: 0, fi: -1, inside: true }];
@@ -59,7 +68,7 @@ function noiseTiles(): HTMLCanvasElement[] {
 
 function draw(ctx: CanvasRenderingContext2D, W: number, H: number, dpr: number, p: LdvVideoProps, t: number) {
   const lit = p.power && p.shutter && !p.doorOpen;
-  const n = Math.max(1, Math.round(p.n || 1)), sc = p.scenario, grid = GRID.includes(sc);
+  const sc = p.scenario, grid = GRID.includes(sc), n = sc === 'alignment' ? 11 : Math.max(1, Math.round(p.n || 1));
   const pts = layout(sc, n), total = grid ? n * n : pts.length;
   const prog = clamp(p.progress, 0, 1), ret = clamp(p.returnPct, 0, 100) / 100;
   const fa = Math.abs(clamp(p.focus, -5, 5)), head = p.head;
@@ -115,17 +124,18 @@ function draw(ctx: CanvasRenderingContext2D, W: number, H: number, dpr: number, 
 
   /* overlay: lat/long mesh, scan points */
   if (p.showGrid) {
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+    ctx.save();
+    if (sc !== 'alignment') { ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip(); }
     if (sc === 'geometry') {
       ctx.strokeStyle = '#5eead440'; ctx.lineWidth = 0.8; const m = clamp(Math.round(n / 1.5), 6, 16), tilt = 0.35;
       for (let i = 1; i < m; i++) { const la = -Math.PI / 2 + (i / m) * Math.PI; ctx.beginPath(); ctx.ellipse(cx, cy - R * Math.sin(la) * Math.cos(tilt), R * Math.cos(la), R * Math.cos(la) * Math.sin(tilt), 0, 0, 7); ctx.stroke(); }
       for (let i = 0; i < m; i++) { ctx.beginPath(); ctx.ellipse(cx, cy, Math.abs(R * Math.cos((i / m) * Math.PI)), R, 0, 0, 7); ctx.stroke(); }
     }
-    const big = n > 30 ? 0 : n > 16 ? 1.7 * k : 2.6 * k, hasF = !!p.field && p.field.length >= n * n && pts.length === n * n;
+    const big = n > 30 ? 0 : n > 16 ? 1.7 * k : 2.6 * k, hasF = sc !== 'alignment' && !!p.field && p.field.length >= n * n && pts.length === n * n;
     for (let i = 0; i < pts.length; i++) {
       const q = pts[i]; if (!q.inside) continue;
       const x = cx + q.u * R, y = cy + q.v * R, isDone = i < done && (p.scanning || prog > 0);
-      ctx.fillStyle = ctx.strokeStyle = isDone ? (hasF ? ramp(p.field![q.fi]) : '#5eead4c0') : '#f0abfc66';
+      ctx.fillStyle = ctx.strokeStyle = isDone ? (hasF ? (p.fieldKind === 'return' ? seqRamp(p.field![q.fi]) : ramp(p.field![q.fi])) : '#5eead4c0') : '#f0abfc66';
       if (big === 0) { ctx.fillRect(x - 0.6, y - 0.6, 1.3, 1.3); continue; }
       ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - big, y); ctx.lineTo(x + big, y); ctx.moveTo(x, y - big); ctx.lineTo(x, y + big); ctx.stroke();
       if (isDone) { ctx.beginPath(); ctx.arc(x, y, big * 0.55, 0, 7); ctx.fill(); }

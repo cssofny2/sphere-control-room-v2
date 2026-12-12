@@ -157,7 +157,7 @@ export function headReturns(returnPct: number, alignX = 0, alignY = 0, focus = 0
 }
 
 export type ScanConditions = {
-  returnPct: number; q: number; noise: number; peakVel: number; shake: number; emi: number; air: boolean; filterCuts: boolean;
+  returnPct: number; q: number; noise: number; peakVel: number; unclippedVel: number; shake: number; emi: number; air: boolean; filterCuts: boolean;
   fullScale: number; overload: boolean; winNoise: number; hpHz: number; genQ: number; avgGain: number; rangeMm: number;
 };
 export function conditions(s: any): ScanConditions {
@@ -172,14 +172,51 @@ export function conditions(s: any): ScanConditions {
   const nFactor = (1 / avgGain) * (a.enhance === 'High' ? 0.7 : a.enhance === 'Low' ? 0.85 : 1) * (a.speckle ? 0.9 : 1) * (a.tracking ? 0.9 : 1) * (a.coherenceOpt ? 0.92 : 1);
   let peakVel = 4.2 * Math.pow(rq, 1.2) * (air ? 0.35 : 1) * (s.clock?.locked ? 1 : 0.9) * (bw <= 1e5 ? 0.2 : 1) * (a.tracking ? 0.97 : 1);
   peakVel *= Math.max(0.05, Number(a.genAmp) || 1);
+  const unclippedVel = peakVel;
   const fullScale = rangeMm * 10;     // decoder full scale is 10 V, so range (mm/s per V) × 10 V
   const overload = peakVel > fullScale * 0.95;
   if (overload) peakVel = fullScale * 0.95;
   const noise = (0.05 + 0.6 * (1 - rq) + 0.18 * shake + 0.06 * emi + (f.stageBacklash ? 0.08 : 0)) * (0.6 + 0.4 * (rangeMm / 20)) * (bw <= 1e6 && bw > 1e5 ? 0.85 : 1) * nFactor;
   const hpHz = hzOf(a.highpass);
   const genQ = ({ 'Sine': 1, 'Sine sweep': 1, 'Periodic chirp': 0.9, 'Burst chirp': 0.7, 'Pseudo random': 0.7, 'White noise': 0.5 } as Record<string, number>)[a.genType] ?? 0.8;
-  return { returnPct, q, noise, peakVel, shake, emi, air, filterCuts: bw <= 1e5, fullScale, overload, winNoise: Math.sqrt(windowInfo(a.window).enbw / 1.5), hpHz, genQ, avgGain, rangeMm };
+  return { returnPct, q, noise, peakVel, unclippedVel, shake, emi, air, filterCuts: bw <= 1e5, fullScale, overload, winNoise: Math.sqrt(windowInfo(a.window).enbw / 1.5), hpHz, genQ, avgGain, rangeMm };
 }
+
+export type LdvUnit = 'vel' | 'disp' | 'accel';
+/** Convert velocity (mm/s) at frequency f0 (Hz) into velocity, displacement (nm), or acceleration (m/s²). */
+export function convertVelocity(mmPerS: number, f0Hz: number, unit: LdvUnit): { value: number; unit: string; text: string } {
+  const w = Math.PI * 2 * Math.max(1, f0Hz);
+  if (unit === 'disp') {
+    const nm = (mmPerS * 1e6) / w;
+    return { value: nm, unit: 'nm', text: `${Number.isFinite(nm) ? nm.toFixed(Math.abs(nm) >= 100 ? 0 : 1) : '–'} nm` };
+  }
+  if (unit === 'accel') {
+    const ms2 = (mmPerS * 1e-3) * w;
+    const dec = Math.abs(ms2) >= 100 ? 0 : Math.abs(ms2) >= 10 ? 1 : 2;
+    return { value: ms2, unit: 'm/s²', text: `${Number.isFinite(ms2) ? ms2.toFixed(dec) : '–'} m/s²` };
+  }
+  return { value: mmPerS, unit: 'mm/s', text: `${Number.isFinite(mmPerS) ? mmPerS.toFixed(2) : '–'} mm/s` };
+}
+
+/** Simulated 3D coordinate alignment RMS residual (µm) across the three scanning heads. */
+export function alignment3dErrorUm(s: any): number {
+  const l = s.ldv || {}, f = s.failures || {}, c = s.chamber || {};
+  const off = Math.hypot(Number(l.alignmentX) || 0, Number(l.alignmentY) || 0);
+  const foc = Math.abs(Number(l.focus) || 0);
+  const base = 3.8 + off * 7.5 + foc * 4.2;
+  const fault = f.ldvMisalign ? 68 : 0;
+  const vib = c.isolation === false ? 12 : 0;
+  const coh = l.coherenceOpt ? 0.85 : 1;
+  return Number((base * coh + fault + vib).toFixed(1));
+}
+
+export type LdvDecoderPreset = { id: string; label: string; blurb: string; patch: Partial<LdvSettings> };
+export const LDV_DECODER_PRESETS: LdvDecoderPreset[] = [
+  { id: 'dv04', label: 'DV-04 / VD-02 Standard (20 mm/s/V · 10 MHz)', blurb: 'Balanced PSV-500-3D default for 230 kHz sphere work.', patch: { range: '20 mm/s/V', filter: '10 MHz', highpass: 'Off', tracking: false, window: 'Hanning', fftLines: 3200, bandwidth: '500 kHz', averages: 1, avgMode: 'Complex', enhance: 'Off', speckle: false, coherenceOpt: false } },
+  { id: 'vd06', label: 'VD-06 Low-Noise Digital (5 mm/s/V · 1 MHz · 10 avg)', blurb: 'High dynamic range for weak modes; 10 complex averages.', patch: { range: '5 mm/s/V', filter: '1 MHz', highpass: '1 kHz', tracking: false, window: 'Hanning', fftLines: 6400, bandwidth: '500 kHz', averages: 10, avgMode: 'Complex', enhance: 'Low', speckle: false, coherenceOpt: false } },
+  { id: 'vd05', label: 'VD-05 Ultrasonic Broadband (50 mm/s/V · 10 MHz · 2 MHz BW)', blurb: 'Captures higher harmonics up to 2 MHz with Flat top accuracy.', patch: { range: '50 mm/s/V', filter: '10 MHz', highpass: '100 Hz', tracking: false, window: 'Flat top', fftLines: 6400, bandwidth: '2 MHz', averages: 5, avgMode: 'RMS', enhance: 'Off', speckle: false, coherenceOpt: false } },
+  { id: 'qtec', label: 'QTec Multi-Path High-SNR (10 mm/s/V · Speckle + Enhance High)', blurb: 'Maximum dropout immunity with Speckle Tracking, Coherence Optimizer, and Tracking Filter.', patch: { range: '10 mm/s/V', filter: '10 MHz', highpass: '100 Hz', tracking: true, window: 'Hanning', fftLines: 3200, bandwidth: '500 kHz', averages: 5, avgMode: 'Complex', enhance: 'High', speckle: true, coherenceOpt: true } },
+];
 
 type Opts = { f0: number; grid: number; id: string; iso: string; clock: string; operator: string; freqAt?: (x: number, y: number, z: number) => number };
 
@@ -263,8 +300,8 @@ export function generateScan(s: any, scenario: LdvScenarioId, o: Opts): LdvScanR
     base.summary = [`Resonance ${(o.f0 / 1000).toFixed(4)} kHz, peak response ${H0.toFixed(2)} mm/s per volt of drive.`, `Coherence at the resonance ${cohAt.toFixed(3)} (1.0 = the response is entirely caused by the drive).`, `Phase swings by 180° across the resonance; ${a.genType} drive at ${Number(a.genAmp).toFixed(1)} V.`, cd.genQ < 0.8 ? `${a.genType} spreads the drive over many frequencies, so each frequency gets less energy: a periodic chirp or sine gives cleaner data.` : 'This drive type concentrates energy well.'];
   } else if (scenario === 'timedomain') {
     const m = 150, Ttot = 60, pre = /Pre-trigger (\d+)%/.exec(String(a.trigger)) ? Number(/(\d+)%/.exec(String(a.trigger))![1]) / 100 : 0, t0 = -pre * Ttot, x: number[] = [], y: number[] = [];
-    const free = a.trigger === 'Free run', ph0 = free ? hash(seed * 13) * TAU : 0, w = TAU * o.f0 * 1e-6;
-    for (let i = 0; i < m; i++) { const t = t0 + (i / (m - 1)) * Ttot; x.push(t); y.push(cd.peakVel * Math.sin(w * t + ph0) * (1 - 0.0 * t) + cd.noise * 0.12 * gauss(i + seed * 100)); }
+    const free = a.trigger === 'Free run', ph0 = free ? hash(seed * 13) * TAU : 0, w = TAU * o.f0 * 1e-6, lim = cd.fullScale * 0.95;
+    for (let i = 0; i < m; i++) { const t = t0 + (i / (m - 1)) * Ttot, raw = cd.unclippedVel * Math.sin(w * t + ph0); x.push(t); y.push(clamp(raw, -lim, lim) + cd.noise * 0.12 * gauss(i + seed * 100)); }
     base.series = { x, y, xLabel: 'Time (µs)', yLabel: 'Velocity (mm/s)', marker: free ? undefined : 0 };
     base.snr = cd.peakVel / Math.max(1e-3, cd.noise * 0.12);
     base.metrics = { period_us: 1e6 / o.f0, rms_mm_s: cd.peakVel / Math.SQRT2 };
@@ -409,3 +446,74 @@ export const LDV_ABOUT = {
   ],
   parts: ['Laser head', 'Scanning mirrors', 'Interferometer', 'Velocity decoder', 'Geometry scan unit', 'Front-end & signal generator', 'Controller & software'],
 };
+
+/** Universal File Format (UFF ASCII) export: Dataset 151 header + Dataset 55 (modal field) or Dataset 58 (spectrum/time series). */
+export function exportUff(r: LdvScanResult): string {
+  const lines: string[] = [
+    '    -1',
+    '   151',
+    `SPHERE Copper Sphere (${r.title})`,
+    `Polytec PSV-500-3D LDV Simulator | id=${r.id} | mode=${r.mode}`,
+    r.operator || 'NONE',
+    r.iso,
+    'SPHERE Metrology Lab PSV Export',
+    '    -1',
+  ];
+  if (r.field && r.field.length) {
+    lines.push(
+      '    -1',
+      '    55',
+      `Mode ${r.mode} ${r.fieldKind || 'velocity'}`,
+      `f0=${r.f0.toFixed(3)} Hz, Q=${r.q.toFixed(0)}, peakVel=${r.peakVel.toFixed(4)} mm/s`,
+      r.iso,
+      `Stage XYZ = ${r.position.map(v => v.toFixed(3)).join(', ')} mm`,
+      'NONE',
+      '         1         2         1         8         2         3',
+      '         1         1         1         1',
+      `  ${r.f0.toExponential(6)}  ${(1 / (2 * Math.max(1, r.q))).toExponential(6)}`,
+    );
+    const nn = r.n || 1;
+    r.field.forEach((val, idx) => {
+      const row = Math.floor(idx / nn), col = idx % nn;
+      const th = ((row + 0.5) / nn) * Math.PI, ph = ((col + 0.5) / nn) * TAU - Math.PI;
+      const amp = r.fieldKind === 'velocity' ? val * r.peakVel : val;
+      const vx = amp * Math.sin(th) * Math.cos(ph), vy = amp * Math.cos(th), vz = amp * Math.sin(th) * Math.sin(ph);
+      lines.push(`${String(idx + 1).padStart(10)}`);
+      lines.push(`  ${vx.toExponential(5)}  ${vy.toExponential(5)}  ${vz.toExponential(5)}`);
+    });
+    lines.push('    -1');
+  } else if (r.series && r.series.x.length) {
+    const xs = r.series.x, ys = r.series.y, dx = xs.length > 1 ? xs[1] - xs[0] : 1;
+    lines.push(
+      '    -1',
+      '    58',
+      r.title,
+      `${r.series.yLabel} vs ${r.series.xLabel}`,
+      r.iso,
+      `f0=${r.f0.toFixed(3)} Hz, Q=${r.q.toFixed(0)}, SNR=${r.snr.toFixed(1)}`,
+      'NONE',
+      '         0         0         1         0         1         1',
+      `         2${String(xs.length).padStart(10)}         0  ${xs[0].toExponential(5)}  ${dx.toExponential(5)}`,
+      `        18         0         0         0 ${r.series.xLabel.slice(0, 20).padEnd(20)} NONE`,
+      `        11         0         0         0 ${r.series.yLabel.slice(0, 20).padEnd(20)} NONE`,
+    );
+    for (let i = 0; i < xs.length; i += 3) {
+      const chunk = ys.slice(i, i + 3).map(v => v.toExponential(6).padStart(14)).join('');
+      lines.push(chunk);
+    }
+    lines.push('    -1');
+  } else if (r.map) {
+    lines.push('    -1', '    58', r.title, 'Optical return alignment map (%)', r.iso, `best=(${r.map.best.join(',')}) current=(${r.map.current.join(',')})`, 'NONE',
+      '         0         0         1         0         1         1',
+      `         2${String(r.map.values.length).padStart(10)}         1  0.00000e+0  1.00000e+0`,
+      '        17         0         0         0 index                NONE',
+      '        17         0         0         0 return_pct           NONE',
+    );
+    for (let i = 0; i < r.map.values.length; i += 3) {
+      lines.push(r.map.values.slice(i, i + 3).map(v => v.toExponential(6).padStart(14)).join(''));
+    }
+    lines.push('    -1');
+  }
+  return lines.join('\n');
+}
+

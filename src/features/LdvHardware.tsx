@@ -32,7 +32,9 @@ function Btn({ label, pressed, disabled, onAct, className = '', children }: { la
 export interface FrontEndPanelProps {
   power: boolean; shutter: boolean; doorOpen: boolean; scanning: boolean; stalled: boolean; signal: number;
   range: string; filter: string; decoderLocked: boolean; tracking?: boolean; genOn?: boolean; triggerArmed?: boolean;
-  facilityPower: boolean; onPower?: () => void; onShutter?: () => void;
+  overload?: boolean; facilityPower: boolean;
+  onPower?: () => void; onShutter?: () => void; onRange?: (range: string) => void; onFilter?: (filter: string) => void;
+  onGen?: () => void; onTracking?: () => void;
 }
 const RANGES = [1, 2, 5, 10, 20, 50, 100, 200, 500];
 const FILTERS = ['100 kHz', '1 MHz', '10 MHz'];
@@ -45,7 +47,7 @@ export function FrontEndPanel(p: FrontEndPanelProps) {
   useEffect(() => {
     const el = wrap.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => setCompact(el.clientWidth < 440));
+    const ro = new ResizeObserver(() => setCompact(el.clientWidth < 340));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -103,15 +105,32 @@ export function FrontEndPanel(p: FrontEndPanelProps) {
           <text x="13" y="94" className="lh-sil">0</text><text x="51" y="94" className="lh-sil">I</text>
           <text x="32" y="100" className="lh-sil">KEY · POWER</text>
           {([
-            [68, 'LASER ON', laser, RED, p.scanning],
-            [106, 'INTERLOCK', p.facilityPower, p.doorOpen ? RED : GRN, false],
-            [150, 'DECODER LOCK', p.power && p.decoderLocked, p.tracking === false ? AMB : GRN, p.tracking === false],
-            [188, 'TRIG', p.power && !!p.triggerArmed, AMB, false],
-            [212, 'GEN', p.power && !!p.genOn, MAG, false],
+            [66, 'LASER ON', laser, RED, p.scanning],
+            [100, 'INTERLOCK', p.facilityPower, p.doorOpen ? RED : GRN, false],
+            [138, 'DECODER LOCK', p.power && (p.decoderLocked || !!p.overload), p.overload ? RED : GRN, !!p.overload],
+            [191, 'TRIG', p.power && !!p.triggerArmed, AMB, false],
             [236, 'SCAN', p.power && (p.scanning || p.stalled), p.stalled ? AMB : MAG, p.scanning && !p.stalled],
           ] as [number, string, boolean, string, boolean][]).map(([x, t, on, c, bl]) => (
-            <g key={t}><Lamp x={x} y={46} r={4} color={c} on={on} blink={bl} /><text x={x} y="58" className="lh-sil" fontSize="4.8">{t}</text></g>
+            <g key={t}><Lamp x={x} y={46} r={3.8} color={c} on={on} blink={bl} /><text x={x} y="58" className="lh-sil" fontSize="4.4">{t}</text></g>
           ))}
+          {p.onTracking ? (
+            <Btn label="Decoder tracking filter" pressed={!!p.tracking} disabled={!p.power} onAct={p.onTracking}>
+              <rect x="159" y="38" width="20" height="24" fill="transparent" />
+              <Lamp x={169} y={46} r={3.8} color={GRN} on={p.power && !!p.tracking} />
+              <text x={169} y="58" className="lh-sil" fontSize="4.4">TRK</text>
+            </Btn>
+          ) : (
+            <g><Lamp x={169} y={46} r={3.8} color={GRN} on={p.power && !!p.tracking} /><text x={169} y="58" className="lh-sil" fontSize="4.4">TRK</text></g>
+          )}
+          {p.onGen ? (
+            <Btn label="Internal signal generator" pressed={!!p.genOn} disabled={!p.power} onAct={p.onGen}>
+              <rect x="203" y="38" width="22" height="24" fill="transparent" />
+              <Lamp x={214} y={46} r={3.8} color={MAG} on={p.power && !!p.genOn} />
+              <text x={214} y="58" className="lh-sil" fontSize="4.4">GEN</text>
+            </Btn>
+          ) : (
+            <g><Lamp x={214} y={46} r={3.8} color={MAG} on={p.power && !!p.genOn} /><text x={214} y="58" className="lh-sil" fontSize="4.4">GEN</text></g>
+          )}
           <Btn label="Laser shutter" pressed={p.shutter} disabled={!p.power} onAct={p.onShutter}>
             <rect className="lh-cap" x="64" y="68" width="48" height="18" rx="3" fill={p.shutter ? '#6b2230' : '#3a3447'} stroke="#0b0810" strokeWidth="1" />
             <rect x="65" y="69" width="46" height="5" rx="2" fill="#fff" opacity=".12" />
@@ -119,21 +138,26 @@ export function FrontEndPanel(p: FrontEndPanelProps) {
             <text x="81" y="79.2" className="lh-sil l lt">SHUTTER</text>
           </Btn>
           <text x="128" y="70" className="lh-sil l">RANGE {unit}</text>
-          {RANGES.map((v, i) => (
-            <g key={v}><Lamp x={131 + i * 13} y={79} r={2.3} color={GRN} on={p.power && i === rIdx} /><text x={131 + i * 13} y="90" className="lh-sil" fontSize="5">{v}</text></g>
-          ))}
+          {RANGES.map((v, i) => {
+            const val = `${v} mm/s/V`;
+            const body = <><rect x={131 + i * 13 - 6} y="72" width="12" height="22" fill="transparent" /><Lamp x={131 + i * 13} y={79} r={2.3} color={GRN} on={p.power && i === rIdx} /><text x={131 + i * 13} y="90" className="lh-sil" fontSize="5">{v}</text></>;
+            return p.onRange ? <Btn key={v} label={`Velocity range ${val}`} pressed={i === rIdx} disabled={!p.power} onAct={() => p.onRange!(val)}>{body}</Btn> : <g key={v}>{body}</g>;
+          })}
         </g>
         {/* ---- B: readout, filter, bargraph, aperture, vents */}
         <g transform={`translate(${posB[0]},${posB[1]})`}>
-          <rect x="8" y="9" width="96" height="42" rx="3" fill={g('d')} stroke="#6f6a7c" strokeWidth="1" />
+          <rect x="8" y="9" width="96" height="42" rx="3" fill={g('d')} stroke={p.power && p.overload ? RED : '#6f6a7c'} strokeWidth="1" />
           <text x="96" y="42" className="lh-seg ghost">888.8</text>
           <text x="96" y="42" className={`lh-seg live${p.power ? '' : ' off'}`}>{rText}</text>
           <text x="13" y="19" className="lh-sil l lt" fontSize="5">VELOCITY RANGE</text>
+          {p.power && p.overload && <text x="13" y="43" className="lh-sil l lh-blink" style={{ fill: RED, fontWeight: 900 }} fontSize="5.8">OVLD</text>}
           <text x="98" y="19" className="lh-sil e" fill="#e879f9" style={{ fill: MAG }}>{unit}</text>
           <text x="8" y="64" className="lh-sil l">LOW-PASS FILTER</text>
-          {FILTERS.map((f, i) => (
-            <g key={f}><Lamp x={22 + i * 36} y={72} r={2.6} color={MAG} on={p.power && p.filter.trim().toLowerCase() === f.toLowerCase()} /><text x={22 + i * 36} y="84" className="lh-sil">{f}</text></g>
-          ))}
+          {FILTERS.map((f, i) => {
+            const on = p.power && p.filter.trim().toLowerCase() === f.toLowerCase();
+            const body = <><rect x={22 + i * 36 - 16} y="66" width="32" height="22" fill="transparent" /><Lamp x={22 + i * 36} y={72} r={2.6} color={MAG} on={on} /><text x={22 + i * 36} y="84" className="lh-sil">{f}</text></>;
+            return p.onFilter ? <Btn key={f} label={`Low-pass filter ${f}`} pressed={on} disabled={!p.power} onAct={() => p.onFilter!(f)}>{body}</Btn> : <g key={f}>{body}</g>;
+          })}
           <text x="116" y="14" className="lh-sil l">SIGNAL LEVEL</text>
           {[...Array(10)].map((_, i) => {
             const c = i < 3 ? RED : i < 6 ? AMB : GRN, on = i < lit;

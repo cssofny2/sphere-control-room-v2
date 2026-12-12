@@ -5,6 +5,7 @@
 //   attention - the part works, but a person should look at it (warning, expired calibration, door open ...)
 // Everything is derived from the simulation state, so the same word shows up in the sidebar, page headers,
 // the lab map, the status strip and the live operation window.
+import { conditions } from './ldvModel';
 
 export type AlertLevel = 'idle' | 'running' | 'stuck' | 'error' | 'attention';
 export type AlertKey = 'facility' | 'clock' | 'vna' | 'scope' | 'ldv' | 'chamber' | 'pumps' | 'stage' | 'experiment' | 'spatial';
@@ -99,7 +100,10 @@ function deriveAlert(s: any, key: AlertKey): AlertInfo {
     if (!l.power) return idle('Off', 'The laser vibrometer is switched off.');
     if (f.ldvMisalign) return mk('error', 'Misaligned', 'The optical head is misaligned: the return signal is weak and scans are patchy.', 'Clear the fault or re-align the beam.', 'ldv');
     if (l.scanActive && l.scanStalled) return mk('stuck', 'Scan stalled', l.scanStalledReason || 'The scan cannot continue until the laser return recovers.', 'Open the shutter or improve alignment.', 'ldv');
+    if (l.queueRun?.status === 'paused') return mk('stuck', 'Macro paused', l.queueRun.message || 'The LDV test queue is paused.', 'Resume or stop the macro.', 'ldv');
+    if (l.queueRun?.status === 'running') return mk('running', `Macro: ${l.queueRun.name}`, `Step ${(l.queueRun.index ?? 0) + 1} of ${l.queueRun.steps?.length || 0} (round ${l.queueRun.loop || 1}/${l.queueRun.opts?.loops || 1}).`);
     if (l.scanActive) return mk('running', 'Scanning', `3D scan ${Math.round((l.scanProgress || 0) * 100)}% complete.`);
+    if (l.shutter && conditions(s).overload) return mk('attention', 'Decoder overload', 'Signal exceeds full scale of the velocity range and will clip.', 'Pick a larger velocity range or lower drive.', 'ldv');
     if (l.shutter && (l.opticalQuality ?? 100) < 40) return mk('attention', 'Weak return', `Optical return is only ${Math.round(l.opticalQuality ?? 0)}%.`, 'Re-align or refocus the beam.', 'ldv');
     if (l.scanNew) return mk('attention', 'New scan result', 'A finished 3D scan is waiting for you in the Scan results panel.', 'Open the results.', 'ldv');
     if (l.shutter) return mk('running', 'Laser on', 'The shutter is open and the beam is measuring the sphere.');
