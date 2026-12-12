@@ -1,0 +1,50 @@
+/* Polytec PSV-500-3D hardware replicas (SVG). Prefixed .lh- */
+.lh-svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.lh-fe { width: 100%; container-type: inline-size; }
+.lh-sil { fill: #2a2433; font: 600 5.5px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; text-anchor: middle; pointer-events: none; user-select: none; }
+.lh-sil.l { text-anchor: start; } .lh-sil.e { text-anchor: end; }
+.lh-sil.lt { fill: #d8c9ee; }
+.lh-brand { fill: #1b1524; font: 900 15px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .16em; }
+.lh-seg { font: 700 24px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .04em; text-anchor: end; }
+.lh-seg.ghost { fill: #e879f90f; } .lh-seg.live { fill: #f0abfc; filter: drop-shadow(0 0 3px #e879f9aa); }
+.lh-seg.live.off { fill: transparent; filter: none; }
+
+/* lamps */
+.lh-lamp-bz { fill: #0b0810; stroke: #7c7589; stroke-width: .8; }
+.lh-lamp-c { fill: color-mix(in srgb, var(--c) 16%, #16101f); transition: fill .2s; }
+.lh-lamp.on .lh-lamp-c { fill: var(--c); filter: drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 6px var(--c)); }
+.lh-lamp-hi { fill: #fff; opacity: .35; pointer-events: none; }
+.lh-blink.on .lh-lamp-c { animation: lh-blink .7s steps(2, jump-none) infinite; }
+@keyframes lh-blink { 0% { opacity: 1; } 100% { opacity: .25; } }
+
+/* interactive svg buttons */
+.lh-btn { cursor: pointer; outline: none; }
+.lh-btn:focus-visible { outline: 2px solid #e879f9; outline-offset: 2px; }
+.lh-btn.is-off { cursor: not-allowed; opacity: .55; }
+.lh-btn:hover:not(.is-off) .lh-cap { filter: brightness(1.15); }
+.lh-key { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.lh-bar-seg { transition: fill .15s, opacity .15s; }
+
+/* head layout */
+.lh-card rect.lh-card-bg { fill: #0f0a18; stroke: #3a2a52; stroke-width: 1; transition: stroke .2s, fill .2s; }
+.lh-card.sel rect.lh-card-bg { stroke: #e879f9; fill: #1d0f33; filter: drop-shadow(0 0 6px #a855f7cc); }
+.lh-card:hover:not(.sel) rect.lh-card-bg { stroke: #a855f7; }
+.lh-card-t { fill: #f3e8ff; font: 800 9.5px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; }
+.lh-card-s { font: 700 9px/1 ui-monospace, monospace; fill: #8b7aa8; } .lh-card-s.ok { fill: #34d399; } .lh-card-s.mid { fill: #fbbf24; } .lh-card-s.bad { fill: #fb7185; }
+.lh-legend { fill: #b8a8d0; font: 600 10.5px/1 ui-sans-serif, system-ui, sans-serif; text-anchor: middle; }
+.lh-chamber-t { fill: #6b5a85; font: 700 7.5px/1 ui-sans-serif, sans-serif; letter-spacing: .2em; text-anchor: middle; }
+.lh-beam { animation: lh-flick .21s steps(3, jump-none) infinite; }
+.lh-beam.s { animation-duration: .17s; }
+@keyframes lh-flick { 0% { opacity: 1; } 40% { opacity: .78; } 70% { opacity: .92; } 100% { opacity: .68; } }
+.lh-wobble { transform-box: fill-box; transform-origin: 50% 50%; animation: lh-wob .5s ease-in-out infinite alternate; }
+@keyframes lh-wob { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.lh-geo { animation: lh-geo 1.4s ease-in-out infinite alternate; }
+@keyframes lh-geo { from { opacity: .35; } to { opacity: 1; } }
+.lh-focus { transition: transform .4s ease-out; }
+.lh-glow { animation: lh-pulse 1.8s ease-in-out infinite alternate; }
+@keyframes lh-pulse { from { opacity: .55; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-svg *, .lh-svg { animation: none !important; transition: none !important; }
+}
+.fx-reduced .lh-svg, .fx-reduced .lh-svg * { animation: none !important; transition: none !important; }

@@ -1,0 +1,4 @@
+/* LDV "Live video" camera view. Prefixed .lv- */
+.lv-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid #2a1b3d; border-radius: 10px; background: #07040d; box-shadow: inset 0 0 24px #000c, 0 0 0 1px #0a0710; }
+.lv-wrap.lv-fixed { aspect-ratio: auto; }
+.lv-canvas { display: block; width: 100%; height: 100%; }
