@@ -70,7 +70,8 @@ import { installLabSelectionSync } from './engineering/selection';
 import { APP_VERSION, AUTHOR, COPYRIGHT_LINE } from './siteInfo';
 import { EMPTY_OPERATOR, hasOperator, loadOperator, operatorFullName, operatorTag, sanitizeProfile, saveOperator } from './features/operator';
 import { acquireScope, autoset, scenarioPatch, SCOPE_SCENARIO_BY_ID } from './features/scopeModel';
-import { generateScan, LDV_SCENARIO_BY_ID, scanPointTotal, scanSeconds, stallReason } from './features/ldvModel';
+import { generateScan, LDV_SCENARIO_BY_ID, scanPointTotal, scanSeconds, stallReason, LDV_DEFAULTS } from './features/ldvModel';
+import { advanceQueue, createRun } from './features/ldvQueue';
 import { installActivityTracker } from './features/activity';
 import { AlertGlyph, AlertStrip, PageAlert } from './features/AlertBadge';
 import { PAGE_ALERT_KEYS, worstAlert, type AlertKey } from './features/alerts';
@@ -193,7 +194,12 @@ const initialState = {
     signalQuality: "good", decoderLocked: true, measurementMode: "velocity",
     scanPattern: "grid", scanProgress: 0, scanActive: false, modeShapeData: [],
     mode: "2,0", scanScenario: "modemap", scanTitle: "", scanId: null as string | null, scanDone: 0, scanTotal: 0, scanStalled: false, scanStalledReason: "",
-    scanResult: null as any, scanHistory: [] as any[], scanNew: false, scanCount: 0, reference: null as any
+    scanResult: null as any, scanHistory: [] as any[], scanNew: false, scanCount: 0, reference: null as any,
+    // Polytec-style acquisition settings, test queue and macro run (see features/ldvModel.ts and features/ldvQueue.ts)
+    highpass: LDV_DEFAULTS.highpass, tracking: LDV_DEFAULTS.tracking, window: LDV_DEFAULTS.window, fftLines: LDV_DEFAULTS.fftLines, bandwidth: LDV_DEFAULTS.bandwidth,
+    averages: LDV_DEFAULTS.averages, avgMode: LDV_DEFAULTS.avgMode, trigger: LDV_DEFAULTS.trigger, genOn: LDV_DEFAULTS.genOn, genType: LDV_DEFAULTS.genType, genAmp: LDV_DEFAULTS.genAmp,
+    enhance: LDV_DEFAULTS.enhance, speckle: LDV_DEFAULTS.speckle, coherenceOpt: LDV_DEFAULTS.coherenceOpt,
+    queue: [] as any[], queueRun: null as any
   },
   scope: {
     power: false, running: true, timebase: 10, scale: 0.5,
@@ -530,8 +536,42 @@ function reducer(state, action) {
     }
     case "LDV_SCAN_CANCEL": {
       if (!state.ldv.scanActive) return state;
-      return addEvent({ ...state, ldv: { ...state.ldv, scanActive: false, scanProgress: 0, scanDone: 0, scanStalled: false, scanStalledReason: "" } }, "LDV 3D scan cancelled.", "warning", "LDV");
+      const qr = state.ldv.queueRun && (state.ldv.queueRun.status === "running" || state.ldv.queueRun.status === "paused") ? { ...state.ldv.queueRun, status: "aborted", message: "the running scan was cancelled.", currentScanId: null } : state.ldv.queueRun;
+      return addEvent({ ...state, ldv: { ...state.ldv, scanActive: false, scanProgress: 0, scanDone: 0, scanStalled: false, scanStalledReason: "", queueRun: qr, ...(qr !== state.ldv.queueRun ? { grid: qr.saved.grid, mode: qr.saved.mode } : {}) } }, "LDV 3D scan cancelled.", "warning", "LDV");
     }
+    case "LDV_QUEUE_RUN": {
+      const l = state.ldv;
+      if (!state.facility.power || !l.power) return addAlarm(state, "Macro rejected: power on the LDV first.", "warning");
+      if (!l.shutter) return addAlarm(state, "Macro rejected: open the laser shutter first.", "warning");
+      if (state.chamber.doorOpen) return addAlarm(state, "Macro rejected: close the chamber door (laser interlock).", "critical");
+      if (l.scanActive || (l.queueRun && (l.queueRun.status === "running" || l.queueRun.status === "paused"))) return addAlarm(state, "A scan or macro is already running.", "warning");
+      if (!action.steps?.length) return addAlarm(state, "Macro rejected: the queue is empty.", "warning");
+      const run = createRun(action.name || "Custom queue", action.steps, action.opts || {}, l, createIdentifier("macro"), new Date().toISOString(), now());
+      return addEvent({ ...state, ldv: { ...l, queueRun: run, scanNew: false } }, `LDV macro started: ${run.name} (${run.steps.length} steps${run.opts.loops > 1 ? `, ${run.opts.loops} rounds` : ""}).`, "info", "LDV");
+    }
+    case "LDV_QUEUE_PAUSE": case "LDV_QUEUE_RESUME": {
+      const r = state.ldv.queueRun; const want = action.type === "LDV_QUEUE_PAUSE" ? "running" : "paused";
+      if (!r || r.status !== want) return state;
+      return addEvent({ ...state, ldv: { ...state.ldv, queueRun: { ...r, status: want === "running" ? "paused" : "running", message: want === "running" ? "Pausing after the current step…" : "Resuming…" } } }, want === "running" ? "LDV macro paused after the current step." : "LDV macro resumed.", "info", "LDV");
+    }
+    case "LDV_QUEUE_SKIP": {
+      const r = state.ldv.queueRun; if (!r || (r.status !== "running" && r.status !== "paused")) return state;
+      const st = r.steps[r.index]; if (!st) return state;
+      const entry = { uid: st.uid, n: r.entries.length + 1, kind: st.kind, label: st.kind === "scan" ? (LDV_SCENARIO_BY_ID[st.scenario]?.short || st.scenario) : st.kind, scenario: st.kind === "scan" ? st.scenario : undefined, loop: r.loop, status: "skipped", clock: now(), note: "skipped by operator" };
+      const ldv = { ...state.ldv, scanActive: false, scanProgress: 0, scanDone: 0, scanStalled: false, scanStalledReason: "", queueRun: { ...r, entries: [...r.entries, entry], index: r.index + 1, started: false, waitLeft: null, currentScanId: null, retried: false, message: "Step skipped." } };
+      return addEvent({ ...state, ldv }, "LDV macro: step skipped.", "warning", "LDV");
+    }
+    case "LDV_QUEUE_ABORT": {
+      const r = state.ldv.queueRun; if (!r || (r.status !== "running" && r.status !== "paused")) return state;
+      const ldv = { ...state.ldv, scanActive: false, scanProgress: 0, scanDone: 0, scanStalled: false, scanStalledReason: "", grid: r.saved.grid, mode: r.saved.mode, queueRun: { ...r, status: "aborted", message: "stopped by the operator.", currentScanId: null, endedClock: now() } };
+      return addEvent({ ...state, ldv }, `LDV macro "${r.name}" stopped by the operator.`, "warning", "LDV");
+    }
+    case "LDV_QUEUE_CLEAR_REPORT": return state.ldv.queueRun && state.ldv.queueRun.status !== "running" && state.ldv.queueRun.status !== "paused" ? { ...state, ldv: { ...state.ldv, queueRun: null } } : state;
+    case "LDV_AUTOFOCUS": {
+      if (!state.ldv.power) return addAlarm(state, "QuickSnap autofocus needs the LDV powered on.", "warning");
+      return addEvent({ ...state, ldv: { ...state.ldv, focus: 0 } }, "LDV QuickSnap autofocus: laser spot focused on the sphere.", "info", "LDV");
+    }
+    case "LDV_CLEAR_HISTORY": return { ...state, ldv: { ...state.ldv, scanHistory: [], scanResult: null, scanNew: false, reference: null } };
     case "LDV_SCAN_SEEN": return state.ldv.scanNew ? { ...state, ldv: { ...state.ldv, scanNew: false } } : state;
     case "LDV_SET_REFERENCE": {
       const r = state.ldv.scanResult;
@@ -804,7 +844,7 @@ const stage = { ...state.stage };
       ldv.scanStalled = !!reason; ldv.scanStalledReason = reason;
       if (!reason) {
         const total = ldv.scanTotal || 1;
-        ldv.scanDone = Math.min(total, (ldv.scanDone || 0) + (total / scanSeconds(ldv.scanScenario, ldv.grid)) * dt * speed);
+        ldv.scanDone = Math.min(total, (ldv.scanDone || 0) + (total / scanSeconds(ldv.scanScenario, ldv.grid, ldv)) * dt * speed);
         ldv.scanProgress = ldv.scanDone / total;
       }
       if ((ldv.scanDone || 0) >= (ldv.scanTotal || 1)) {
@@ -812,12 +852,19 @@ const stage = { ...state.stage };
           f0: trueFrequency(liveState), grid: ldv.grid, id: ldv.scanId || "scan", iso: new Date().toISOString(), clock: now(), operator: operatorTag(state.operator),
           freqAt: (x, y, z) => trueFrequency({ ...liveState, stage: { ...stage, actualX: x, actualY: y, actualZ: z } }),
         });
-        ldv.scanResult = res; ldv.scanHistory = [res, ...(ldv.scanHistory || [])].slice(0, 8); ldv.scanNew = true; ldv.scanCount = (ldv.scanCount || 0) + 1;
+        ldv.scanResult = res; ldv.scanHistory = [res, ...(ldv.scanHistory || [])].slice(0, 40); ldv.scanNew = true; ldv.scanCount = (ldv.scanCount || 0) + 1;
         ldv.scanActive = false; ldv.scanProgress = 1; ldv.modeShapeData = res.field || []; scanFinished = res;
       }
     }
   }
+  // LDV macro / test queue: starts the next step when the previous one has finished.
+  let queueEvents: { text: string; level: string }[] = [];
+  if (ldv.queueRun && (ldv.queueRun.status === "running" || ldv.queueRun.status === "paused")) {
+    const q = advanceQueue(ldv, { dt: dt * speed, finished: scanFinished, cancelled: scanCancelled, newId: () => createIdentifier("scan"), clock: now(), state: liveState });
+    Object.assign(ldv, q.ldv); queueEvents = q.events;
+  }
   let next = { ...state, chamber, clock, vna, scope, ldv, stage, facility: { ...state.facility, simulationTime: elapsed } };
+  for (const ev of queueEvents) next = addEvent(next, ev.text, ev.level as any, "LDV");
   if (scanFinished) next = addEvent(next, `LDV 3D scan complete: ${scanFinished.title} (${scanFinished.verdict}). Results are in the LDV page, Scan results panel.`, scanFinished.verdict === "poor" ? "warning" : "info", "LDV");
   if (scanCancelled) next = addEvent(next, "LDV 3D scan cancelled because the LDV was powered off.", "warning", "LDV");
   if (!stage.moving && !stage.settling && stage.lastCompletedMotionId !== stage.motionId) {
