@@ -2,6 +2,14 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## [2.4.1] - 2026-12-14
+
+- **2026-12-14** — Fix LDV scanner collapse: Phase 2 tools below the scanner squeezed the zero-scroll LDV workstation (`flex: 1 1 0%`, `min-height: 0`, workspace `overflow: hidden`) to ~0 height, hiding all scanner features and visualizations.
+- **2026-12-14** — LDV scanner restored at fixed workstation height (`clamp(640px, 100dvh - 190px, 980px)`) with all controls, scan visualizations, macros and exports; Phase 2 LDV tools remain below it as an addition, not a replacement.
+- **2026-12-14** — Workspace now scrolls on the LDV page instead of trapping content with `overflow: hidden`.
+- **2026-12-14** — Regression test `scripts/ldv-layout.test.mjs` guards the scanner layout and Phase 2 section wiring (LDV, Chamber/Realistic, Runs, Protocol, Overdrive).
+- **2026-12-14** — Service-worker cache bumped to `sphere-lab-v2` so stale clients pick up the fix; PWA cache test updated.
+
 ## [2.4.0] - 2026-12-14
 
 - **2026-12-14** — Phase 2 lab upgrade (SPHERE Research, LLC, simulator/readiness only, no RunPod): Phase 2 section tools on LDV, Protocol, Overdrive, Experiment Runs and Chamber/Realistic Lab — presets and sessions in localStorage, annotations, checklists, uncertainty and drift/noise calculators, A/B compare, parameter sweeps, CSV/JSON/Markdown export, replay timer, keyboard shortcuts, plus section-specific LDV calibration, seeded blind/randomised protocol order and sample-size planner, overdrive power/ramp estimator, run-log statistics with outlier flags, and seeded Monte-Carlo with sensitivity tornado. All labelled simulator/assumptions only; no SPHERE results.
