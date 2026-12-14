@@ -2,7 +2,7 @@
    - Built, content-hashed files (/assets/...) and icons: cache first.
    - Page loads: network first, falling back to the cached page.
    - Never touches /api/ (Dr. Wire, search, mail, voice) or any other origin: those stay live-only. */
-const CACHE = 'sphere-lab-v1';
+const CACHE = 'sphere-lab-v2';
 const SHELL = ['./', './favicon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {

@@ -2,6 +2,10 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## [2.4.1] - 2026-12-14
+
+- **2026-12-14** — Fix LDV scanner collapse: Phase 2 tools below the scanner squeezed the zero-scroll LDV workstation (`flex: 1 1 0%`, `min-height: 0`, workspace `overflow: hidden`) to ~0 height. Scanner now keeps a fixed workstation height and the workspace scrolls to the Phase 2 tools. Service-worker cache bumped.
+
 ## [2.4.0] - 2026-12-14
 
 - **2026-12-14** — Phase 2 lab upgrade (SPHERE Research, LLC, simulator/readiness only, no RunPod): Phase 2 section tools on LDV, Protocol, Overdrive, Experiment Runs and Chamber/Realistic Lab — presets and sessions in localStorage, annotations, checklists, uncertainty and drift/noise calculators, A/B compare, parameter sweeps, CSV/JSON/Markdown export, replay timer, keyboard shortcuts, plus section-specific LDV calibration, seeded blind/randomised protocol order and sample-size planner, overdrive power/ramp estimator, run-log statistics with outlier flags, and seeded Monte-Carlo with sensitivity tornado. All labelled simulator/assumptions only; no SPHERE results.
