@@ -2,6 +2,14 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## [2.3.0] - 2026-12-14
+
+- **2026-12-14** — Phase 1 lab upgrade (SPHERE Research, LLC): restored legacy training chamber controls (roughing/turbo/vent with turbo interlock, Faraday cage, vibration isolation, stage clamp and XYZ sliders with move/home) alongside pump-lifecycle and stage-motion panels; LOC-1 remains the atmospheric static A/B rail model.
+- **2026-12-14** — Fixed Spacebar power bypass: opening the main breaker by keyboard now requires the same confirmation as the breaker button, so records cannot be wiped by an accidental keypress.
+- **2026-12-14** — Challenge Mode now has start/restart/reset with a solved latch and per-challenge fault setup; the 60 Hz EMI challenge is no longer pre-solved and Blind Repeat Validation now requires at least 5 plan points plus randomized order and blind ground truth.
+- **2026-12-14** — VNA sweep points, source power (wired into the simulated noise model) and trace averaging controls, a fireable external TTL trigger, guarded commit-on-blur numeric inputs with NaN/clamp protection, and calibration invalidation only on a real frequency change.
+- **2026-12-14** — Clock distribution-amplifier and simulated cable-fault toggles wired into reference status and the noise model, instrument presets in localStorage (VNA, scope, clock, chamber/stage), route-change heading focus, label-readability and stylized material CSS, digital-twin part labels and parts-list CSV export, and production sourcemaps disabled.
+
 ## [2.2.0] - 2026-11-24
 
 - **2026-11-24** — Added a dedicated **Version & Changes** section (`#/changelog`) and an Operator Dashboard summary card that display the site version number, build metadata, and a chronological list of site updates (sortable newest-first or oldest-first, filterable by release or keyword, and accessible from the sidebar, top-left version badge, Workspace tools, footer, and `g` then `u` shortcut).

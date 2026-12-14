@@ -80,6 +80,7 @@ import { LabClock } from './features/LabClock';
 import { OperatorModal, OperatorWelcome } from './features/OperatorProfile';
 const LiveOperationWindow = lazy(() => import('./features/LiveOperationWindow'));
 import './features/features.css';
+import { ChamberControls, GuardedNumber, PresetBar, clampFinite } from './features/Phase1Panels';
 import { ScopePowerArt, StartupChecklist } from './features/StartupChecklist';
 import { CAM_PRESETS, ChamberViewControls, VIEW_MODES, type CamPreset, type ChamberViewId, type ViewMode } from './features/ChamberViewControls';
 import {
@@ -155,12 +156,13 @@ const TUTORIAL_VIDEOS = [
   { id: "9z12l35OC1Q", title: "Laser Vibration Measurements in Metrology", speaker: "Polytec", duration: "5:14", desc: "In-depth overview of why non-contact optical sensing is critical for isolating delicate modal analysis from mechanical damping." }
 ];
 
+const planPointCount = s => { const e = s.experiment, step = Number(e.step); return Number.isFinite(step) && step > 0 ? Math.floor(Math.abs(Number(e.stop) - Number(e.start)) / step) + 1 : 0; };
 const CHALLENGES = [
-  { id: "c1", title: "60 Hz EMI Diagnosis", desc: "A 60 Hz interference source has appeared on the oscilloscope. Diagnose and resolve it using environmental shielding controls.", check: s => !s.chamber.faraday === false },
-  { id: "c2", title: "Resonant Peak Optimization", desc: "The resonant peak is currently broad (low Q-factor). Improve the Q-factor to >4000 by altering chamber vacuum conditions.", check: s => s.chamber.pressure < 1e-3 },
-  { id: "c3", title: "Clock Lock Restoration", desc: "The system is running on internal reference. Power on the Rubidium Clock and wait for the system to achieve an external lock.", check: s => s.clock.locked },
-  { id: "c4", title: "Blind Repeat Validation", desc: "Configure a scan plan with at least 5 points, randomized order, and enabled blind model ground truth.", check: s => s.experiment.randomized && s.model.hiddenTruth },
-  { id: "c5", title: "Thermal Stability Check", desc: "Achieve millikelvin thermal stability where the temperature setpoint matches current chamber temperature within 0.03°C.", check: s => Math.abs(s.chamber.temperature - s.chamber.targetTemp) < 0.03 }
+  { id: "c1", title: "60 Hz EMI Diagnosis", desc: "A 60 Hz interference source has appeared on the oscilloscope. Diagnose and resolve it using environmental shielding controls.", page: "chamber", check: s => s.chamber.faraday === true && s.scope.power === true },
+  { id: "c2", page: "chamber", title: "Resonant Peak Optimization", desc: "The resonant peak is currently broad (low Q-factor). Improve the Q-factor to >4000 by altering chamber vacuum conditions.", check: s => s.chamber.pressure < 1e-3 },
+  { id: "c3", page: "clock", title: "Clock Lock Restoration", desc: "The system is running on internal reference. Power on the Rubidium Clock and wait for the system to achieve an external lock.", check: s => s.clock.locked },
+  { id: "c4", title: "Blind Repeat Validation", desc: "Configure a scan plan with at least 5 points, randomized order, and enabled blind model ground truth.", page: "runs", check: s => planPointCount(s) >= 5 && s.experiment.randomized === true && s.model.hiddenTruth === true },
+  { id: "c5", page: "chamber", title: "Thermal Stability Check", desc: "Achieve millikelvin thermal stability where the temperature setpoint matches current chamber temperature within 0.03°C.", check: s => Math.abs(s.chamber.temperature - s.chamber.targetTemp) < 0.03 }
 ];
 
 const PROCEDURE_STEPS = [
@@ -499,11 +501,43 @@ function reducer(state, action) {
     case "SET_MODE": {
       return addEvent({ ...state, facility: { ...state.facility, mode: action.mode } }, `Facility operating mode changed to: ${action.mode.toUpperCase()}`, "info", "SYSTEM");
     }
+    case "CHALLENGE_START": {
+      const id = action.id, passed = { ...state.challengePassed }; delete passed[id];
+      const base = { ...state, activeChallenge: id, challengePassed: passed, facility: { ...state.facility, power: true } };
+      const setup = {
+        c1: { ...base, chamber: { ...state.chamber, faraday: false }, scope: { ...state.scope, power: true, running: true } },
+        c2: { ...base, chamber: { ...state.chamber, vent: true, roughing: false, turbo: false, pressure: 760 } },
+        c3: { ...base, clock: { ...state.clock, power: false, locked: false, warmup: 0, holdover: false } },
+        c4: { ...base, experiment: { ...state.experiment, start: -20, stop: 20, step: 20, randomized: false }, model: { ...state.model, hiddenTruth: false } },
+        c5: { ...base, chamber: { ...state.chamber, thermostat: true, targetTemp: Math.round((state.chamber.temperature + 2) * 10) / 10 } },
+      }[id] || base;
+      return addEvent(setup, `Challenge started: ${CHALLENGES.find(c => c.id === id)?.title || id}. The fault condition has been set up; solve it with the instrument controls.`, "info", "LEARN");
+    }
+    case "CHALLENGE_RESET": {
+      const passed = { ...state.challengePassed }; delete passed[action.id];
+      return addEvent({ ...state, activeChallenge: state.activeChallenge === action.id ? null : state.activeChallenge, challengePassed: passed }, "Challenge reset; its solved latch was cleared.", "info", "LEARN");
+    }
+    case "CHALLENGE_COMPLETE": {
+      if (state.activeChallenge !== action.id || state.challengePassed[action.id]) return state;
+      return addEvent({ ...state, challengePassed: { ...state.challengePassed, [action.id]: true } }, `Challenge solved: ${CHALLENGES.find(c => c.id === action.id)?.title || action.id}.`, "info", "LEARN");
+    }
     case "PATCH": {
-      const next = { ...state, [action.domain]: { ...state[action.domain], ...action.patch } };
-      if (action.domain === "experiment" && ["axis", "start", "stop", "step", "repeats", "randomized", "planSeed"].some(key => key in action.patch)) next.experiment.planErrors = [];
+      // Numeric guards: reject NaN/Infinity and clamp known fields, whichever
+      // input produced the patch, so a bad keystroke can never poison state.
+      const RANGES = { vna: { center: [1000, 1000000], span: [10, 200000], startFrequency: [0, 1000000], stopFrequency: [0, 1000000], ifbw: [1, 100000], points: [101, 1001], sourcePowerDbm: [-30, 10], averagingCount: [1, 64] },
+        chamber: { targetTemp: [-10, 60] }, stage: { x: [-35, 35], y: [-35, 35], z: [-35, 35] },
+        experiment: { start: [-35, 35], stop: [-35, 35], step: [0.5, 70], repeats: [1, 20] } };
+      const patch = { ...action.patch }, ranges = RANGES[action.domain] || {};
+      for (const key of Object.keys(patch)) {
+        if (typeof patch[key] === "number" && !Number.isFinite(patch[key])) { delete patch[key]; continue; }
+        if (ranges[key] && patch[key] !== undefined) patch[key] = clampFinite(patch[key], ranges[key][0], ranges[key][1], state[action.domain][key]);
+      }
+      if (action.domain === "vna" && patch.points !== undefined) patch.points = Math.round(patch.points);
+      if (action.domain === "vna" && patch.averagingCount !== undefined) patch.averagingCount = Math.round(patch.averagingCount);
+      const next = { ...state, [action.domain]: { ...state[action.domain], ...patch } };
+      if (action.domain === "experiment" && ["axis", "start", "stop", "step", "repeats", "randomized", "planSeed"].some(key => key in patch)) next.experiment.planErrors = [];
       if (action.domain === "vna" && state.vna.calibrated) {
-        if (action.patch.center !== undefined || action.patch.span !== undefined || action.patch.startFrequency !== undefined || action.patch.stopFrequency !== undefined) {
+        if (["center", "span", "startFrequency", "stopFrequency"].some(key => patch[key] !== undefined && patch[key] !== state.vna[key])) {
           next.vna.calibrated = false;
           return addAlarm(next, "VNA calibration invalidated due to frequency span modification.", "warning");
         }
@@ -1004,7 +1038,11 @@ export default function MetrologyLab() {
 
       if (e.key === ' ') {
         e.preventDefault();
-        dispatch({ type: "POWER", value: !state.facility.power });
+        if (e.repeat) return;
+        // Same confirm guard as the breaker button: Space must never wipe
+        // session records without confirmation.
+        if (state.facility.power) dispatch({ type: "SET_UI", patch: { confirmModal: { title: "Open Main Breaker?", desc: "Opening the main breaker will cut AC power to all instruments and reset session state.", onConfirm: () => { dispatch({ type: "POWER", value: false }); dispatch({ type: "SET_UI", patch: { confirmModal: null } }); } } } });
+        else dispatch({ type: "POWER", value: true });
       } else if (e.key.toLowerCase() === 'r') {
         e.preventDefault();
         if (state.experiment.active) dispatch({ type: "STOP_RUN" });
@@ -1150,6 +1188,12 @@ export default function MetrologyLab() {
   }, [state.macro.status, state.macro.ldvScanId, state.experiment.contract?.status, state.ldv.scanActive, state.ldv.scanResult?.id, validationResult.overall]);
   const unresolved = state.alarms.filter(a => !a.acknowledged).length;
   const active = state.ui.active;
+  const firstRoute = useRef(true);
+  useEffect(() => {
+    if (firstRoute.current) { firstRoute.current = false; return; }
+    const h = document.querySelector('.workspace-instrument h1');
+    if (h) { h.setAttribute('tabIndex', '-1'); h.focus({ preventScroll: true }); }
+  }, [active]);
   const [fx, setFx] = useState(() => ({ reduced: typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, hide: false, compact: (() => { try { return localStorage.getItem("sphere.density") === "compact"; } catch { return false; } })() }));
   useEffect(() => { try { localStorage.setItem("sphere.density", fx.compact ? "compact" : "comfortable"); } catch { /* storage may be blocked */ } }, [fx.compact]);
   FX = fx;
@@ -1658,7 +1702,9 @@ export default function MetrologyLab() {
           {active === "spatial" && <><PageAlert k="spatial" name="Data quality" onGo={navigate} /><SpatialField state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
           {active === "vna" && <><PageAlert k="vna" name="VNA" onGo={navigate} /><Vna sweep={stableSweep} HelpInfo={HelpInfo} /></>}
           {active === "ldv" && <Ldv state={state} dispatch={dispatch} HelpInfo={HelpInfo} />}
-          {active === "scope" && <Scope HelpInfo={HelpInfo} />}
+          {active === "scope" && <><PresetBar id="scope" label="Oscilloscope"
+            capture={() => ({ timebase: state.scope.timebase, scale: state.scope.scale, triggerMode: state.scope.triggerMode, triggerSource: state.scope.triggerSource, triggerLevel: state.scope.triggerLevel, triggerSlope: state.scope.triggerSlope, acquisitionMode: state.scope.acquisitionMode, channels: state.scope.channels })}
+            apply={p => dispatch({ type: "PATCH", domain: "scope", patch: p })} /><Scope HelpInfo={HelpInfo} /></>}
           {active === "clock" && <><PageAlert k="clock" name="Reference clock" onGo={navigate} /><Clock state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
           {active === "runs" && <><PageAlert k="experiment" name="Experiment run" onGo={navigate} /><Runs state={state} dispatch={dispatch} exportCsv={exportCsv} exportJson={exportJson} sweep={performSweep} HelpInfo={HelpInfo} /></>}
           {active === "training" && <TrainingMode state={state} dispatch={dispatch} HelpInfo={HelpInfo} />}
@@ -2316,31 +2362,44 @@ function TrainingMode({ state, dispatch, HelpInfo }) {
 }
 
 function ChallengeMode({ state, dispatch, HelpInfo }) {
+  const activeId = state.activeChallenge;
+  useEffect(() => {
+    const c = CHALLENGES.find(x => x.id === activeId);
+    if (c && !state.challengePassed[c.id] && c.check(state)) dispatch({ type: "CHALLENGE_COMPLETE", id: c.id });
+  });
+  const solvedCount = CHALLENGES.filter(c => state.challengePassed[c.id]).length;
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold flex items-center">Challenge Mode & Troubleshooting <HelpInfo termKey="fault_sim" /></h1>
-        <p className="mt-1 text-sm text-zinc-400">Test your metrology expertise by diagnosing and fixing complex experimental anomalies.</p>
+        <p className="mt-1 text-sm text-zinc-400">Start a challenge to set up its fault condition, then solve it with the instrument controls. Nothing counts as solved before it is started. {solvedCount}/{CHALLENGES.length} solved.</p>
       </div>
-
       <div className="grid gap-4 md:grid-cols-2">
         {CHALLENGES.map((c) => {
-          const passed = c.check(state);
+          const started = activeId === c.id, passed = !!state.challengePassed[c.id];
+          const status = passed ? "SOLVED" : started ? "ACTIVE" : "NOT STARTED";
           return (
             <div key={c.id} className={`p-4 rounded-lg border flex flex-col justify-between space-y-3 ${passed ? "bg-emerald-950/20 border-emerald-500/40" : "bg-zinc-950 border-zinc-800"}`}>
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <h3 className="font-bold text-sm text-zinc-100">{c.title}</h3>
-                  <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${passed ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/20 text-amber-300 border border-amber-500/30"}`}>
-                    {passed ? "SOLVED" : "ACTIVE"}
-                  </span>
+                  <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${passed ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : started ? "bg-amber-500/20 text-amber-300 border border-amber-500/30" : "bg-zinc-800 text-zinc-400 border border-zinc-700"}`}>{status}</span>
                 </div>
                 <p className="text-xs text-zinc-400 leading-relaxed">{c.desc}</p>
+                {c.id === "c1" && started && !passed && <p className="phase1-note">Faraday cage is {state.chamber.faraday ? "on" : "OFF"} · scope {state.scope.power ? "on" : "off"}. Shielding controls are on the Chamber page.</p>}
+                {c.id === "c4" && started && !passed && <p className="phase1-note">Plan points: {planPointCount(state)} (need ≥5) · randomized: {state.experiment.randomized ? "yes" : "no"} · blind ground truth: {state.model.hiddenTruth ? "on" : "off"}.</p>}
+                {c.id === "c4" && started && !passed && (
+                  <div className="phase1-row">
+                    <button type="button" onClick={() => dispatch({ type: "PATCH", domain: "experiment", patch: { step: 5 } })}>Use 5 mm step (9 points)</button>
+                    <button type="button" onClick={() => dispatch({ type: "PATCH", domain: "experiment", patch: { randomized: true } })}>Randomize order</button>
+                    <button type="button" onClick={() => dispatch({ type: "PATCH", domain: "model", patch: { hiddenTruth: true } })}>Enable blind truth</button>
+                  </div>)}
               </div>
-              <div className="flex justify-end">
-                <span className={`text-xs font-semibold ${passed ? "text-emerald-400" : "text-zinc-500"}`}>
-                  {passed ? "✓ Challenge verified successfully" : "Awaiting correct instrument state..."}
-                </span>
+              <div className="phase1-row">
+                <button type="button" onClick={() => dispatch({ type: "CHALLENGE_START", id: c.id })}>{started || passed ? "Restart challenge" : "Start challenge"}</button>
+                {(started || passed) && <button type="button" onClick={() => dispatch({ type: "CHALLENGE_RESET", id: c.id })}>Reset</button>}
+                {started && !passed && <button type="button" onClick={() => dispatch({ type: "SET_UI", patch: { active: c.page } })}>Open controls →</button>}
+                <span className={`text-xs font-semibold ${passed ? "text-emerald-400" : "text-zinc-500"}`}>{passed ? "✓ Challenge verified successfully" : started ? "Awaiting correct instrument state..." : "Press Start to set up the fault."}</span>
               </div>
             </div>
           );
@@ -3158,7 +3217,7 @@ function DigitalTwin({ state, dispatch, command = null, hideToolbars = false, on
   const [mode, setMode] = useState("lab");
   const [platformFocus, setPlatformFocus] = useState(false);
   const [qual, setQual] = useState("bal");
-  const [hid, setHid] = useState({}), [solo, setSolo] = useState(null), [ghost, setGhost] = useState({}), [sel, setSel] = useState(null), [tm, setTm] = useState(0);
+  const [hid, setHid] = useState({}), [solo, setSolo] = useState(null), [ghost, setGhost] = useState({}), [sel, setSel] = useState(null), [tm, setTm] = useState(0), [showLabels, setShowLabels] = useState(false);
   const { chamber: c } = renderState;
   const parts = twinParts(renderState).map(p => ({ ...p, mt: p.mt || MATID[p.id] || (p.id.startsWith("leg") ? "anod" : null) }));
   const pump = (c.roughingRpm||0)>1 || (c.turboRpm||0)>1 || c.vent, still = FX.reduced || FX.hide;
@@ -3264,6 +3323,8 @@ function DigitalTwin({ state, dispatch, command = null, hideToolbars = false, on
       <div className="flex flex-wrap items-center gap-1">
         {!hideToolbars && [["lab", "Laboratory"], ["chamber", "Chamber"], ["instrument", "Instrument"], ["exploded", "Exploded"], ["transparent", "Transparent"], ["chain", "Measurement chain"]].map(([m, l]) => <B key={m} on={mode === m} f={() => setM(m)}>{l}</B>)}
         <button onClick={reset} className="rounded border border-zinc-600 px-2 py-1 text-[10px] text-zinc-200">Reset view</button>
+        <B on={showLabels} f={() => setShowLabels(v => !v)}>Part labels</B>
+        <button type="button" className="rounded border border-zinc-600 px-2 py-1 text-[10px] text-zinc-200" title="Download the conceptual parts list (not a procurement BOM)" onClick={() => { const rows = [["id","group","label","size_mm","note"], ...parts.map(q => [q.id, GRP[q.g] || q.g, q.label, q.s ? q.s.join("x") : q.k === "sph" ? "dia " + q.r * 2 : "dia " + q.r * 2 + "x" + q.len, q.conceptual ? "conceptual/simplified" : q.note || ""])]; downloadBlob(new Blob([rows.map(r => r.map(csvEscape).join(",")).join("\n")], { type: "text/csv;charset=utf-8" }), "sphere-twin-parts.csv"); }}>Export parts CSV</button>
         <button onClick={() => { cancelAnimationFrame(raf.current); setHid({}); setSolo(null); setPlatformFocus(true); setCam({ yaw: -0.5, pit: 0.4, dist: 650, t: [0, 0, 854.6] }); }} className="rounded border border-sky-600 px-2 py-1 text-[10px] text-sky-200">Focus A/B platform</button>
         <label className="ml-2 flex items-center gap-1 text-[10px] text-zinc-400">Quality<select aria-label="Render quality" value={qual} onChange={e => setQual(e.target.value)} className="rounded border border-zinc-700 bg-black px-1 py-0.5 text-[10px]"><option value="perf">Performance</option><option value="bal">Balanced</option><option value="qual">Quality</option></select></label>
       </div>
@@ -3289,6 +3350,7 @@ function DigitalTwin({ state, dispatch, command = null, hideToolbars = false, on
             {pump && !still && [0, 1, 2, 3, 4, 5].map(i => { const q = P(...along(vac, ((tm / 2600) + i / 6) % 1)); return <circle key={"pp" + i} cx={q[0]} cy={q[1]} r="2.6" fill="#bae6fd" />; })}
             {mode === "exploded" && Object.keys(EXPL).filter(k => !hid[k]).map(k => { const a = P(0, 0, 1100), b = P(EXPL[k][0], EXPL[k][1], 1100 + EXPL[k][2]); return <line key={"x" + k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#64748b" strokeDasharray="3 4" opacity=".6" />; })}
             {dist < 3000 && <text x={env[0] + 8} y={env[1]} fontSize="10" fill="#734500" fontFamily="monospace">A ↔ B: 0.400 m · T/R/S/D: ≤1 cm</text>}
+            {showLabels && parts.filter(q => !hid[q.g] && (!solo || solo === q.g)).slice(0, 60).map(q => { const pt = P(...q.c); return pt[0] > 0 && pt[0] < 800 && pt[1] > 0 && pt[1] < 480 ? <text key={"lab" + q.id} x={pt[0] + 4} y={pt[1] - 4} fontSize="8" fill="#0f2a3d" fontFamily="monospace" style={{ pointerEvents: "none" }}>{q.label}</text> : null; })}
             {dist < 3000 && markers3d.length > 0 && <text x={env[0] + 8} y={env[1] + 13} fontSize="10" fill="#6ee7b7" fontFamily="monospace">● {markers3d.length} measured point{markers3d.length === 1 ? "" : "s"} (green valid, amber suspect)</text>}
             <g fontFamily="monospace" fontSize="10" fill="#cbd5e1"><line x1="20" y1="455" x2={20 + nice * k0} y2="455" stroke="#e2e8f0" strokeWidth="2" /><line x1="20" y1="450" x2="20" y2="460" stroke="#e2e8f0" /><line x1={20 + nice * k0} y1="450" x2={20 + nice * k0} y2="460" stroke="#e2e8f0" /><text x="20" y="444">{nice >= 1000 ? nice / 1000 + " m" : nice + " mm"} (scale at focus)</text><text x="780" y="470" textAnchor="end" fill="#64748b">view dist {(dist / 1000).toFixed(2)} m · LOD {tier} · {items.length} faces</text></g>
           </svg>
@@ -3614,13 +3676,14 @@ function Chamber({ state, dispatch, HelpInfo }) {
               <span>Active Thermostat <HelpInfo termKey="thermostat" /></span>
               <input type="checkbox" aria-label="Thermostat" checked={state.chamber.thermostat} onChange={v => set("chamber", { thermostat: v.target.checked })} />
             </div>
-            <label className="block text-xs text-zinc-400">Target Setpoint (°C)
-              <input type="number" step=".1" value={state.chamber.targetTemp} disabled={!state.chamber.thermostat} onChange={e => set("chamber", { targetTemp: Number(e.target.value) })} className="mt-1 w-full rounded border border-zinc-700 bg-black p-1.5 font-mono text-orange-200 text-xs" />
-            </label>
+            <GuardedNumber label="Target setpoint" unit="°C" value={state.chamber.targetTemp} min={-10} max={60} step={0.1} disabled={!state.chamber.thermostat} onCommit={v => set("chamber", { targetTemp: v })} />
             <div className="text-xs">Current Temp: <span className="font-mono text-orange-300">{state.chamber.temperature.toFixed(3)} °C</span></div>
             <div className="text-xs">LOC-1 pressure assumption: <span className="font-mono text-sky-300">101.325 kPa · atmospheric</span></div>
-            <p className="rounded border border-zinc-800 bg-black/20 p-2 text-[10px] text-zinc-500">Vacuum controls are deferred in the LOC-1 protocol; the historical pumpdown simulation is not part of this view.</p>
+            <p className="rounded border border-zinc-800 bg-black/20 p-2 text-[10px] text-zinc-500">Vacuum controls are deferred in the LOC-1 protocol. The panel below operates only the separate legacy training simulation, which validation still checks (pressure, Faraday, isolation, stage).</p>
           </div>
+          <ChamberControls state={state} dispatch={dispatch} />
+          <PumpLifecyclePanel state={state} />
+          <StageMotionPanel state={state} />
         </div>
       </div>
     </div>
@@ -3828,15 +3891,35 @@ const Vna = memo(function Vna({ sweep, HelpInfo }: { sweep: () => void; HelpInfo
               </select>
             </label>
 
-            <label className="block text-xs text-zinc-400">Center Hz <HelpInfo termKey="center_freq" />
-              <input type="number" value={vna.center} onChange={e => set("vna", { center: Number(e.target.value) })} className="mt-1 w-full rounded border border-zinc-700 bg-black p-1.5 font-mono text-sky-200 text-xs" />
+            <GuardedNumber label="Center" unit="Hz" value={vna.center} min={1000} max={1000000} step={100} onCommit={v => set("vna", { center: v })} />
+            <GuardedNumber label="Span" unit="Hz" value={vna.span} min={10} max={200000} step={100} onCommit={v => set("vna", { span: v })} />
+            <GuardedNumber label="IF bandwidth" unit="Hz" value={vna.ifbw} min={1} max={100000} step={10} onCommit={v => set("vna", { ifbw: v })} />
+            <label className="block text-xs text-zinc-400">Sweep points <HelpInfo termKey="sweep_points" />
+              <select aria-label="Sweep points" value={vna.points} onChange={e => set("vna", { points: Number(e.target.value) })} className="mt-1 w-full rounded border border-zinc-700 bg-black p-1.5 text-xs text-zinc-200">
+                {[101, 201, 401, 801, 1001].map(n => <option key={n} value={n}>{n} points</option>)}
+              </select>
             </label>
-            <label className="block text-xs text-zinc-400">Span Hz <HelpInfo termKey="span" />
-              <input type="number" value={vna.span} onChange={e => set("vna", { span: Number(e.target.value) })} className="mt-1 w-full rounded border border-zinc-700 bg-black p-1.5 font-mono text-sky-200 text-xs" />
+            <label className="phase1-field"><span>Source power <em>{vna.sourcePowerDbm} dBm (simulated SNR)</em></span>
+              <input type="range" min={-30} max={10} step={1} value={vna.sourcePowerDbm} aria-label="Source power dBm" onChange={e => set("vna", { sourcePowerDbm: clampFinite(e.target.value, -30, 10, -10) })} />
             </label>
-            <label className="block text-xs text-zinc-400">IFBW (Hz) <HelpInfo termKey="ifbw" />
-              <input type="number" value={vna.ifbw} onChange={e => set("vna", { ifbw: Number(e.target.value) })} className="mt-1 w-full rounded border border-zinc-700 bg-black p-1.5 font-mono text-sky-200 text-xs" />
+            <div className="flex items-center justify-between text-xs py-1"><span>Trace averaging <HelpInfo termKey="averaging" /></span><input type="checkbox" aria-label="Trace averaging" checked={!!vna.averagingEnabled} onChange={v => set("vna", { averagingEnabled: v.target.checked })} /></div>
+            <label className="block text-xs text-zinc-400">Averaging count
+              <select aria-label="Averaging count" value={vna.averagingCount} disabled={!vna.averagingEnabled} onChange={e => set("vna", { averagingCount: Number(e.target.value) })} className="mt-1 w-full rounded border border-zinc-700 bg-black p-1.5 text-xs text-zinc-200 disabled:opacity-40">
+                {[2, 4, 8, 16, 32, 64].map(n => <option key={n} value={n}>{n} sweeps (noise ÷{Math.sqrt(n).toFixed(1)})</option>)}
+              </select>
             </label>
+            {vna.triggerMode === "external" && (
+              <div className="phase1-row">
+                <button type="button" disabled={!vna.power || !vna.rf || vna.sweeping} title={!vna.power || !vna.rf ? "Power the VNA and enable RF output first" : "Fire one simulated external TTL trigger edge"} onClick={startSweep}>Fire TTL trigger</button>
+                <span className="phase1-note">External TTL: continuous sweep is paused; each fire runs one sweep.</span>
+              </div>)}
+            <p className="phase1-note">Resolution {(vna.span / Math.max(1, vna.points - 1)).toFixed(2)} Hz/pt · est. sweep {(vna.points / Math.max(1, vna.ifbw) * 10).toFixed(1)} s (simulated) · averaging {vna.averagingEnabled ? `on ×${vna.averagingCount}` : "off"} · source {vna.sourcePowerDbm} dBm. Frequency edits commit on blur/Enter and only then invalidate calibration.</p>
+            <div className="phase1-row">
+              <button type="button" onClick={() => set("vna", { center: 230500, span: 5000, ifbw: 100, points: 401, sourcePowerDbm: -10, averagingEnabled: false, averagingCount: 4, triggerMode: "internal", sweepMode: "continuous", traceMath: "live" })}>Reset VNA defaults</button>
+            </div>
+            <PresetBar id="vna" label="VNA"
+              capture={() => ({ center: vna.center, span: vna.span, ifbw: vna.ifbw, points: vna.points, sourcePowerDbm: vna.sourcePowerDbm, averagingEnabled: vna.averagingEnabled, averagingCount: vna.averagingCount, sweepMode: vna.sweepMode, triggerMode: vna.triggerMode, traceMath: vna.traceMath })}
+              apply={p => set("vna", p)} />
           </div>
 
           <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 shadow-2xl space-y-2">
@@ -3915,10 +3998,24 @@ function Clock({ state, dispatch, HelpInfo }) {
           </div>
           <div className="flex items-center justify-between text-xs"><span>Clock Power</span><input type="checkbox" aria-label="Clock power" checked={state.clock.power} disabled={!state.facility.power} onChange={v => set("clock", { power: v.target.checked, warmup: v.target.checked ? state.clock.warmup : 0, locked: v.target.checked ? state.clock.locked : false, holdover: v.target.checked ? state.clock.holdover : false })} /></div>
           <div className="flex items-center justify-between text-xs"><span>External 1 PPS Disciplining</span><input type="checkbox" aria-label="External 1 PPS disciplining" checked={extDisciplined} disabled={!state.clock.power} onChange={v => { const on = v.target.checked; set("clock", { externalRef: on, holdover: !on }); dispatch({ type: "EVENT", text: on ? "External 1 PPS disciplining restored; holdover cleared." : "External 1 PPS lost; Rubidium reference entered HOLDOVER mode (logged on subsequent exports).", level: on ? "info" : "warning", subsystem: "CLOCK" }); }} /></div>
+          <div className="flex items-center justify-between text-xs"><span>Distribution amplifier</span><input type="checkbox" aria-label="Distribution amplifier" checked={state.clock.distributionAmplifier !== false} disabled={!state.clock.power} onChange={v => { set("clock", { distributionAmplifier: v.target.checked }); dispatch({ type: "EVENT", text: v.target.checked ? "10 MHz distribution amplifier on; reference fan-out restored." : "10 MHz distribution amplifier OFF; instruments fall back to noisier internal reference in the model.", level: v.target.checked ? "info" : "warning", subsystem: "CLOCK" }); }} /></div>
+          <div className="flex items-center justify-between text-xs"><span>Simulated cable fault</span><input type="checkbox" aria-label="Simulated cable fault" checked={!!state.clock.cableFault} disabled={!state.clock.power} onChange={v => { set("clock", { cableFault: v.target.checked }); dispatch({ type: "EVENT", text: v.target.checked ? "Reference cable fault injected (training): clock drift/noise terms active." : "Reference cable fault cleared.", level: v.target.checked ? "warning" : "info", subsystem: "CLOCK" }); }} /></div>
+          {state.clock.cableFault && <p className="phase1-warn" role="status">Cable fault active: the model adds reference drift and noise even while locked. Clear it before trusting a measurement.</p>}
+          {state.clock.distributionAmplifier === false && <p className="phase1-warn" role="status">Distribution amplifier off: 10 MHz fan-out is down; VNA/LDV/scope reference rows below show the fallback.</p>}
           <FitRow label="External 1 PPS" value={!state.clock.power ? "Off" : extDisciplined ? "Disciplined" : "Lost (Holdover)"} />
-          <FitRow label="VNA 10 MHz" value={state.clock.locked ? (state.clock.holdover ? "Holdover" : "Locked") : "Internal"} />
-          <FitRow label="LDV Sync" value={state.clock.locked ? (state.clock.holdover ? "Holdover" : "Locked") : "Internal"} />
-          <FitRow label="Oscilloscope Ref" value={state.clock.locked ? (state.clock.holdover ? "Holdover" : "Locked") : "Internal"} />
+          <FitRow label="Distribution" value={!state.clock.power ? "Off" : state.clock.cableFault ? "Cable fault" : state.clock.distributionAmplifier === false ? "Amplifier off" : "Amplifier on"} />
+          <FitRow label="VNA 10 MHz" value={state.clock.locked && !state.clock.cableFault && state.clock.distributionAmplifier !== false ? (state.clock.holdover ? "Holdover" : "Locked") : "Internal"} />
+          <FitRow label="LDV Sync" value={state.clock.locked && !state.clock.cableFault && state.clock.distributionAmplifier !== false ? (state.clock.holdover ? "Holdover" : "Locked") : "Internal"} />
+          <FitRow label="Oscilloscope Ref" value={state.clock.locked && !state.clock.cableFault && state.clock.distributionAmplifier !== false ? (state.clock.holdover ? "Holdover" : "Locked") : "Internal"} />
+          <FitRow label="Warmup remaining" value={state.clock.locked ? "Locked" : state.clock.power ? `${Math.max(0, Math.ceil(WARMUP_SECONDS - state.clock.warmup))} s (simulated)` : "Off"} />
+          <FitRow label="Time since lock" value={state.clock.locked ? `${Math.floor(state.clock.timeSinceLock || 0)} s` : "—"} />
+          <div className="phase1-row">
+            <button type="button" disabled={!state.clock.power} onClick={() => dispatch({ type: "EVENT", text: `Reference distribution check: locked=${!!state.clock.locked}, holdover=${!!state.clock.holdover}, amplifier=${state.clock.distributionAmplifier !== false}, cableFault=${!!state.clock.cableFault}.`, level: "info", subsystem: "CLOCK" })}>Log distribution check</button>
+            <button type="button" onClick={() => set("clock", { distributionAmplifier: true, cableFault: false, externalRef: true, holdover: false })}>Reset distribution defaults</button>
+          </div>
+          <PresetBar id="clock" label="Clock"
+            capture={() => ({ externalRef: state.clock.externalRef, distributionAmplifier: state.clock.distributionAmplifier, cableFault: state.clock.cableFault })}
+            apply={p => set("clock", p)} />
           <p className="text-[10px] text-zinc-500 pt-1">Data recorded during holdover are explicitly flagged in Whitepaper v1.0 exports (`external_reference_status: HOLDOVER_1PPS_LOST`) and are never silently represented as externally disciplined.</p>
         </div>
       </div>
