@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { telemetrySnapshot } from '../features/Timeline';
 import { getKV } from '../persistence/store';
 import { parseArchive } from '../persistence/sessions';
-import { makeAnalyticsReport, type AnalyticsRecord, type Dataset } from './analyticsReport';
+import { makeAnalyticsReport, type AnalyticsRecord, type Dataset } from './analytics-report';
 
 export function AnalyticsReport({ records }: { records: (AnalyticsRecord & { runId?: string | null })[] }) {
   const [archives, setArchives] = useState<Dataset[]>([]);

@@ -215,7 +215,16 @@ export default function ProtocolWorkspace({
               Aligned with Project S.P.H.E.R.E. <a href={WHITEPAPER_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Whitepaper v{WHITEPAPER_VERSION}</a> ({WHITEPAPER_DATE} · Zenodo DOI <code className="text-zinc-300">{WHITEPAPER_DOI}</code>) and the registered OSF Protocol LOC-1 framework. Project status: proposal stage with no experimental measurements collected. All simulator outputs below are synthetic planning and training models, not experimental evidence.
             </p>
           </div>
-          <span className="rounded border border-amber-500/60 bg-amber-950 px-3 py-1.5 text-xs font-black tracking-widest text-amber-200">SYNTHETIC · WP v{WHITEPAPER_VERSION}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded border border-amber-500/60 bg-amber-950 px-3 py-1.5 text-xs font-black tracking-widest text-amber-200">SYNTHETIC · WP v{WHITEPAPER_VERSION}</span>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'SET_UI', patch: { active: 'overdrive' } })}
+              className="rounded border border-cyan-500/60 bg-cyan-950/50 px-3 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-900/60"
+            >
+              Open Resonance Overdrive Lab →
+            </button>
+          </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Protocol workspace modules">
           {tabs.map(([id, name]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded border px-3 py-1.5 text-xs ${tab === id ? 'border-sky-400 bg-sky-500/15 text-sky-200' : 'border-zinc-700 text-zinc-400'}`}>{name}</button>)}

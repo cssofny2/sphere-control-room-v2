@@ -5,7 +5,7 @@ const ld = p => loadTypeScript(new URL(`../src/${p}`, import.meta.url));
 const St = await ld('insights/stability.ts'), Out = await ld('insights/outliers.ts'), Bud = await ld('insights/budget.ts'), Con = await ld('insights/conformance.ts');
 const Log = await ld('insights/eventLog.ts'), Rep = await ld('insights/report.ts'), U = await ld('features/units.ts'), D = await ld('features/displaySettings.ts');
 const Tpl = await ld('simulation/templates.ts'), Plan = await ld('simulation/plan.ts');
-const Analytics = await ld('analysis/analyticsReport.ts'), Difficulty = await ld('features/difficulty.ts');
+const Analytics = await ld('analysis/analytics-report.ts'), Difficulty = await ld('features/difficulty.ts');
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} vs ${b}`);
 
 { const levels = Difficulty.DIFFICULTIES;
