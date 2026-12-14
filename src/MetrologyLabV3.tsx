@@ -43,6 +43,7 @@ import { MAX_RECORDS, mergeRecords } from './persistence/sessions';
 import type { KV } from './persistence/store';
 const LabOverview = lazy(() => import('./overview/LabOverview'));
 const ProtocolWorkspace = lazy(() => import('./protocol/ProtocolWorkspace'));
+const OverdriveWorkspace = lazy(() => import('./overdrive/OverdriveWorkspace'));
 const Scope = lazy(() => import('./features/ScopePanel'));
 const LdvPanel = lazy(() => import('./features/LdvPanel'));
 const LearningPaths = lazy(() => import('./curriculum/LearningPaths').then(m => ({ default: m.LearningPaths })));
@@ -142,7 +143,8 @@ const GLOSSARY = {
   signal_generator: { title: "Internal Signal Generator", desc: "Built-in PSV Front-End excitation source (Periodic chirp, Burst chirp, White noise, Pseudo random, Sine, Sine sweep) feeding the RF/piezo driver and providing the phase reference." },
   tracking_filter: { title: "Decoder Tracking Filter", desc: "Adaptive IF bandpass filter around the Doppler carrier that suppresses brief dropouts and noise spikes during scanning." },
   geometry_scan: { title: "Geometry Scan Unit (PSV-G-500)", desc: "Integrated 660–680 nm rangefinder laser that measures the 3D surface mesh of the sphere to verify centring and align the 3-head coordinate frame." },
-  ldv_macro: { title: "LDV Test Queue & Macros", desc: "Unattended sequence of LDV scans, auto-align steps, settling waits, and baseline snapshots — including a single macro that runs all 13 tests in order." }
+  ldv_macro: { title: "LDV Test Queue & Macros", desc: "Unattended sequence of LDV scans, auto-align steps, settling waits, and baseline snapshots — including a single macro that runs all 13 tests in order." },
+  overdrive: { title: "Resonance Overdrive & Locational State Lab", desc: "Ultra-precise multi-tone PZT-8 excitation, L-type LC impedance matching, orthogonal EM phase coupling, and 3D SLDV locational-state observer modeled on Protocol LOC-1." }
 };
 
 const TUTORIAL_VIDEOS = [
@@ -178,6 +180,7 @@ const savedDifficulty = () => {
 };
 const initialState = {
   protocol: { dataOrigin: "SYNTHETIC", osfStrict: false, alpha: 0.01, separationM: 0.4 },
+  overdrive: { armed: false, engaged: false, regime: "loc1_coupling", primaryFreqHz: 233800, driveVrms: 85, emCouplingPct: 75, overwhelmDb: 0, deltaLambda: 0, locationalState: "STANDBY", dispTotalNm: 0, s11Db: -28.5 },
   macro: { status: "idle", message: "", startedAt: null as number | null, ldvScanId: null as string | null, result: null as any },
   facility: { power: false, speed: 1, simulationTime: 0, seededNoise: true, seed: 73421, mode: "training" },
   clock: { power: false, warmup: 0, locked: false, holdover: false, externalRef: true, distributionAmplifier: true, cableFault: false, timeSinceLock: 0 },
@@ -508,6 +511,7 @@ function reducer(state, action) {
       return next;
     }
     case "SET_UI": return { ...state, ui: { ...state.ui, ...action.patch } };
+    case "OVERDRIVE_PATCH": return { ...state, overdrive: { ...(state.overdrive || initialState.overdrive), ...action.patch } };
     case "SET_DATA_ORIGIN": {
       if (!["SYNTHETIC", "IMPORTED", "LIVE QUALIFIED"].includes(action.origin)) return state;
       if (action.origin === "LIVE QUALIFIED") return addEvent({ ...state, protocol: { ...state.protocol, dataOrigin: "SYNTHETIC" } }, "Live-qualified origin is unavailable in this simulator; retaining SYNTHETIC designation.", "warning", "SYSTEM");
@@ -1397,6 +1401,7 @@ export default function MetrologyLab() {
         ["chamber", "Thermal Enclosure & A/B Rail", Wind],
         ["copilot", "AI Copilot", BrainCircuit],
         ["protocol", "LOC-1 Protocol", FileSpreadsheet],
+        ["overdrive", "Resonance Overdrive", Zap],
         ["timeline", "Live Timeline", Activity],
       ]
     },
@@ -1659,6 +1664,7 @@ export default function MetrologyLab() {
           {active === "training" && <TrainingMode state={state} dispatch={dispatch} HelpInfo={HelpInfo} />}
           {active === "copilot" && <LabCopilot state={state} dispatch={dispatch} validationResult={validationResult} f0={f0} />}
           {active === "protocol" && <ProtocolWorkspace state={state} dispatch={dispatch} records={state.experiment.records} onExportJson={exportProtocolJson} onExportManifest={exportProtocolManifest} onExportWhitepaperJson={exportWhitepaperJson} onExportWhitepaperCsv={exportWhitepaperCsv} />}
+          {active === "overdrive" && <OverdriveWorkspace state={state} dispatch={dispatch} f0={f0} />}
           {active === "timeline" && <Timeline />}
           {active === "insights" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading insights…</div>}><AnalyticsReport records={state.experiment.records} /><Insights records={state.experiment.records} events={state.events} operator={operatorFullName(state.operator)} /></Suspense>}
           {active === "settings" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading settings…</div>}><SettingsPage /></Suspense>}

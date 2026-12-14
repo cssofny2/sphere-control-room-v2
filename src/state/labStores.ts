@@ -5,7 +5,7 @@ import { create } from 'zustand';
 // "changing the VNA span invalidates calibration" live there). These three stores own disjoint slices of its
 // state, so a component can subscribe to one field of one slice without re-rendering on unrelated changes.
 
-export const INSTRUMENT_KEYS = ['vna', 'ldv', 'scope', 'spatialView', 'experiment'] as const;
+export const INSTRUMENT_KEYS = ['vna', 'ldv', 'scope', 'spatialView', 'experiment', 'overdrive'] as const;
 export const ENVIRONMENT_KEYS = ['facility', 'clock', 'chamber', 'stage', 'failures', 'model', 'alarms', 'events'] as const;
 // Any key the reducer adds that is not listed above is routed here too.
 export const UI_KEYS = ['ui', 'notebook', 'protocol', 'faultDrill', 'badges', 'activeChallenge', 'challengePassed', 'peerReviewData'] as const;

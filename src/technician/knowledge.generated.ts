@@ -1034,6 +1034,16 @@ export const KNOWLEDGE: KBEntry[] = [
   "text": "Unattended sequence of LDV scans, auto-align steps, settling waits, and baseline snapshots — including a single macro that runs all 13 tests in order."
  },
  {
+  "id": "glossary.overdrive",
+  "source": "MetrologyLabV3.tsx GLOSSARY",
+  "title": "Resonance Overdrive & Locational State Lab",
+  "keywords": [
+   "overdrive",
+   "resonance overdrive & locational state lab"
+  ],
+  "text": "Ultra-precise multi-tone PZT-8 excitation, L-type LC impedance matching, orthogonal EM phase coupling, and 3D SLDV locational-state observer modeled on Protocol LOC-1."
+ },
+ {
   "id": "procedure.step1",
   "source": "MetrologyLabV3.tsx PROCEDURE_STEPS",
   "title": "Procedure step 1: Initialize Facility Power",
