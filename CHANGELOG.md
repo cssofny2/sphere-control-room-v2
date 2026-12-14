@@ -8,6 +8,10 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 - **2026-12-14** — Engineering model panel: parameter sweep, sensitivity ranking, uncertainty budget (RSS k=1/k=2), scenario A/B compare, presets, validation warnings, unit converter, CSV/JSON export, assumption register and Markdown report — every coefficient labelled an assumption. Stylized digital-twin/realistic-lab SVG visual (explicitly not photorealistic) with camera views, labels toggle and working instrument hotspots.
 - **2026-12-14** — Performance/UI/deep-link polish: Phase 2 panels lazy-loaded, 50 ms tick paused in hidden tabs, initial page from hash before first paint, Back/Forward page history, per-page document title, nav aria-current, sized loading fallbacks, and immutable caching headers for hashed assets on Vercel. Canonical lab.spheredesci.org deep links still require attaching the domain to the Vercel project and removing the Cloudflare redirect rule (hash fragments never reach a server).
 
+- **2026-12-14** — LDV calibration calculator, seeded blind/randomised protocol order with sample-size planner, overdrive power and ramp estimator, run-log statistics with outlier flags, and seeded Monte-Carlo with sensitivity tornado in the Phase 2 section tools.
+- **2026-12-14** — Digital-twin/realistic-lab stylized SVG visual with camera views, labels toggle and working instrument hotspots; explicitly not photorealistic and not measurement data.
+- **2026-12-14** — Nav aria-current, per-page document titles, sized loading fallbacks and Back/Forward page history for hash deep links.
+
 ## [2.3.0] - 2026-12-14
 
 - **2026-12-14** — Phase 1 lab upgrade (SPHERE Research, LLC): restored legacy training chamber controls (roughing/turbo/vent with turbo interlock, Faraday cage, vibration isolation, stage clamp and XYZ sliders with move/home) alongside pump-lifecycle and stage-motion panels; LOC-1 remains the atmospheric static A/B rail model.
