@@ -511,7 +511,7 @@ function reducer(state, action) {
         c4: { ...base, experiment: { ...state.experiment, start: -20, stop: 20, step: 20, randomized: false }, model: { ...state.model, hiddenTruth: false } },
         c5: { ...base, chamber: { ...state.chamber, thermostat: true, targetTemp: Math.round((state.chamber.temperature + 2) * 10) / 10 } },
       }[id] || base;
-      return addEvent(setup, `Challenge started: ${CHALLENGES.find(c => c.id === id)?.title || id}. The fault condition has been set up; solve it with the instrument controls.`, "info", "LEARN");
+      return addEvent(setup, `Challenge started (${id}). The fault condition has been set up; solve it with the instrument controls.`, "info", "LEARN");
     }
     case "CHALLENGE_RESET": {
       const passed = { ...state.challengePassed }; delete passed[action.id];
@@ -519,7 +519,7 @@ function reducer(state, action) {
     }
     case "CHALLENGE_COMPLETE": {
       if (state.activeChallenge !== action.id || state.challengePassed[action.id]) return state;
-      return addEvent({ ...state, challengePassed: { ...state.challengePassed, [action.id]: true } }, `Challenge solved: ${CHALLENGES.find(c => c.id === action.id)?.title || action.id}.`, "info", "LEARN");
+      return addEvent({ ...state, challengePassed: { ...state.challengePassed, [action.id]: true } }, `Challenge solved (${action.id}).`, "info", "LEARN");
     }
     case "PATCH": {
       // Numeric guards: reject NaN/Infinity and clamp known fields, whichever
@@ -530,7 +530,7 @@ function reducer(state, action) {
       const patch = { ...action.patch }, ranges = RANGES[action.domain] || {};
       for (const key of Object.keys(patch)) {
         if (typeof patch[key] === "number" && !Number.isFinite(patch[key])) { delete patch[key]; continue; }
-        if (ranges[key] && patch[key] !== undefined) patch[key] = clampFinite(patch[key], ranges[key][0], ranges[key][1], state[action.domain][key]);
+        if (ranges[key] && patch[key] !== undefined) patch[key] = Number.isFinite(Number(patch[key])) ? clamp(Number(patch[key]), ranges[key][0], ranges[key][1]) : state[action.domain][key];
       }
       if (action.domain === "vna" && patch.points !== undefined) patch.points = Math.round(patch.points);
       if (action.domain === "vna" && patch.averagingCount !== undefined) patch.averagingCount = Math.round(patch.averagingCount);
