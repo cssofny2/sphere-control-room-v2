@@ -16,7 +16,7 @@ export default defineConfig({
   server: { host: true, port: 5173 },
   preview: { host: true, port: 4173 },
   build: {
-    sourcemap: true,
+    sourcemap: false, // Phase 1: do not ship production sourcemaps
     rolldownOptions: {
       output: {
         codeSplitting: {

@@ -299,3 +299,31 @@ html.disp-high-contrast .latest-changes-card,
 html.disp-high-contrast .changelog-entry,
 html.disp-high-contrast .latest-changes-row { border-color: #a1a1aa; }
 
+
+/* Phase 1 lab upgrade: readable labels, stylized instrument materials, panels */
+.lab-root label, .lab-root .text-zinc-400 { letter-spacing: .01em; }
+.lab-root .text-\[9px\], .lab-root .text-\[10px\] { line-height: 1.45; }
+.lab-root button, .lab-root input, .lab-root select { min-height: 28px; }
+.lab-root .rounded-lg.border-zinc-800 { background: linear-gradient(160deg, #111927, #0a0e15); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(0,0,0,.55), 0 12px 32px rgba(0,0,0,.45); }
+.lab-root h1:focus { outline: 2px solid #7dd3fc; outline-offset: 4px; }
+.phase1-panel { border: 1px solid #274156; border-radius: 10px; padding: 12px; background: linear-gradient(165deg, #101a28, #090d14); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 34px rgba(0,0,0,.5); display: grid; gap: 10px; }
+.phase1-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #e2e8f0; border-bottom: 1px solid #22364a; padding-bottom: 8px; }
+.phase1-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.phase1-toggle, .phase1-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #cbd5e1; background: rgba(2,6,12,.45); border: 1px solid #1e2c3d; border-radius: 8px; padding: 7px 9px; }
+.phase1-field { flex-direction: column; align-items: stretch; }
+.phase1-field em { color: #7dd3fc; font-style: normal; font-family: ui-monospace, monospace; font-size: 10px; }
+.phase1-field input[type="number"] { width: 100%; border: 1px solid #2b4258; border-radius: 6px; background: #04070c; color: #bae6fd; padding: 6px 8px; font-family: ui-monospace, monospace; }
+.phase1-field input[type="range"] { width: 100%; accent-color: #38bdf8; }
+.phase1-toggle b { font-family: ui-monospace, monospace; font-size: 10px; color: #7dd3fc; }
+.phase1-row, .phase1-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: #94a3b8; }
+.phase1-row button, .phase1-presets button { border: 1px solid #33506b; border-radius: 7px; background: linear-gradient(180deg, #16263a, #0c1624); color: #dbeafe; padding: 5px 10px; font-weight: 700; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 3px 10px rgba(0,0,0,.35); }
+.phase1-row button:hover:not(:disabled), .phase1-presets button:hover { border-color: #38bdf8; }
+.phase1-row button:disabled { opacity: .4; cursor: not-allowed; }
+.phase1-presets { border-top: 1px dashed #22364a; padding-top: 8px; }
+.phase1-note { font-size: 11px; color: #8fb4ce; line-height: 1.5; }
+.phase1-warn { font-size: 11px; color: #fcd34d; background: rgba(69,26,3,.35); border: 1px solid rgba(217,119,6,.5); border-radius: 8px; padding: 7px 9px; }
+.phase1-checks { display: grid; gap: 4px; font-size: 11px; color: #fca5a5; list-style: none; margin: 0; padding: 0; }
+.phase1-checks li::before { content: "▲ "; }
+.phase1-checks li[data-ok="true"] { color: #6ee7b7; }
+.phase1-checks li[data-ok="true"]::before { content: "● "; }
+@media (prefers-reduced-motion: reduce) { .phase1-row button, .phase1-presets button { transition: none; } }

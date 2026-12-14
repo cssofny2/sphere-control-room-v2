@@ -18,13 +18,13 @@ export interface ModelState {
   stage: { x: number; y: number; z: number; actualX?: number; actualY?: number; actualZ?: number };
   chamber: { temperature: number; pressure: number; faraday: boolean };
   model: ModelEffects;
-  clock: { locked: boolean; cableFault?: boolean };
+  clock: { locked: boolean; cableFault?: boolean; distributionAmplifier?: boolean };
   failures: { clockDrift?: boolean; emiSpike?: boolean };
 }
 
 export interface SweepSettings {
   center?: number; span?: number; startFrequency: number; stopFrequency: number; points: number;
-  sweepMode?: string; ifbw?: number; averagingEnabled?: boolean; averagingCount?: number;
+  sweepMode?: string; ifbw?: number; averagingEnabled?: boolean; averagingCount?: number; sourcePowerDbm?: number;
   traceMath?: string; reference?: ReadonlyArray<{ s11: number }>;
 }
 
@@ -58,7 +58,7 @@ export function buildSweep(state: SweepState): TracePoint[] {
   const { vna, chamber, facility, failures, clock } = state;
   const q = chamber.pressure > 1 ? 1200 : 4500;
   const rfNoise = (state.model.rfNoise && !chamber.faraday) || failures.emiSpike ? 4.5 : .18;
-  const clockNoise = clock.locked && !clock.cableFault && !failures.clockDrift ? .02 : 1.2;
+  const clockNoise = clock.locked && !clock.cableFault && clock.distributionAmplifier !== false && !failures.clockDrift ? .02 : 1.2;
   const n = Math.max(101, Math.min(1001, vna.points));
 
   let start = vna.startFrequency;
@@ -79,7 +79,9 @@ export function buildSweep(state: SweepState): TracePoint[] {
     const dip = -28 / (1 + normalized * normalized);
     const averagingGain = vna.averagingEnabled ? Math.sqrt(Math.max(1, vna.averagingCount ?? 1)) : 1;
     const bandwidthGain = Math.sqrt(clamp((vna.ifbw || 100) / 100, 0.01, 10));
-    const jitter = (noise(i + facility.simulationTime * 7, facility.seed) - .5) * (rfNoise + clockNoise) * bandwidthGain / averagingGain;
+    // Higher source power improves simulated SNR relative to the -10 dBm default (clamped so it cannot erase noise).
+    const powerGain = clamp(Math.pow(10, -(((vna.sourcePowerDbm ?? -10) + 10) / 20)), 0.25, 4);
+    const jitter = (noise(i + facility.simulationTime * 7, facility.seed) - .5) * (rfNoise + clockNoise) * bandwidthGain * powerGain / averagingGain;
     const raw = -2 + dip + jitter;
     let s11Val = raw;
 
