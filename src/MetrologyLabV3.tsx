@@ -1192,7 +1192,7 @@ export default function MetrologyLab() {
   useEffect(() => {
     if (firstRoute.current) { firstRoute.current = false; return; }
     const h = document.querySelector('.workspace-instrument h1');
-    if (h) { h.setAttribute('tabIndex', '-1'); h.focus({ preventScroll: true }); }
+    if (h) { h.setAttribute('tabIndex', '-1'); (h as HTMLElement).focus({ preventScroll: true }); }
   }, [active]);
   const [fx, setFx] = useState(() => ({ reduced: typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, hide: false, compact: (() => { try { return localStorage.getItem("sphere.density") === "compact"; } catch { return false; } })() }));
   useEffect(() => { try { localStorage.setItem("sphere.density", fx.compact ? "compact" : "comfortable"); } catch { /* storage may be blocked */ } }, [fx.compact]);
