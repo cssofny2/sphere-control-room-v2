@@ -79,6 +79,11 @@ import { PAGE_ALERT_KEYS, worstAlert, type AlertKey } from './features/alerts';
 import { LabClock } from './features/LabClock';
 import { OperatorModal, OperatorWelcome } from './features/OperatorProfile';
 const LiveOperationWindow = lazy(() => import('./features/LiveOperationWindow'));
+// Phase 2: section tools / engineering / twin visual load on demand (keeps first paint lean).
+const Phase2SectionTools = lazy(() => import('./features/Phase2SectionTools'));
+const Phase2EngineeringTwin = lazy(() => import('./features/Phase2EngineeringTwin').then(m => ({ default: m.Phase2EngineeringTwin })));
+const Phase2TwinVisual = lazy(() => import('./features/Phase2EngineeringTwin').then(m => ({ default: m.Phase2TwinVisual })));
+const Phase2Fallback = () => <div role="status" className="p-4 text-xs text-zinc-400 min-h-24">Loading Phase 2 tools…</div>;
 import './features/features.css';
 import { ChamberControls, GuardedNumber, PresetBar, clampFinite } from './features/Phase1Panels';
 import { ScopePowerArt, StartupChecklist } from './features/StartupChecklist';
@@ -241,7 +246,7 @@ const initialState = {
     id: null, active: false, axis: "x", start: -20, stop: 20,
     step: 5, repeats: 3, randomized: true, records: []
   },
-  ui: { active: "dashboard", difficulty: "Full Simulation", modal: null, alarmsOpen: false, helpModal: null, glossaryOpen: false, manualOpen: false, peerModal: false, videoModal: false, activeVideo: TUTORIAL_VIDEOS[0], confirmModal: null, validatorModalOpen: false, wizardOpen: false, cmdPaletteOpen: false, navCollapsed: false, calModalOpen: false },
+  ui: { active: (typeof window !== "undefined" ? pageFromHash(window.location.hash) : null) ?? "dashboard", difficulty: "Full Simulation", modal: null, alarmsOpen: false, helpModal: null, glossaryOpen: false, manualOpen: false, peerModal: false, videoModal: false, activeVideo: TUTORIAL_VIDEOS[0], confirmModal: null, validatorModalOpen: false, wizardOpen: false, cmdPaletteOpen: false, navCollapsed: false, calModalOpen: false },
   notebook: [],
   operator: { ...EMPTY_OPERATOR },
   faultDrill: { hiddenKey: null, revealed: false, startedAt: null },
@@ -1069,7 +1074,7 @@ export default function MetrologyLab() {
   }, [state.facility.power, state.experiment.active, state.vna.power, state.ui]);
 
   useEffect(() => {
-    timer.current = window.setInterval(() => dispatch({ type: "TICK", dt: 0.05 }), 50);
+    timer.current = window.setInterval(() => { if (!document.hidden) dispatch({ type: "TICK", dt: 0.05 }); }, 50); // Phase 2: hidden tabs do not burn CPU; no catch-up dt on return
     return () => clearInterval(timer.current);
   }, []);
 
@@ -1117,9 +1122,18 @@ export default function MetrologyLab() {
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
   }, []);
+  const firstHashSync = useRef(true);
   useEffect(() => {
     const h = hashForPage(activePage);
-    if (h && window.location.hash !== h) { try { window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${h}`); } catch { /* sandboxed frames may forbid it */ } }
+    if (h && window.location.hash !== h) {
+      try {
+        const url = `${window.location.pathname}${window.location.search}${h}`;
+        if (firstHashSync.current) window.history.replaceState(null, "", url);
+        else window.history.pushState(null, "", url); // Phase 2: Back/Forward move between pages
+      } catch { /* sandboxed frames may forbid it */ }
+    }
+    firstHashSync.current = false;
+    try { document.title = `S.P.H.E.R.E. Metrology Lab — ${activePage}`; } catch { /* noop */ }
   }, [activePage]);
   const copyPageLink = () => {
     const url = shareUrl(activePage, window.location);
@@ -1660,6 +1674,7 @@ export default function MetrologyLab() {
                       key={id}
                       onClick={() => navigate(id)}
                       aria-label={label}
+                      aria-current={active === id ? "page" : undefined}
                       title={collapsed ? label : ""}
                       data-visual-state={active === id ? "selected" : navState}
                       className={`flex w-full items-center gap-2 rounded border px-2.5 py-2 text-left text-xs transition relative ${active === id ? `${visualClass("selected")} font-bold` : `${navToken.border} text-zinc-400 hover:bg-zinc-900`}`}
@@ -1698,19 +1713,19 @@ export default function MetrologyLab() {
           {!availableAt(difficulty, active) ? <div role="status" className="rounded border border-amber-700 p-3 text-sm">This workspace is not available at the {difficulty} level. Choose a higher level or return to the console.</div> : <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading workspace…</div>}>
           {active === "dashboard" && (difficulty === "Beginner" ? <div className="space-y-4"><div className="beginner-card"><h1>Welcome to the simulator</h1><p>This is a simulation, not physical laboratory equipment. Use the Power button above to start, then open a guided learning path or ask the Copilot for help.</p><div><button className="chrome-button" onClick={() => navigate("learn")}>Open learning paths</button> <button className="chrome-button" onClick={() => navigate("copilot")}>Open Copilot</button></div><p>Change the simulation level above when you are ready for more instruments.</p></div><LatestChangesCard onOpenChangelog={() => navigate("changelog")} /></div> : <><PageAlert k="facility" name="Facility" onGo={navigate} /><Dashboard state={state} dispatch={dispatch} f0={f0} validationResult={validationResult} sweep={performSweep} HelpInfo={HelpInfo} onSaveOperator={saveProfile} onOpenChangelog={() => navigate("changelog")} /></>)}
           {active === "overview" && <LabOverview state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS, resolveHelp }} />}
-          {active === "chamber" && <><PageAlert k={["chamber", "pumps", "stage"]} name="Chamber & stage" onGo={navigate} /><Chamber state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
+          {active === "chamber" && <><PageAlert k={["chamber", "pumps", "stage"]} name="Chamber & stage" onGo={navigate} /><Chamber state={state} dispatch={dispatch} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2TwinVisual /><Phase2SectionTools section="realistic" /><Phase2EngineeringTwin /></Suspense></>}
           {active === "spatial" && <><PageAlert k="spatial" name="Data quality" onGo={navigate} /><SpatialField state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
           {active === "vna" && <><PageAlert k="vna" name="VNA" onGo={navigate} /><Vna sweep={stableSweep} HelpInfo={HelpInfo} /></>}
-          {active === "ldv" && <Ldv state={state} dispatch={dispatch} HelpInfo={HelpInfo} />}
+          {active === "ldv" && <><Ldv state={state} dispatch={dispatch} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="ldv" /></Suspense></>}
           {active === "scope" && <><PresetBar id="scope" label="Oscilloscope"
             capture={() => ({ timebase: state.scope.timebase, scale: state.scope.scale, triggerMode: state.scope.triggerMode, triggerSource: state.scope.triggerSource, triggerLevel: state.scope.triggerLevel, triggerSlope: state.scope.triggerSlope, acquisitionMode: state.scope.acquisitionMode, channels: state.scope.channels })}
             apply={p => dispatch({ type: "PATCH", domain: "scope", patch: p })} /><Scope HelpInfo={HelpInfo} /></>}
           {active === "clock" && <><PageAlert k="clock" name="Reference clock" onGo={navigate} /><Clock state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
-          {active === "runs" && <><PageAlert k="experiment" name="Experiment run" onGo={navigate} /><Runs state={state} dispatch={dispatch} exportCsv={exportCsv} exportJson={exportJson} sweep={performSweep} HelpInfo={HelpInfo} /></>}
+          {active === "runs" && <><PageAlert k="experiment" name="Experiment run" onGo={navigate} /><Runs state={state} dispatch={dispatch} exportCsv={exportCsv} exportJson={exportJson} sweep={performSweep} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="runs" /></Suspense></>}
           {active === "training" && <TrainingMode state={state} dispatch={dispatch} HelpInfo={HelpInfo} />}
           {active === "copilot" && <LabCopilot state={state} dispatch={dispatch} validationResult={validationResult} f0={f0} />}
-          {active === "protocol" && <ProtocolWorkspace state={state} dispatch={dispatch} records={state.experiment.records} onExportJson={exportProtocolJson} onExportManifest={exportProtocolManifest} onExportWhitepaperJson={exportWhitepaperJson} onExportWhitepaperCsv={exportWhitepaperCsv} />}
-          {active === "overdrive" && <OverdriveWorkspace state={state} dispatch={dispatch} f0={f0} />}
+          {active === "protocol" && <><ProtocolWorkspace state={state} dispatch={dispatch} records={state.experiment.records} onExportJson={exportProtocolJson} onExportManifest={exportProtocolManifest} onExportWhitepaperJson={exportWhitepaperJson} onExportWhitepaperCsv={exportWhitepaperCsv} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="protocol" /></Suspense></>}
+          {active === "overdrive" && <><OverdriveWorkspace state={state} dispatch={dispatch} f0={f0} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="overdrive" /></Suspense></>}
           {active === "timeline" && <Timeline />}
           {active === "insights" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading insights…</div>}><AnalyticsReport records={state.experiment.records} /><Insights records={state.experiment.records} events={state.events} operator={operatorFullName(state.operator)} /></Suspense>}
           {active === "settings" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading settings…</div>}><SettingsPage /></Suspense>}
