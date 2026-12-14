@@ -3777,7 +3777,7 @@ function ScanAutomationPanel({state,dispatch}){
 }
 
 const Vna = memo(function Vna({ sweep, HelpInfo }: { sweep: () => void; HelpInfo: any }) {
-  const vna = useInstrumentStore(useShallow(s => ({ power: s.vna.power, rf: s.vna.rf, sweeping: s.vna.sweeping, calibrated: s.vna.calibrated, calibrationType: s.vna.calibrationType, acquisitionPhase: s.vna.acquisitionPhase, sweepProgress: s.vna.sweepProgress, sweepMode: s.vna.sweepMode, triggerMode: s.vna.triggerMode, traceMath: s.vna.traceMath, center: s.vna.center, span: s.vna.span, ifbw: s.vna.ifbw, trace: s.vna.trace, resonanceHold: s.vna.resonanceHold, recordPacket: s.vna.recordPacket, spatialCommitPulse: s.vna.spatialCommitPulse, lastMetrics: s.vna.lastMetrics, fitVisible: s.vna.fitVisible })));
+  const vna = useInstrumentStore(useShallow(s => ({ power: s.vna.power, rf: s.vna.rf, sweeping: s.vna.sweeping, calibrated: s.vna.calibrated, calibrationType: s.vna.calibrationType, acquisitionPhase: s.vna.acquisitionPhase, sweepProgress: s.vna.sweepProgress, sweepMode: s.vna.sweepMode, triggerMode: s.vna.triggerMode, traceMath: s.vna.traceMath, center: s.vna.center, span: s.vna.span, ifbw: s.vna.ifbw, points: s.vna.points, sourcePowerDbm: s.vna.sourcePowerDbm, averagingEnabled: s.vna.averagingEnabled, averagingCount: s.vna.averagingCount, trace: s.vna.trace, resonanceHold: s.vna.resonanceHold, recordPacket: s.vna.recordPacket, spatialCommitPulse: s.vna.spatialCommitPulse, lastMetrics: s.vna.lastMetrics, fitVisible: s.vna.fitVisible })));
   const facilityPower = useEnvironmentStore(s => s.facility.power);
   const status = useLab(s => instStatus(s, "vna"));
   const set = (domain, patch) => dispatch({ type: "PATCH", domain, patch });
