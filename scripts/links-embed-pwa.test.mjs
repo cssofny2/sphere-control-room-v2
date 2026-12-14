@@ -45,7 +45,7 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
     caches: {
       open: async () => ({ addAll: async () => {}, put: async (k, v) => { puts.push(typeof k === 'string' ? k : k.url); store.set(typeof k === 'string' ? k : k.url, v); } }),
       match: async k => store.get(typeof k === 'string' ? k : k.url),
-      keys: async () => ['sphere-lab-v0', 'sphere-lab-v1', 'other-app'], delete: async k => { deleted.push(k); },
+      keys: async () => ['sphere-lab-v0', 'sphere-lab-v1', 'sphere-lab-v2', 'other-app'], delete: async k => { deleted.push(k); },
     },
     fetch: async () => ({ ok: true, clone() { return this; } }), Response: { error: () => 'ERR' }, URL, Promise,
   };
@@ -59,7 +59,7 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
   assert.equal(run('https://lab.spheredesci.org/assets/x.js', { method: 'POST' }), false, 'only GET is handled');
   assert.equal(run('https://lab.spheredesci.org/some/data.json'), false, 'unknown files pass through');
   let waited; listeners.activate({ waitUntil: p => { waited = p; } }); await waited;
-  assert.deepEqual(deleted, ['sphere-lab-v0'], 'old caches of this app are removed, other apps untouched');
+  assert.deepEqual(deleted, ['sphere-lab-v0', 'sphere-lab-v1'], 'old caches of this app are removed, other apps untouched');
   console.log('PASS service worker skips /api and other origins, caches assets, serves pages network-first');
 }
 

@@ -4,7 +4,11 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 
 ## [2.4.1] - 2026-12-14
 
-- **2026-12-14** — Fix LDV scanner collapse: Phase 2 tools below the scanner squeezed the zero-scroll LDV workstation (`flex: 1 1 0%`, `min-height: 0`, workspace `overflow: hidden`) to ~0 height. Scanner now keeps a fixed workstation height and the workspace scrolls to the Phase 2 tools. Service-worker cache bumped.
+- **2026-12-14** — Fix LDV scanner collapse: Phase 2 tools below the scanner squeezed the zero-scroll LDV workstation (`flex: 1 1 0%`, `min-height: 0`, workspace `overflow: hidden`) to ~0 height, hiding all scanner features and visualizations.
+- **2026-12-14** — LDV scanner restored at fixed workstation height (`clamp(640px, 100dvh - 190px, 980px)`) with all controls, scan visualizations, macros and exports; Phase 2 LDV tools remain below it as an addition, not a replacement.
+- **2026-12-14** — Workspace now scrolls on the LDV page instead of trapping content with `overflow: hidden`.
+- **2026-12-14** — Regression test `scripts/ldv-layout.test.mjs` guards the scanner layout and Phase 2 section wiring (LDV, Chamber/Realistic, Runs, Protocol, Overdrive).
+- **2026-12-14** — Service-worker cache bumped to `sphere-lab-v2` so stale clients pick up the fix; PWA cache test updated.
 
 ## [2.4.0] - 2026-12-14
 
