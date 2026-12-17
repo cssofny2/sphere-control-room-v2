@@ -2,6 +2,10 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## Unreleased
+
+- **2026-12-17** — Added the complete chronological history to **Version & Changes** (`#/changelog`): every recorded commit, merge, pull request and curated changelog entry, newest first, each dated, typed and linked to the live lab page it concerns or to its pull request/commit source. It regenerates automatically after every push to `main` (`scripts/build-history.mjs` plus the update-history workflow), so new changes appear without a manual edit.
+
 ## [2.4.1] - 2026-12-14
 
 - **2026-12-14** — Fix LDV scanner collapse: Phase 2 tools below the scanner squeezed the zero-scroll LDV workstation (`flex: 1 1 0%`, `min-height: 0`, workspace `overflow: hidden`) to ~0 height, hiding all scanner features and visualizations.
