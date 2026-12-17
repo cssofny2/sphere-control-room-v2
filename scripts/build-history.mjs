@@ -12,10 +12,17 @@
 // commits, a changed path under that page's source); otherwise the entry
 // links to its PR/commit/CHANGELOG.md source.
 //
-// Run: node scripts/build-history.mjs [--check] [--prs-file <path>]
-// The workflow commits the regenerated file after every push to main; its own
-// "chore(changelog): update complete history" commits are excluded below so
-// regenerating on top of one is a no-op (no self-reference, no loop).
+// Run: node scripts/build-history.mjs [--check] [--prs-file <path>] [--union]
+// The update-history workflow commits the regenerated file after every push
+// to main; its own "chore(changelog): update complete history" commits are
+// excluded below so regenerating on top of one is a no-op (no loop).
+// --union is the Vercel build-time mode (vercel.json buildCommand): the clone
+// there may be shallow and unauthenticated, so it best-effort unshallows,
+// fetches pull requests for this public repo without a token, merges the
+// result over the committed history.json (fresh curated entries always win,
+// recorded commits/PRs are never dropped), and never fails the deploy — on
+// any error the committed history.json is used as-is. Either mechanism alone
+// keeps the live page current; together the repo copy stays current too.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +34,7 @@ const LAB = 'https://lab.spheredesci.org';
 // Mirror of PAGE_IDS in src/features/route.ts.
 const PAGE_IDS = ['overview', 'dashboard', 'chamber', 'copilot', 'protocol', 'overdrive', 'timeline', 'spatial', 'vna', 'ldv', 'scope', 'clock', 'runs', 'insights', 'notebook', 'training', 'challenges', 'faults', 'learn', 'settings', 'changelog'];
 const HISTORY_COMMIT_PREFIX = 'chore(changelog): update complete history';
+const UNION = process.argv.includes('--union');
 
 const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
@@ -109,6 +117,13 @@ function commitType(subject, parents) {
 }
 
 function commitEntries() {
+  if (UNION) {
+    try {
+      if (git(['rev-parse', '--is-shallow-repository']).trim() === 'true') {
+        execFileSync('git', ['fetch', '--unshallow', '--quiet'], { cwd: root, timeout: 60000 });
+      }
+    } catch { /* shallow is fine: --union keeps recorded commits */ }
+  }
   // One pass: each record starts with \x1e, header fields are separated by
   // \x1f, then the commit's changed paths (one per line) from --name-only.
   const raw = git(['log', '--date=iso-strict', '--name-only', '--format=%x1e%H%x1f%ad%x1f%P%x1f%s']);
@@ -160,7 +175,7 @@ async function fetchPullRequests(token) {
   for (let page = 1; ; page++) {
     const res = await fetch(`https://api.github.com/repos/${REPO}/pulls?state=all&per_page=100&page=${page}`, {
       headers: {
-        authorization: `Bearer ${token}`,
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
         accept: 'application/vnd.github+json',
         'x-github-api-version': '2022-11-28',
         'user-agent': 'sphere-control-room-v2 build-history',
@@ -189,7 +204,7 @@ async function pullRequestEntries() {
     return readPrsFile(process.argv[fileArg + 1]).map(prEntry);
   }
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  if (token) {
+  if ((token || UNION) && process.env.HISTORY_SKIP_PR_FETCH !== '1') {
     try {
       return (await fetchPullRequests(token)).map(prEntry);
     } catch (err) {
@@ -202,7 +217,7 @@ async function pullRequestEntries() {
     const kept = (prev.entries || []).filter(e => e.source === 'pull-request');
     if (kept.length) return kept;
   }
-  console.error('warning: no GitHub token and no recorded PR entries; history will contain commits and curated entries only');
+  console.error('warning: no pull request source and no recorded PR entries; history will contain commits and curated entries only');
   return [];
 }
 
@@ -268,11 +283,28 @@ function curatedEntries() {
 const SOURCE_ORDER = { 'pull-request': 0, commit: 1, changelog: 2 };
 const sortKey = e => (e.date ? Date.parse(e.date) : Number.NEGATIVE_INFINITY);
 
-const entries = [...await pullRequestEntries(), ...commitEntries(), ...curatedEntries()]
-  .sort((a, b) =>
+async function buildEntries() {
+  const fresh = [...await pullRequestEntries(), ...commitEntries(), ...curatedEntries()];
+  if (UNION && fs.existsSync(outFile)) {
+    const seen = new Set(fresh.map(e => e.id));
+    const recorded = (JSON.parse(fs.readFileSync(outFile, 'utf8')).entries || [])
+      .filter(e => e.source !== 'changelog' && !seen.has(e.id));
+    fresh.push(...recorded);
+  }
+  return fresh.sort((a, b) =>
     (sortKey(b) - sortKey(a)) ||
     ((SOURCE_ORDER[a.source] ?? 9) - (SOURCE_ORDER[b.source] ?? 9)) ||
     (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
+}
+
+let entries;
+try {
+  entries = await buildEntries();
+} catch (err) {
+  if (!UNION) throw err;
+  console.error(`warning: history regeneration failed (${err.message}); using committed history.json`);
+  process.exit(0);
+}
 
 const ids = new Set();
 for (const e of entries) {

@@ -172,9 +172,22 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
   for (const needle of ['git', 'pulls?state=all', 'CHANGELOG.md', 'history.json']) {
     assert.ok(generator.includes(needle), `build-history.mjs covers ${needle}`);
   }
-  const workflow = read('../.github/workflows/update-history.yml');
-  for (const needle of ['fetch-depth: 0', 'contents: write', 'paths-ignore', '[skip history]', 'HISTORY_REQUIRE_PRS', 'scripts/build-history.mjs']) {
-    assert.ok(workflow.includes(needle), `update-history.yml includes ${needle}`);
+  // Auto-update mechanism 1: every Vercel deploy regenerates the history at
+  // build time (--union: shallow-clone safe, never fails the deploy).
+  const vercel = JSON.parse(read('../vercel.json'));
+  assert.ok(
+    vercel.buildCommand.startsWith('node scripts/build-history.mjs --union &&'),
+    'vercel.json build regenerates history before test/build',
+  );
+  // Auto-update mechanism 2: the update-history workflow commits the
+  // regenerated file back after every push to main. Asserted when present;
+  // adding a workflow file needs the GitHub App workflows permission.
+  const workflowUrl = new URL('../.github/workflows/update-history.yml', import.meta.url);
+  if (fs.existsSync(workflowUrl)) {
+    const workflow = fs.readFileSync(workflowUrl, 'utf8');
+    for (const needle of ['fetch-depth: 0', 'contents: write', 'paths-ignore', '[skip history]', 'HISTORY_REQUIRE_PRS', 'scripts/build-history.mjs']) {
+      assert.ok(workflow.includes(needle), `update-history.yml includes ${needle}`);
+    }
   }
   const pkg = JSON.parse(read('../package.json'));
   assert.equal(pkg.scripts['build:history'], 'node scripts/build-history.mjs');
