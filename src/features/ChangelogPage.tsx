@@ -1,14 +1,17 @@
 import { memo, useMemo, useState } from 'react';
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Calendar, GitCommitHorizontal, History, Search, Tag, X } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Calendar, ExternalLink, GitCommitHorizontal, History, Search, Tag, X } from 'lucide-react';
 import { APP_VERSION, BUILD_DATE, COMMIT, VERSION_LABEL } from '../siteInfo';
 import {
   countChanges,
+  filterHistory,
   filterReleases,
   getLatestRelease,
+  orderHistory,
   orderReleases,
   type SortOrder,
 } from './changelog';
 import { CHANGELOG_RELEASES } from './changelogData';
+import { HISTORY_ENTRIES } from './historyData';
 import { InlineFormattedText } from './InlineMarkdown';
 
 const CATEGORY_TONE: Record<string, string> = {
@@ -16,6 +19,21 @@ const CATEGORY_TONE: Record<string, string> = {
   Changed: 'border-amber-500/40 bg-amber-950/60 text-amber-200',
   Fixed: 'border-emerald-500/40 bg-emerald-950/60 text-emerald-200',
   Security: 'border-rose-500/40 bg-rose-950/60 text-rose-200',
+};
+
+const HISTORY_TYPE_TONE: Record<string, string> = {
+  addition: 'border-sky-500/40 bg-sky-950/60 text-sky-200',
+  correction: 'border-emerald-500/40 bg-emerald-950/60 text-emerald-200',
+  merge: 'border-violet-500/40 bg-violet-950/60 text-violet-200',
+  'pull-request': 'border-violet-500/40 bg-violet-950/60 text-violet-200',
+  security: 'border-rose-500/40 bg-rose-950/60 text-rose-200',
+  removal: 'border-rose-500/40 bg-rose-950/60 text-rose-200',
+};
+
+const HISTORY_SOURCE_LABEL: Record<string, string> = {
+  commit: 'Commit',
+  'pull-request': 'Pull request',
+  changelog: 'Changelog',
 };
 
 /** Site version identity and full chronological changelog driven by CHANGELOG.md. */
@@ -37,6 +55,11 @@ export const ChangelogPage = memo(function ChangelogPage() {
     return orderReleases(filtered, sortOrder);
   }, [query, scope, sortOrder, latestRelease]);
 
+  const visibleHistory = useMemo(
+    () => orderHistory(filterHistory(HISTORY_ENTRIES, query), sortOrder),
+    [query, sortOrder],
+  );
+
   const totalReleases = CHANGELOG_RELEASES.length;
   const totalChanges = useMemo(() => countChanges(CHANGELOG_RELEASES), []);
   const shownChanges = useMemo(() => countChanges(visibleReleases), [visibleReleases]);
@@ -57,7 +80,7 @@ export const ChangelogPage = memo(function ChangelogPage() {
               </span>
             </h1>
             <p className="max-w-2xl text-xs leading-relaxed text-zinc-300 sm:text-sm">
-              Current version identifier and chronological record of site updates, instrument upgrades, protocol additions, and fixes.
+              Current version identifier and chronological record of site updates, instrument upgrades, protocol additions, and fixes. The complete history below lists every recorded commit, merge, pull request and curated changelog entry, and updates automatically after every change lands.
             </p>
           </div>
 
@@ -99,7 +122,7 @@ export const ChangelogPage = memo(function ChangelogPage() {
               <Tag size={12} aria-hidden="true" /> History tracked
             </dt>
             <dd className="mt-0.5 font-mono font-semibold text-zinc-100">
-              {totalReleases} releases · {totalChanges} entries
+              {HISTORY_ENTRIES.length} recorded changes · {totalReleases} releases
             </dd>
           </div>
         </dl>
@@ -248,6 +271,79 @@ export const ChangelogPage = memo(function ChangelogPage() {
           })}
         </ol>
       )}
+
+      <section
+        className="changelog-history rounded-lg border border-slate-700/80 p-4"
+        aria-labelledby="complete-history-heading"
+        data-complete-history
+      >
+        <header className="border-b border-slate-700/70 pb-3">
+          <h2 id="complete-history-heading" className="text-base font-bold tracking-tight text-zinc-100">
+            Complete chronological history
+          </h2>
+          <p className="mt-1 max-w-3xl text-xs leading-relaxed text-zinc-300 sm:text-sm">
+            Every change on record — {HISTORY_ENTRIES.length} entries from the full git history,
+            all pull requests, and the curated changelog above — in{' '}
+            {sortOrder === 'newest' ? 'reverse chronological (newest first)' : 'chronological (oldest first)'}{' '}
+            order. Each entry links to the live lab page it concerns where one applies, and to its
+            pull request, commit, or changelog source. This list regenerates automatically after
+            every push to main, so new changes appear here without a manual edit.
+          </p>
+          <p className="mt-2 text-xs text-zinc-400" role="status" aria-live="polite">
+            Showing {visibleHistory.length} of {HISTORY_ENTRIES.length} recorded changes
+            {query ? <> matching “{query}”</> : null}.
+          </p>
+        </header>
+
+        {visibleHistory.length === 0 ? (
+          <p className="p-4 text-center text-sm text-zinc-300">
+            No recorded changes match “{query}”.
+          </p>
+        ) : (
+          <ol className="changelog-entry-list mt-3 space-y-2.5" aria-label="Complete chronological history, every recorded change">
+            {visibleHistory.map(entry => (
+              <li key={entry.id} className="changelog-entry" data-history-entry={entry.id}>
+                <div className="changelog-entry-meta">
+                  {entry.date ? (
+                    <time dateTime={entry.date} className="changelog-entry-date">
+                      {entry.date.slice(0, 10)}
+                    </time>
+                  ) : (
+                    <span className="changelog-entry-date">Date not recorded</span>
+                  )}
+                  <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${HISTORY_TYPE_TONE[entry.type] ?? 'border-slate-600 bg-slate-900 text-zinc-300'}`}>
+                    {entry.type}
+                  </span>
+                  <span className="font-mono text-[11px] text-zinc-400">
+                    {HISTORY_SOURCE_LABEL[entry.source] ?? entry.source} {entry.ref}
+                    {entry.status ? ` · ${entry.status}` : ''}
+                  </span>
+                </div>
+                <p className="changelog-entry-body">
+                  <InlineFormattedText text={entry.title} />{' '}
+                  {entry.labUrl && (
+                    <>
+                      <a href={entry.labUrl} className="whitespace-nowrap text-sky-300 underline hover:text-sky-200">
+                        Live lab page
+                      </a>{' '}
+                      <span aria-hidden="true" className="text-zinc-500">·</span>{' '}
+                    </>
+                  )}
+                  <a
+                    href={entry.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="whitespace-nowrap text-sky-300 underline hover:text-sky-200"
+                  >
+                    {entry.source === 'pull-request' ? 'Pull request' : entry.source === 'commit' ? 'Commit' : 'CHANGELOG.md'}
+                    <ExternalLink size={11} aria-hidden="true" className="ml-0.5 inline align-[-1px]" />
+                  </a>
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </div>
   );
 });

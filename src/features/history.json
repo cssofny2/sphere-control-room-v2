@@ -1,0 +1,3331 @@
+{
+ "generatedBy": "scripts/build-history.mjs",
+ "sources": [
+  "git log (HEAD)",
+  "GitHub pull requests (cssofny2/sphere-control-room-v2, all states)",
+  "CHANGELOG.md"
+ ],
+ "count": 338,
+ "counts": {
+  "changelog": 114,
+  "pull-request": 75,
+  "commit": 149
+ },
+ "newest": "2026-12-17",
+ "oldest": "2026-10-03",
+ "entries": [
+  {
+   "id": "changelog:Unreleased:0",
+   "date": "2026-12-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Added the complete chronological history to **Version & Changes** (`#/changelog`): every recorded commit, merge, pull request and curated changelog entry, newest first, each dated, typed and linked to the live lab page it concerns or to its pull request/commit source. It regenerates automatically after every push to `main` (`scripts/build-history.mjs` plus the update-history workflow), so new changes appear without a manual edit.",
+   "ref": "Unreleased",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/changelog"
+  },
+  {
+   "id": "pr:76",
+   "date": "2026-12-14T21:31:11Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Fix LDV scanner flex collapse (v2.4.1)",
+   "ref": "#76",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/76",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "commit:049cb119f750ea6ecf82bf78b0a0e1626701412b",
+   "date": "2026-12-14T16:31:10-05:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "Fix LDV scanner flex collapse (v2.4.1) (#76)",
+   "ref": "049cb11",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/049cb119f750ea6ecf82bf78b0a0e1626701412b",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "pr:75",
+   "date": "2026-12-14T21:12:29Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Phase 2 lab upgrade v2.4.0",
+   "ref": "#75",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/75",
+   "status": "merged"
+  },
+  {
+   "id": "commit:64510c83127e2379310a0f65cff022d43aa0e33b",
+   "date": "2026-12-14T16:12:28-05:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Phase 2 lab upgrade v2.4.0 (#75)",
+   "ref": "64510c8",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/64510c83127e2379310a0f65cff022d43aa0e33b"
+  },
+  {
+   "id": "pr:74",
+   "date": "2026-12-14T20:54:41Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Phase 1 lab upgrade: chamber controls, challenge latch, VNA/clock wiring, presets (v2.3.0)",
+   "ref": "#74",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/74",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/vna"
+  },
+  {
+   "id": "commit:13364377ca3bb2c8877cf622e5b91bb553d078f4",
+   "date": "2026-12-14T15:54:40-05:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Phase 1 lab upgrade: chamber controls, challenge latch, VNA/clock wiring, presets (v2.3.0) (#74)",
+   "ref": "1336437",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/13364377ca3bb2c8877cf622e5b91bb553d078f4",
+   "labUrl": "https://lab.spheredesci.org/#/vna"
+  },
+  {
+   "id": "pr:73",
+   "date": "2026-12-14T04:05:35Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: Resonance Overdrive and Locational State Lab (Protocol LOC-1)",
+   "ref": "#73",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/73",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/overdrive"
+  },
+  {
+   "id": "commit:df144dc7e7ec1325a129e90243fbc038408419ed",
+   "date": "2026-12-13T23:05:35-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #73 from cssofny2/feat/resonance-overdrive-loc1",
+   "ref": "df144dc",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/df144dc7e7ec1325a129e90243fbc038408419ed",
+   "labUrl": "https://lab.spheredesci.org/#/overdrive"
+  },
+  {
+   "id": "commit:aa9221db8241a30e8ec8f0f35238d581a6a156bc",
+   "date": "2026-12-13T23:02:43-05:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "fix: remove analyticsReport.ts (renamed to analytics-report.ts)",
+   "ref": "aa9221d",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/aa9221db8241a30e8ec8f0f35238d581a6a156bc"
+  },
+  {
+   "id": "commit:f725cfd4c16da48b7d3f6cfdca3f89e3c0b0beab",
+   "date": "2026-12-13T23:02:31-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: integrate Resonance Overdrive and Locational State Lab (Protocol LOC-1)",
+   "ref": "f725cfd",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/f725cfd4c16da48b7d3f6cfdca3f89e3c0b0beab",
+   "labUrl": "https://lab.spheredesci.org/#/overdrive"
+  },
+  {
+   "id": "changelog:2.4.1:4",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Service-worker cache bumped to `sphere-lab-v2` so stale clients pick up the fix; PWA cache test updated.",
+   "ref": "v2.4.1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.4.1:3",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Regression test `scripts/ldv-layout.test.mjs` guards the scanner layout and Phase 2 section wiring (LDV, Chamber/Realistic, Runs, Protocol, Overdrive).",
+   "ref": "v2.4.1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "changelog:2.4.1:2",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Workspace now scrolls on the LDV page instead of trapping content with `overflow: hidden`.",
+   "ref": "v2.4.1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "changelog:2.4.1:1",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "LDV scanner restored at fixed workstation height (`clamp(640px, 100dvh - 190px, 980px)`) with all controls, scan visualizations, macros and exports; Phase 2 LDV tools remain below it as an addition, not a replacement.",
+   "ref": "v2.4.1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "changelog:2.4.1:0",
+   "date": "2026-12-14",
+   "type": "correction",
+   "source": "changelog",
+   "title": "Fix LDV scanner collapse: Phase 2 tools below the scanner squeezed the zero-scroll LDV workstation (`flex: 1 1 0%`, `min-height: 0`, workspace `overflow: hidden`) to ~0 height, hiding all scanner features and visualizations.",
+   "ref": "v2.4.1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "changelog:2.4.0:5",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Nav aria-current, per-page document titles, sized loading fallbacks and Back/Forward page history for hash deep links.",
+   "ref": "v2.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.4.0:4",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Digital-twin/realistic-lab stylized SVG visual with camera views, labels toggle and working instrument hotspots; explicitly not photorealistic and not measurement data.",
+   "ref": "v2.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.4.0:3",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "LDV calibration calculator, seeded blind/randomised protocol order with sample-size planner, overdrive power and ramp estimator, run-log statistics with outlier flags, and seeded Monte-Carlo with sensitivity tornado in the Phase 2 section tools.",
+   "ref": "v2.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "changelog:2.4.0:2",
+   "date": "2026-12-14",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Performance/UI/deep-link polish: Phase 2 panels lazy-loaded, 50 ms tick paused in hidden tabs, initial page from hash before first paint, Back/Forward page history, per-page document title, nav aria-current, sized loading fallbacks, and immutable caching headers for hashed assets on Vercel. Canonical lab.spheredesci.org deep links still require attaching the domain to the Vercel project and removing the Cloudflare redirect rule (hash fragments never reach a server).",
+   "ref": "v2.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.4.0:1",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Engineering model panel: parameter sweep, sensitivity ranking, uncertainty budget (RSS k=1/k=2), scenario A/B compare, presets, validation warnings, unit converter, CSV/JSON export, assumption register and Markdown report — every coefficient labelled an assumption. Stylized digital-twin/realistic-lab SVG visual (explicitly not photorealistic) with camera views, labels toggle and working instrument hotspots.",
+   "ref": "v2.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.4.0:0",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Phase 2 lab upgrade (SPHERE Research, LLC, simulator/readiness only, no RunPod): Phase 2 section tools on LDV, Protocol, Overdrive, Experiment Runs and Chamber/Realistic Lab — presets and sessions in localStorage, annotations, checklists, uncertainty and drift/noise calculators, A/B compare, parameter sweeps, CSV/JSON/Markdown export, replay timer, keyboard shortcuts, plus section-specific LDV calibration, seeded blind/randomised protocol order and sample-size planner, overdrive power/ramp estimator, run-log statistics with outlier flags, and seeded Monte-Carlo with sensitivity tornado. All labelled simulator/assumptions only; no SPHERE results.",
+   "ref": "v2.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "changelog:2.3.0:4",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Clock distribution-amplifier and simulated cable-fault toggles wired into reference status and the noise model, instrument presets in localStorage (VNA, scope, clock, chamber/stage), route-change heading focus, label-readability and stylized material CSS, digital-twin part labels and parts-list CSV export, and production sourcemaps disabled.",
+   "ref": "v2.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/vna"
+  },
+  {
+   "id": "changelog:2.3.0:3",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "VNA sweep points, source power (wired into the simulated noise model) and trace averaging controls, a fireable external TTL trigger, guarded commit-on-blur numeric inputs with NaN/clamp protection, and calibration invalidation only on a real frequency change.",
+   "ref": "v2.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/vna"
+  },
+  {
+   "id": "changelog:2.3.0:2",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Challenge Mode now has start/restart/reset with a solved latch and per-challenge fault setup; the 60 Hz EMI challenge is no longer pre-solved and Blind Repeat Validation now requires at least 5 plan points plus randomized order and blind ground truth.",
+   "ref": "v2.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/challenges"
+  },
+  {
+   "id": "changelog:2.3.0:1",
+   "date": "2026-12-14",
+   "type": "correction",
+   "source": "changelog",
+   "title": "Fixed Spacebar power bypass: opening the main breaker by keyboard now requires the same confirmation as the breaker button, so records cannot be wiped by an accidental keypress.",
+   "ref": "v2.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.3.0:0",
+   "date": "2026-12-14",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Phase 1 lab upgrade (SPHERE Research, LLC): restored legacy training chamber controls (roughing/turbo/vent with turbo interlock, Faraday cage, vibration isolation, stage clamp and XYZ sliders with move/home) alongside pump-lifecycle and stage-motion panels; LOC-1 remains the atmospheric static A/B rail model.",
+   "ref": "v2.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/protocol"
+  },
+  {
+   "id": "pr:72",
+   "date": "2026-12-13T21:49:12Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore(deps): bump the minor-and-patch group with 3 updates",
+   "ref": "#72",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/72",
+   "status": "merged"
+  },
+  {
+   "id": "commit:79ebe01f1c6e258f7adc5989495cc5769d79d330",
+   "date": "2026-12-13T16:49:12-05:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore(deps): bump the minor-and-patch group with 3 updates (#72)",
+   "ref": "79ebe01",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/79ebe01f1c6e258f7adc5989495cc5769d79d330"
+  },
+  {
+   "id": "commit:a21b4d158cf7e18a420a70f63f32956b4de17711",
+   "date": "2026-12-13T00:30:10+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "commit",
+   "ref": "a21b4d1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/a21b4d158cf7e18a420a70f63f32956b4de17711",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "commit:b9afff8e0bf5b462efb4b6e26ac1e697c714bcc4",
+   "date": "2026-12-12T23:58:29+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "here",
+   "ref": "b9afff8",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/b9afff8e0bf5b462efb4b6e26ac1e697c714bcc4",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "commit:1e2ab8ac7d994e4bfd06542e7c3f35d349f97ddb",
+   "date": "2026-12-12T23:47:29+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "c",
+   "ref": "1e2ab8a",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/1e2ab8ac7d994e4bfd06542e7c3f35d349f97ddb",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "commit:6967cdb4802db0cbfd3343940b189745d2322360",
+   "date": "2026-12-12T23:38:37+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "c",
+   "ref": "6967cdb",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/6967cdb4802db0cbfd3343940b189745d2322360",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "commit:9964c08e3375a4e18c024c589c98d7d0cc8e2ae3",
+   "date": "2026-12-12T23:38:29+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "sphere update",
+   "ref": "9964c08",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/9964c08e3375a4e18c024c589c98d7d0cc8e2ae3",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "pr:71",
+   "date": "2026-12-12T23:18:36Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore(deps): bump the minor-and-patch group with 5 updates",
+   "ref": "#71",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/71",
+   "status": "merged"
+  },
+  {
+   "id": "commit:608ea9095409582fa869455d7754366e1451eb22",
+   "date": "2026-12-12T18:18:36-05:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore(deps): bump the minor-and-patch group with 5 updates (#71)",
+   "ref": "608ea90",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/608ea9095409582fa869455d7754366e1451eb22"
+  },
+  {
+   "id": "commit:053a0fd4c91d812ba413c5df7f22cc27c8dacd32",
+   "date": "2026-12-04T05:51:15+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "re",
+   "ref": "053a0fd",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/053a0fd4c91d812ba413c5df7f22cc27c8dacd32",
+   "labUrl": "https://lab.spheredesci.org/#/protocol"
+  },
+  {
+   "id": "pr:70",
+   "date": "2026-12-04T03:27:59Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore(deps): bump jsdom from 30.1.3 to 31.0.1 in /tests/mounted",
+   "ref": "#70",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/70",
+   "status": "merged"
+  },
+  {
+   "id": "commit:cd11fcdee37ba4f04ab7dd99aaf5cd94a6c39408",
+   "date": "2026-12-03T22:27:59-05:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore(deps): bump jsdom from 30.1.3 to 31.0.1 in /tests/mounted (#70)",
+   "ref": "cd11fcd",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/cd11fcdee37ba4f04ab7dd99aaf5cd94a6c39408"
+  },
+  {
+   "id": "pr:69",
+   "date": "2026-12-04T03:27:44Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore(deps): bump actions/setup-node from 4.4.0 to 7.1.0",
+   "ref": "#69",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/69",
+   "status": "merged"
+  },
+  {
+   "id": "commit:2b11629debfabfe94c11c8d7c490c4651cb987e8",
+   "date": "2026-12-03T22:27:44-05:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore(deps): bump actions/setup-node from 4.4.0 to 7.1.0 (#69)",
+   "ref": "2b11629",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/2b11629debfabfe94c11c8d7c490c4651cb987e8"
+  },
+  {
+   "id": "commit:90e4cff872f6b828f040edff29e36664222e047f",
+   "date": "2026-11-30T21:06:30+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "yo",
+   "ref": "90e4cff",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/90e4cff872f6b828f040edff29e36664222e047f",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:67",
+   "date": "2026-11-30T20:51:08Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore(deps): bump the minor-and-patch group with 5 updates",
+   "ref": "#67",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/67",
+   "status": "merged"
+  },
+  {
+   "id": "commit:98c0175c60508159d015fe894ee6f5db65a32a40",
+   "date": "2026-11-30T15:51:08-05:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore(deps): bump the minor-and-patch group with 5 updates (#67)",
+   "ref": "98c0175",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/98c0175c60508159d015fe894ee6f5db65a32a40"
+  },
+  {
+   "id": "pr:68",
+   "date": "2026-11-30T20:50:30Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "perf(build): split oversized entry and three.js bundles below 500 kB",
+   "ref": "#68",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/68",
+   "status": "merged"
+  },
+  {
+   "id": "commit:3cb4baed133211f2a486155dc8830ea2fe5144f2",
+   "date": "2026-11-30T15:50:30-05:00",
+   "type": "performance",
+   "source": "commit",
+   "title": "perf(build): split oversized entry and three.js bundles below 500 kB (#68)",
+   "ref": "3cb4bae",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/3cb4baed133211f2a486155dc8830ea2fe5144f2"
+  },
+  {
+   "id": "commit:25986148abf8af1d7b0629fbd449ae37d222ecf2",
+   "date": "2026-11-24T23:34:10+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "commit",
+   "ref": "2598614",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/25986148abf8af1d7b0629fbd449ae37d222ecf2",
+   "labUrl": "https://lab.spheredesci.org/#/changelog"
+  },
+  {
+   "id": "commit:845da7c5339527dce1f9c05e04f0d78eb6263ebd",
+   "date": "2026-11-24T18:08:44+00:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "fix: update simulator live links and add workspace redirects in vercel.json",
+   "ref": "845da7c",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/845da7c5339527dce1f9c05e04f0d78eb6263ebd"
+  },
+  {
+   "id": "changelog:2.2.0:1",
+   "date": "2026-11-24",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Updated simulator live links and added clean workspace redirects in `vercel.json` so direct paths such as `/vna`, `/protocol`, `/settings`, and `/changelog` resolve to their hash workspace routes.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/changelog"
+  },
+  {
+   "id": "changelog:2.2.0:0",
+   "date": "2026-11-24",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Added a dedicated **Version & Changes** section (`#/changelog`) and an Operator Dashboard summary card that display the site version number, build metadata, and a chronological list of site updates (sortable newest-first or oldest-first, filterable by release or keyword, and accessible from the sidebar, top-left version badge, Workspace tools, footer, and `g` then `u` shortcut).",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/changelog"
+  },
+  {
+   "id": "pr:66",
+   "date": "2026-11-23T21:14:40Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "fix(security): remediate code scanning alerts #6-#12 and sanitizer regressions",
+   "ref": "#66",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/66",
+   "status": "merged"
+  },
+  {
+   "id": "commit:8b0de0332d98c8f0fee8c77ca0f5ea94f307cd76",
+   "date": "2026-11-23T16:14:39-05:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "fix(security): remediate code scanning alerts #6-#12 and sanitizer regressions (#66)",
+   "ref": "8b0de03",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/8b0de0332d98c8f0fee8c77ca0f5ea94f307cd76",
+   "labUrl": "https://lab.spheredesci.org/#/protocol"
+  },
+  {
+   "id": "pr:65",
+   "date": "2026-11-23T21:01:30Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Remediate CodeQL HTML sanitization alerts",
+   "ref": "#65",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/65",
+   "status": "merged"
+  },
+  {
+   "id": "commit:c242b6b8979a33bfcd7613893a30a2e5486bb021",
+   "date": "2026-11-23T16:01:30-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #65 from cssofny2/agentic-autofix/fix-code-scanning-alerts",
+   "ref": "c242b6b",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/c242b6b8979a33bfcd7613893a30a2e5486bb021"
+  },
+  {
+   "id": "commit:b903a6d6b2cb81d1c3098217118808fef3ea65c8",
+   "date": "2026-11-23T20:48:09+00:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "Fix CodeQL sanitization alerts",
+   "ref": "b903a6d",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/b903a6d6b2cb81d1c3098217118808fef3ea65c8",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:ad8ebd279f64a7a3c97102a4ef012cf879a43394",
+   "date": "2026-11-23T20:46:17+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Initial plan",
+   "ref": "ad8ebd2",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ad8ebd279f64a7a3c97102a4ef012cf879a43394"
+  },
+  {
+   "id": "changelog:2.2.0:2",
+   "date": "2026-11-23",
+   "type": "security",
+   "source": "changelog",
+   "title": "Security and sanitization hardening: require access token authentication for technician email operations; eliminate spoofable client session identifiers from rate-limit keys; add pre-request spend reservation to prevent concurrent spend-cap bypass; prevent duplicate email sends through reply claiming; neutralize formula injection in LOC-1 CSV exports; and implement robust HTML tag stripping that handles nested tags safely while preserving clean search text.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/protocol"
+  },
+  {
+   "id": "pr:64",
+   "date": "2026-11-22T23:16:51Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore(deps): bump the minor-and-patch group across 1 directory with 8 updates",
+   "ref": "#64",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/64",
+   "status": "merged"
+  },
+  {
+   "id": "commit:0023d4049a71a09f5465ab4ed57f2acf1da91520",
+   "date": "2026-11-22T18:16:50-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #64 from cssofny2/dependabot/npm_and_yarn/minor-and-patch-fa5cd4ec6f",
+   "ref": "0023d40",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/0023d4049a71a09f5465ab4ed57f2acf1da91520"
+  },
+  {
+   "id": "commit:bde8fe9cb447eb1d7b26932cf24c598ff7edee88",
+   "date": "2026-11-22T09:53:56+00:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore(deps): bump the minor-and-patch group across 1 directory with 8 updates",
+   "ref": "bde8fe9",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/bde8fe9cb447eb1d7b26932cf24c598ff7edee88"
+  },
+  {
+   "id": "pr:63",
+   "date": "2026-11-22T09:53:39Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore(deps): bump the minor-and-patch group with 7 updates",
+   "ref": "#63",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/63",
+   "status": "closed"
+  },
+  {
+   "id": "changelog:2.2.0:3",
+   "date": "2026-11-22",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Maintenance dependency update: bumped minor and patch versions across 8 workspace packages.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "pr:62",
+   "date": "2026-11-10T23:02:41Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Add synthetic A/B resonance training",
+   "ref": "#62",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/62",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/training"
+  },
+  {
+   "id": "commit:728e0499460701e8d00671440e90790dde58fd45",
+   "date": "2026-11-10T18:02:40-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #62 from cssofny2/cssofny2-turbo-engine",
+   "ref": "728e049",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/728e0499460701e8d00671440e90790dde58fd45"
+  },
+  {
+   "id": "commit:cb24d4de3f9e58733329e9451d3f65d5b3342429",
+   "date": "2026-11-10T23:01:37+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Preserve sphere test research",
+   "ref": "cb24d4d",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/cb24d4de3f9e58733329e9451d3f65d5b3342429"
+  },
+  {
+   "id": "commit:ddb2f156fcd9da62aa293a9ac4114a2ae7501e43",
+   "date": "2026-11-10T23:00:57+00:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "Add synthetic A/B resonance training",
+   "ref": "ddb2f15",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ddb2f156fcd9da62aa293a9ac4114a2ae7501e43",
+   "labUrl": "https://lab.spheredesci.org/#/training"
+  },
+  {
+   "id": "pr:61",
+   "date": "2026-11-10T22:24:23Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Upgrade simulator tiers and engineering twin",
+   "ref": "#61",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/61",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "commit:17e0b04c5532eb88272fe37902bc515a882fed7e",
+   "date": "2026-11-10T17:24:22-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #61 from cssofny2/cssofny2-turbo-engine",
+   "ref": "17e0b04",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/17e0b04c5532eb88272fe37902bc515a882fed7e"
+  },
+  {
+   "id": "commit:27cd11d98a0328373030c55aa9e026d0a389c9c9",
+   "date": "2026-11-10T22:23:17+00:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge main into simulator upgrade branch",
+   "ref": "27cd11d",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/27cd11d98a0328373030c55aa9e026d0a389c9c9"
+  },
+  {
+   "id": "commit:2251eb0597e75c025137b6c6e22d2808b4568714",
+   "date": "2026-11-10T22:21:30+00:00",
+   "type": "documentation",
+   "source": "commit",
+   "title": "docs: note simulator upgrade in changelog",
+   "ref": "2251eb0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/2251eb0597e75c025137b6c6e22d2808b4568714",
+   "labUrl": "https://lab.spheredesci.org/#/changelog"
+  },
+  {
+   "id": "commit:7998349d1fb26c3167e590bceceeb6fecb81d68c",
+   "date": "2026-11-10T22:21:06+00:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: add simulator tiers and engineering twin upgrades",
+   "ref": "7998349",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/7998349d1fb26c3167e590bceceeb6fecb81d68c",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "pr:60",
+   "date": "2026-11-10T21:20:20Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Add provisional LOC-1 protocol workspace",
+   "ref": "#60",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/60",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/protocol"
+  },
+  {
+   "id": "commit:7d97cceb8ee4ccff6a9adcd7ee44c186a741bc72",
+   "date": "2026-11-10T16:20:19-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "Add provisional LOC-1 protocol workspace (#60)",
+   "ref": "7d97cce",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/7d97cceb8ee4ccff6a9adcd7ee44c186a741bc72",
+   "labUrl": "https://lab.spheredesci.org/#/protocol"
+  },
+  {
+   "id": "commit:98a7c2c2feb2053380dbb13c259d5a80c544c006",
+   "date": "2026-11-10T20:49:50+00:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge remote-tracking branch 'refs/remotes/origin/main' into cssofny2-turbo-engine",
+   "ref": "98a7c2c",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/98a7c2c2feb2053380dbb13c259d5a80c544c006"
+  },
+  {
+   "id": "commit:3205bd892242e0fd20eb1589d11fbbc55b6f3153",
+   "date": "2026-11-10T20:42:05+00:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: add provisional LOC-1 protocol workspace",
+   "ref": "3205bd8",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/3205bd892242e0fd20eb1589d11fbbc55b6f3153",
+   "labUrl": "https://lab.spheredesci.org/#/protocol"
+  },
+  {
+   "id": "changelog:2.2.0:6",
+   "date": "2026-11-10",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Added the provisional **LOC-1 Protocol** workspace (`#/protocol`) documenting the static 0.400 m A/B positioning rail, protocol JSON export, and manifest generation.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/protocol"
+  },
+  {
+   "id": "changelog:2.2.0:5",
+   "date": "2026-11-10",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Added a five-tier simulator launcher and saved difficulty preference, high-contrast dropdown styling, reduced decorative motion and a denser glass-style workspace. The engineering twin now has a Three.js renderer, a light background, a dedicated A/B-platform focus with raycast obstruction fading, plus the classic SVG fallback. A separate window can host the live twin. Insights can compare saved/current runs in a descriptive, local report. The hardware replay API is design-only; no physical output control is implemented.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/insights"
+  },
+  {
+   "id": "changelog:2.2.0:4",
+   "date": "2026-11-10",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Added an isolated A/B resonance training module to the LOC-1 workspace: deterministic synthetic null, thermal-artifact and hypothetical-injection scenarios, draft center coordinates, quality flags, displayed observations and a synthetic JSON export. Historical replay is represented as a sourced claim sequence only; no sphere motion or physical effect is simulated.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/protocol"
+  },
+  {
+   "id": "pr:59",
+   "date": "2026-11-09T23:10:10Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Add one-click full laboratory macro to AI Copilot",
+   "ref": "#59",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/59",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:721f1aefc2f6325882e8f37fc6407900a438725c",
+   "date": "2026-11-09T18:10:10-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: add one-click Copilot lab macro (#59)",
+   "ref": "721f1ae",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/721f1aefc2f6325882e8f37fc6407900a438725c",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:4872a8dc4136df3f272e4e485a34d81b71a2ae32",
+   "date": "2026-11-09T23:09:00+00:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: add one-click Copilot lab macro",
+   "ref": "4872a8d",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/4872a8dc4136df3f272e4e485a34d81b71a2ae32",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:58",
+   "date": "2026-11-09T15:43:07Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore(deps): bump the minor-and-patch group with 8 updates",
+   "ref": "#58",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/58",
+   "status": "merged"
+  },
+  {
+   "id": "commit:8ff4c044d4d00651a7bd1f9a01b35801f5be7ada",
+   "date": "2026-11-09T10:43:07-05:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore(deps): bump the minor-and-patch group with 8 updates (#58)",
+   "ref": "8ff4c04",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/8ff4c044d4d00651a7bd1f9a01b35801f5be7ada"
+  },
+  {
+   "id": "pr:57",
+   "date": "2026-11-09T15:42:51Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Palette-aware alert colours, units in the Overview, lazy-load new pages",
+   "ref": "#57",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/57",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/overview"
+  },
+  {
+   "id": "commit:bc3b247c23e233c8fe755415771779dfbb28f2c3",
+   "date": "2026-11-09T10:42:51-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "Palette-aware alert colours, units in the Overview, lazy-load new pages (#57)",
+   "ref": "bc3b247",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/bc3b247c23e233c8fe755415771779dfbb28f2c3",
+   "labUrl": "https://lab.spheredesci.org/#/overview"
+  },
+  {
+   "id": "changelog:2.2.0:8",
+   "date": "2026-11-09",
+   "type": "modification",
+   "source": "changelog",
+   "title": "The colour-vision-safe palette now also recolours the alert glyphs and the live operation window (Okabe-Ito blue, orange, vermillion and yellow), the Lab Overview follows the chosen display units, and the Insights and Display & Units pages load on demand.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/insights"
+  },
+  {
+   "id": "changelog:2.2.0:7",
+   "date": "2026-11-09",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Added a one-click **Copilot lab macro** that validates safety interlocks, prepares instruments, runs an LDV modal scan and five-position acquisition, retains prior records, and logs completed results to the Lab Notebook.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "pr:56",
+   "date": "2026-11-08T04:02:24Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Apply display units to header and chamber panels; test mail double-send guard",
+   "ref": "#56",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/56",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/settings"
+  },
+  {
+   "id": "commit:f4b175eb270d554b2440407bce0834838fdda8c9",
+   "date": "2026-11-07T23:02:23-05:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Apply display units to the header and chamber panels; test the mail double-send guard (#56)",
+   "ref": "f4b175e",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/f4b175eb270d554b2440407bce0834838fdda8c9",
+   "labUrl": "https://lab.spheredesci.org/#/settings"
+  },
+  {
+   "id": "pr:55",
+   "date": "2026-11-08T03:58:06Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Bug fixes, plus Insights, display settings and scan templates",
+   "ref": "#55",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/55",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/insights"
+  },
+  {
+   "id": "commit:26c728de8547c38c2ea570b86fba1b8fbd67c8df",
+   "date": "2026-11-07T22:58:05-05:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "Bug fixes, plus Insights, display settings and scan templates (#55)",
+   "ref": "26c728d",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/26c728de8547c38c2ea570b86fba1b8fbd67c8df",
+   "labUrl": "https://lab.spheredesci.org/#/insights"
+  },
+  {
+   "id": "pr:54",
+   "date": "2026-11-08T03:16:40Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: UI polish - chart image export, FWHM band, sparklines, toasts, shortcuts, compact layout",
+   "ref": "#54",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/54",
+   "status": "merged"
+  },
+  {
+   "id": "commit:2af09517a526df8cad049449b113815c39760576",
+   "date": "2026-11-07T22:16:40-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: UI polish - chart image export, FWHM band, sparklines, toasts, shortcuts, compact layout, spatial legend readout (#54)",
+   "ref": "2af0951",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/2af09517a526df8cad049449b113815c39760576",
+   "labUrl": "https://lab.spheredesci.org/#/spatial"
+  },
+  {
+   "id": "pr:53",
+   "date": "2026-11-08T03:02:16Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: 3D measurement markers, crash fix, page error boundary, one-command Cloudflare deploy",
+   "ref": "#53",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/53",
+   "status": "merged"
+  },
+  {
+   "id": "commit:ebc7a20934c1dd775b3c14ca7b557c96c79d9c6b",
+   "date": "2026-11-07T22:02:16-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: 3D measurement markers, crash fix, page error boundary, one-command Cloudflare deploy (#53)",
+   "ref": "ebc7a20",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ebc7a20934c1dd775b3c14ca7b557c96c79d9c6b"
+  },
+  {
+   "id": "pr:52",
+   "date": "2026-11-08T02:52:17Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "fix: alert banner squeezed to a sliver on scrolling pages",
+   "ref": "#52",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/52",
+   "status": "merged"
+  },
+  {
+   "id": "commit:aebec06069339305329ca8d3c6702591c16635a0",
+   "date": "2026-11-07T21:52:17-05:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "fix: alert banner squeezed to a sliver on scrolling pages (#52)",
+   "ref": "aebec06",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/aebec06069339305329ca8d3c6702591c16635a0"
+  },
+  {
+   "id": "pr:51",
+   "date": "2026-11-08T02:42:26Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "perf: fix slow pages and trim paint-heavy animations",
+   "ref": "#51",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/51",
+   "status": "merged"
+  },
+  {
+   "id": "commit:8971233eab439375d031dd375c0cd0644f5422fc",
+   "date": "2026-11-07T21:42:25-05:00",
+   "type": "performance",
+   "source": "commit",
+   "title": "perf: fix slow pages and trim paint-heavy animations (#51)",
+   "ref": "8971233",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/8971233eab439375d031dd375c0cd0644f5422fc",
+   "labUrl": "https://lab.spheredesci.org/#/timeline"
+  },
+  {
+   "id": "pr:50",
+   "date": "2026-11-08T02:07:56Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: run suggested points as a validated multi-position plan",
+   "ref": "#50",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/50",
+   "status": "merged"
+  },
+  {
+   "id": "commit:e35785e84d5e348d07f40e9ac5bbac3393fbc892",
+   "date": "2026-11-07T21:07:56-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: run suggested points as a validated multi-position plan (#50)",
+   "ref": "e35785e",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/e35785e84d5e348d07f40e9ac5bbac3393fbc892",
+   "labUrl": "https://lab.spheredesci.org/#/spatial"
+  },
+  {
+   "id": "pr:49",
+   "date": "2026-11-08T01:53:47Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore(release): 2.1.0",
+   "ref": "#49",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/49",
+   "status": "merged"
+  },
+  {
+   "id": "commit:a64f160e7a7994ac7dc8268c0747964209eba417",
+   "date": "2026-11-07T20:53:46-05:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore(release): 2.1.0 (#49)",
+   "ref": "a64f160",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/a64f160e7a7994ac7dc8268c0747964209eba417"
+  },
+  {
+   "id": "pr:48",
+   "date": "2026-11-08T01:48:27Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: guided Learning Paths with graded lessons and classroom report",
+   "ref": "#48",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/48",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/learn"
+  },
+  {
+   "id": "commit:80bc139a808045bf05014875697b36d6b8435d08",
+   "date": "2026-11-07T20:48:27-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: guided Learning Paths with graded lessons and classroom report (#48)",
+   "ref": "80bc139",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/80bc139a808045bf05014875697b36d6b8435d08",
+   "labUrl": "https://lab.spheredesci.org/#/learn"
+  },
+  {
+   "id": "pr:47",
+   "date": "2026-11-08T01:41:16Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: live timeline with scrub-back and event markers",
+   "ref": "#47",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/47",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/timeline"
+  },
+  {
+   "id": "commit:65ebdb621cc2fc0e4bb5f3fe1c2db252df4ec563",
+   "date": "2026-11-07T20:41:15-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: live timeline with scrub-back and event markers (#47)",
+   "ref": "65ebdb6",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/65ebdb621cc2fc0e4bb5f3fe1c2db252df4ec563",
+   "labUrl": "https://lab.spheredesci.org/#/timeline"
+  },
+  {
+   "id": "pr:46",
+   "date": "2026-11-08T01:35:01Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: Dr. Wire run review",
+   "ref": "#46",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/46",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:f51e6dbffa272b9147cf8f191794f1745cf0b5b3",
+   "date": "2026-11-07T20:35:01-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: Dr. Wire run review (#46)",
+   "ref": "f51e6db",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/f51e6dbffa272b9147cf8f191794f1745cf0b5b3",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:45",
+   "date": "2026-11-08T01:30:28Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: accessibility and mobile fixes from an axe audit",
+   "ref": "#45",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/45",
+   "status": "merged"
+  },
+  {
+   "id": "commit:8e70904366482ed328c9ec3b553b2621a7f8a5ee",
+   "date": "2026-11-07T20:30:28-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: accessibility and mobile fixes from an axe audit (#45)",
+   "ref": "8e70904",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/8e70904366482ed328c9ec3b553b2621a7f8a5ee",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "pr:44",
+   "date": "2026-11-08T01:22:42Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: deep links, embed mode and offline support",
+   "ref": "#44",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/44",
+   "status": "merged"
+  },
+  {
+   "id": "commit:d1c62564c6e7eb0c13d5ab7073029772bb110d66",
+   "date": "2026-11-07T20:22:42-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: deep links, embed mode and offline support (#44)",
+   "ref": "d1c6256",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/d1c62564c6e7eb0c13d5ab7073029772bb110d66"
+  },
+  {
+   "id": "pr:43",
+   "date": "2026-11-08T01:17:38Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: field model fit, real coverage and next-point suggestions",
+   "ref": "#43",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/43",
+   "status": "merged"
+  },
+  {
+   "id": "commit:36fee67269e89d41970cd11c9af20adeebb025fb",
+   "date": "2026-11-07T20:17:38-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: field model fit, real coverage and next-point suggestions (#43)",
+   "ref": "36fee67",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/36fee67269e89d41970cd11c9af20adeebb025fb",
+   "labUrl": "https://lab.spheredesci.org/#/spatial"
+  },
+  {
+   "id": "pr:42",
+   "date": "2026-11-08T01:13:18Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: run comparison with overlay, differences and condition diff",
+   "ref": "#42",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/42",
+   "status": "merged"
+  },
+  {
+   "id": "commit:46382b2c5496c042d3c0cc34aaa4f430fbf13f2d",
+   "date": "2026-11-07T20:13:17-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: run comparison with overlay, differences and condition diff (#42)",
+   "ref": "46382b2",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/46382b2c5496c042d3c0cc34aaa4f430fbf13f2d"
+  },
+  {
+   "id": "pr:41",
+   "date": "2026-11-08T01:02:51Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: durable sessions, run library, reproducibility bundles and import",
+   "ref": "#41",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/41",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/runs"
+  },
+  {
+   "id": "commit:376ea60d72139b5a6c20b596db752460c189a884",
+   "date": "2026-11-07T20:02:51-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: durable sessions, run library, reproducibility bundles and import (#41)",
+   "ref": "376ea60",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/376ea60d72139b5a6c20b596db752460c189a884",
+   "labUrl": "https://lab.spheredesci.org/#/runs"
+  },
+  {
+   "id": "pr:40",
+   "date": "2026-11-08T00:41:03Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: measurement engine with Lorentzian fit, computed uncertainty an…",
+   "ref": "#40",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/40",
+   "status": "merged"
+  },
+  {
+   "id": "commit:6796588fd0a1b5519d3ccb28c049f6296203322d",
+   "date": "2026-11-07T19:41:03-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: measurement engine with Lorentzian fit, computed uncertainty and per-position repeatability (#40)",
+   "ref": "6796588",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/6796588fd0a1b5519d3ccb28c049f6296203322d"
+  },
+  {
+   "id": "pr:39",
+   "date": "2026-11-08T00:39:30Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "feat: measurement engine with Lorentzian fit, computed uncertainty an…",
+   "ref": "#39",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/39",
+   "status": "merged"
+  },
+  {
+   "id": "commit:3cc0ed64746732012e796dec5ef4082653e5779d",
+   "date": "2026-11-07T19:39:30-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: measurement engine with Lorentzian fit, computed uncertainty and per-position repeatability (#39)",
+   "ref": "3cc0ed6",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/3cc0ed64746732012e796dec5ef4082653e5779d"
+  },
+  {
+   "id": "changelog:2.2.0:9",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Display units now also apply to the header status bar, the chamber and calibration panels and the 3D chamber labels (the simulator's own messages and saved notes stay in Torr and °C). Added a regression test that concurrent sends of one mail reply produce a single email.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/settings"
+  },
+  {
+   "id": "changelog:2.2.0:18",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Spatial Field Explorer: \"Run these N points\" starts a validated run of the suggested next points with 1 to 5 repeats each, in seeded random order. The plan builder already accepted position lists; `START_SCAN` now takes `kind: \"points\"`, `repeats` and `randomized`. Removed a stale note about a 200-record ledger window.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/spatial"
+  },
+  {
+   "id": "changelog:2.2.0:17",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Fewer distracting animations: alarm and attention flashes and shakes now run a few cycles and settle into a steady glow instead of flashing forever (they repainted a box-shadow every frame); the always-on LED brightness pulse and the drifting dashboard particles are removed. Reduced-motion settings still apply.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/settings"
+  },
+  {
+   "id": "changelog:2.2.0:16",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Performance: profiled every page and fixed the slow ones. Live Timeline 12 to 58 frames a second (the page had no props, so each 20 Hz lab tick rebuilt four charts; it is now memoized and redraws at most once a second). VNA 14 to 46 (the live trace is rebuilt about 5 times a second instead of 20, and the SVG glow filter on it is gone). Lab Overview 23 to 53 unpowered, 30 to 41 fully powered (memoized with a 4 Hz snapshot; the permanent filter pulse on every active card and two decorative background sweeps removed).",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/vna"
+  },
+  {
+   "id": "changelog:2.2.0:15",
+   "date": "2026-11-07",
+   "type": "correction",
+   "source": "changelog",
+   "title": "Fixed the page alert banner (\"Needs attention\", \"Take me there\") being squeezed to a 22 px sliver with its text cut off: children of the scrolling page column no longer shrink.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.2.0:14",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "`npm run deploy:cloudflare` builds and deploys the Worker; the Cloudflare account is now set in `wrangler.jsonc`, so the deploy is non-interactive.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.2.0:13",
+   "date": "2026-11-07",
+   "type": "correction",
+   "source": "changelog",
+   "title": "Fixed a crash that blanked the whole app: the Operator Console resonance tile threw when the latest record had no S11 depth or uncertainty (records from a CSV import or an older session). It now shows what it has. A page error boundary also keeps any future page crash from taking down the app: it shows a message with Try again and Reload.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/dashboard"
+  },
+  {
+   "id": "changelog:2.2.0:12",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "3D Engineering model: measured points are now drawn where the stage was when each was taken (green valid, amber suspect or failed; newest 200, 60 when zoomed out), with a legend and per-point tooltips.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.2.0:11",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "UI and visualization upgrades: **Save image** on the VNA trace, Live Timeline and Run comparison charts (exports a PNG); the S11 plot shades the resonance linewidth (FWHM, Q); tiny trend sparklines for resonance, temperature and pressure on the Operator Console; thin-space digit grouping for large numbers (230 500.123); friendly empty states; toasts for copy link, exports, restores and run complete/stopped; keyboard shortcuts (`?` lists them, `g` then a letter jumps to a page); a Compact layout option under Workspace tools; the spatial colour scale now has tick values and a hover readout; the live operation window starts collapsed on short screens.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/vna"
+  },
+  {
+   "id": "changelog:2.2.0:10",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Ten additions. **Insights** page (Research): (1) Allan deviation with a noise-type reading, (2) drift trend and verdict, (3) robust outlier screen of repeats, (4) per-position uncertainty budget with pooled repeatability and a drift term, (5) conformity to a target ± tolerance using the whole expanded interval (pass, fail or indeterminate), (6) journal search and filtered CSV export (formula-safe), (7) a printable, fully escaped HTML lab report. **Display & Units** page: (8) pressure (Torr, Pa, mbar) and temperature (°C, K, °F) display units, applied to the Live Timeline and Insights; (9) high contrast, text size, reduced motion and a colour-vision-safe palette. (10) **Scan templates** on Experiment Runs fill the plan builder with reviewed starting points. Exports and the simulator stay in Torr, °C and Hz.",
+   "ref": "v2.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/insights"
+  },
+  {
+   "id": "changelog:2.1.0:9",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Deep links: every workspace page has an address (`#/vna`, `#/runs`, ...) that follows the page and opens it when pasted; \"Copy link to this page\" is in Workspace tools. Unknown or malformed links are ignored.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/vna"
+  },
+  {
+   "id": "changelog:2.1.0:8",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Mobile: no page scrolls sideways at 360 px; the Experiment Runs button row and a chamber control now wrap.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/runs"
+  },
+  {
+   "id": "changelog:2.1.0:7",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Colour-vision-safe Viridis and Cividis palettes for the spatial maps; stronger focus rings under `prefers-contrast: more` and forced-colors support.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/spatial"
+  },
+  {
+   "id": "changelog:2.1.0:6",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Screen readers: new alarms are announced assertively and each recorded measurement politely, without moving focus.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:5",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Dialogs: every pop-up now has a dialog role and name, moves focus in, keeps Tab inside, closes on Escape through its Close or Cancel button, and returns focus to what opened it.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:4",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Accessibility: an axe-core audit of all 14 pages found 16 critical or serious problems; all are fixed (unlabelled sliders, checkboxes and selects, buttons nested in buttons, invalid ARIA on tabs, low-contrast text, empty table header, hidden-but-focusable content). A re-run reports none.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:32",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Startup wizard: oscilloscope step and a power-LED checklist.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/scope"
+  },
+  {
+   "id": "changelog:2.1.0:31",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Oscilloscope: power-on self-test, live signals tied to lab state, trigger, FFT, cursors, measurements, autoset, screenshots and eight guided scenarios.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/scope"
+  },
+  {
+   "id": "changelog:2.1.0:30",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "LDV Scanner: pressed-state Acquire 3D Scan with progress, results panel, six scenarios, exports, reference compare and an instrument explainer.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "changelog:2.1.0:3",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Run review card on Experiment Runs shows the same findings as a list.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/runs"
+  },
+  {
+   "id": "changelog:2.1.0:29",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "3D Chamber & Stage: Engineering model is the default; Camera preset and Viewing mode now work in both 3D views and moved above the viewer; Realistic lab gains an Inside chamber view with live equipment highlights.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "changelog:2.1.0:28",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Live Operation window: always-visible animation and plain-English explanation of every action.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:27",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Live date and time in the header, journal and instrument screens; operator profile (name, nickname, initials) stamped on journal entries, alarms, notebook notes and exports and shared with Dr. Wire.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:2.1.0:26",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Animated alerts (Running, Stuck, Error, Needs attention) on the sidebar, status strip, page banners and lab map.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:25",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Lab Overview: flat map only; every box has an animated illustration drawn from live state; signal packets travel along active lines.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/overview"
+  },
+  {
+   "id": "changelog:2.1.0:24",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "The resonance model moved out of `MetrologyLabV3.tsx` into `src/simulation/model.ts`.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:23",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Dashboard \"Current Resonance\" shows the fitted live trace; before any trace it says so instead of showing the model's true value.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/dashboard"
+  },
+  {
+   "id": "changelog:2.1.0:22",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Quality gate: a failed resonance fit is a critical failure and triggers the adaptive rescan.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:21",
+   "date": "2026-11-07",
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Experiment Runs: ledger shows per-record uncertainty; new \"Repeatability by position\" table (n, mean, SD, u, 95 % U); rescanned attempts count once. CSV export gains `uncertainty_hz` and `fit_ok`.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/runs"
+  },
+  {
+   "id": "changelog:2.1.0:20",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Measurement engine: sweeps are fitted with a Lorentzian dip, so f₀ and Q are measured with a standard uncertainty from the fit instead of using the lowest sample and fixed placeholders (0.25 Hz uncertainty, 0.05 Hz repeat SD, Q 1200/4500). The S11 \"Fit\" line is now the real fit (it used to be the noise-free model, which leaked the true resonance). Model version is now `sphere-teaching-model-v2`.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:2",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Dr. Wire run review: phone him and say \"review my run\", \"how did my run go\" or \"are my measurements any good\". He reads the recorded data and says what is sound, the biggest problem (unlocked clock, failed fits, shielding or calibration off, temperature or pressure moving, repeats that scatter or drift, no repeats, unmeasured axes) and what to do next. It is computed, offline and read-only: a review starts no lab action.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/clock"
+  },
+  {
+   "id": "changelog:2.1.0:19",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "The 200-record ledger cap is now 50,000; the ledger table shows the newest 300 rows with \"Show more\".",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:18",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Run library on Experiment Runs: every run is archived automatically and survives clearing the ledger or switching the breaker off; Load, Export (JSON) and Delete per run.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/runs"
+  },
+  {
+   "id": "changelog:2.1.0:17",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Durable sessions: measurements and notebook entries are autosaved to this browser (IndexedDB, memory fallback when storage is blocked). After a reload a \"Resume your last session?\" prompt brings them back; autosave waits for your answer so starting fresh never overwrites the saved session.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/notebook"
+  },
+  {
+   "id": "changelog:2.1.0:16",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "CSV export now escapes fields correctly.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:15",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Validated import: bundles are checked for structure, limits, hostile keys and checksum before anything is added; a preview shows counts, warnings and a re-check that rebuilds each record's trace from its saved settings. CSV files import through an auto-detected column mapping with a preview.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/settings"
+  },
+  {
+   "id": "changelog:2.1.0:14",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Reproducibility bundles: the Bundle button on Experiment Runs exports a versioned, SHA-256 checksummed `.sphere.json` (model and app versions, citation block, runs, measurements, notebook) instead of dumping the whole app state.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/notebook"
+  },
+  {
+   "id": "changelog:2.1.0:13",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Spatial Field Explorer: a field model (weighted linear fit of resonance against X, Y and Z with coefficient uncertainties; axes with under 2 mm of spread are reported as unknown), a real coverage figure (share of the stage cube within 10 mm of a measurement, replacing records/25) and ranked suggestions for where to measure next, each with a Go button for the stage. The model's true sensitivities are shown only when blind mode is off.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/spatial"
+  },
+  {
+   "id": "changelog:2.1.0:12",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Compare runs: pick two to four saved runs on Experiment Runs for an overlay of resonance by position, per-position differences from the baseline with combined uncertainty (z, flagged above 2), and the lab conditions that differ (temperature, pressure, clock, shielding, calibration, model version).",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/clock"
+  },
+  {
+   "id": "changelog:2.1.0:11",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Offline: a web app manifest and a service worker let the simulator open offline after one visit. The worker caches built assets and the page, loads pages network-first, and never touches `/api/` (Dr. Wire, search, mail, voice) or other origins.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:2.1.0:10",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Embed mode: `?embed=1` opens in instrument focus (no navigation drawer or journal) for iframes. `public/_headers` now allows framing only by spheredesci.org and www.spheredesci.org (it used to deny all framing).",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  },
+  {
+   "id": "changelog:2.1.0:1",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Live Timeline page (`#/timeline`): pressure, temperature, fitted resonance and stage position sampled once per simulated second from start-up (the last hour is kept), with alarms and warnings, operator and system actions, and measurements marked on the same clock. Choose a 2 minute to 1 hour window, scrub back to read what the lab showed at any moment (read-only), jump from an event to its time, and export the telemetry as CSV. Short spikes survive downsampling. History is not saved across a reload.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/timeline"
+  },
+  {
+   "id": "changelog:2.1.0:0",
+   "date": "2026-11-07",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Learning Paths (`#/learn`): eight guided lessons in three levels (bring the lab up; calibrate and sweep; shield the measurement; diagnose a clock fault; beat the noise with averaging; find the thermal coefficient; map the location sensitivity; show your repeatability). Objectives are checked live against the lab and stay met once earned; numeric answers (Hz/°C, Hz/mm) are graded against the learner's own data and the model. Three levelled hints per lesson cost 10 points each (floor 40). A downloadable, tamper-evident classroom report (name, lessons, scores, SHA-256) is a self-contained printable page. Progress is saved in this browser.",
+   "ref": "v2.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "labUrl": "https://lab.spheredesci.org/#/learn"
+  },
+  {
+   "id": "pr:38",
+   "date": "2026-11-04T21:11:05Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Illustrated lab overview, live operation window, alerts, operator profile, LDV and scope upgrades",
+   "ref": "#38",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/38",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "commit:a3dae93445e90525628448104ae42e208cd9e27c",
+   "date": "2026-11-04T16:11:04-05:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat: flat illustrated lab overview, live operation window, alerts, operator profile, LDV and scope upgrades (#38)",
+   "ref": "a3dae93",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/a3dae93445e90525628448104ae42e208cd9e27c",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "pr:37",
+   "date": "2026-11-04T19:53:44Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Default the chamber view to the engineering model",
+   "ref": "#37",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/37",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "commit:e5b099fcbb7fe059abfd382d827141e46ab402e5",
+   "date": "2026-11-04T14:53:44-05:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Default chamber to engineering view (#37)",
+   "ref": "e5b099f",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/e5b099fcbb7fe059abfd382d827141e46ab402e5",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "pr:34",
+   "date": "2026-11-01T17:33:43Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Bump actions/checkout from 4.4.0 to 7.0.1",
+   "ref": "#34",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/34",
+   "status": "merged"
+  },
+  {
+   "id": "commit:c9d47df0630d12f8229e5eac0b8c5141f9eb60dd",
+   "date": "2026-11-01T12:33:42-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #34 from cssofny2/dependabot/github_actions/actions/checkout-7.0.1",
+   "ref": "c9d47df",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/c9d47df0630d12f8229e5eac0b8c5141f9eb60dd"
+  },
+  {
+   "id": "pr:36",
+   "date": "2026-11-01T17:33:25Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Bump @anthropic-ai/sdk from 0.135.0 to 1.3.0",
+   "ref": "#36",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/36",
+   "status": "merged"
+  },
+  {
+   "id": "commit:e0dd4c6a23331ba17c33b3fb1f17b52540470aa4",
+   "date": "2026-11-01T12:33:25-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #36 from cssofny2/dependabot/npm_and_yarn/anthropic-ai/sdk-1.3.0",
+   "ref": "e0dd4c6",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/e0dd4c6a23331ba17c33b3fb1f17b52540470aa4"
+  },
+  {
+   "id": "pr:35",
+   "date": "2026-11-01T17:33:14Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Bump jsdom from 26.1.0 to 30.1.3 in /tests/mounted",
+   "ref": "#35",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/35",
+   "status": "merged"
+  },
+  {
+   "id": "commit:b09bdf7f718d5635a46959de3f8c5951f6d1959d",
+   "date": "2026-11-01T12:33:13-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #35 from cssofny2/dependabot/npm_and_yarn/tests/mounted/jsdom-30.1.3",
+   "ref": "b09bdf7",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/b09bdf7f718d5635a46959de3f8c5951f6d1959d"
+  },
+  {
+   "id": "commit:755d083c22407bc8b9c182c1cb60798bdd49c0fd",
+   "date": "2026-11-01T12:32:53-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge branch 'main' into dependabot/github_actions/actions/checkout-7.0.1",
+   "ref": "755d083",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/755d083c22407bc8b9c182c1cb60798bdd49c0fd"
+  },
+  {
+   "id": "pr:33",
+   "date": "2026-11-01T17:32:20Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Bump actions/upload-artifact from 4.6.2 to 7.0.2",
+   "ref": "#33",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/33",
+   "status": "merged"
+  },
+  {
+   "id": "commit:6dc128ff2e0a9400c153f24f133f842b127bf392",
+   "date": "2026-11-01T12:32:19-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #33 from cssofny2/dependabot/github_actions/actions/upload-artifact-7.0.2",
+   "ref": "6dc128f",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/6dc128ff2e0a9400c153f24f133f842b127bf392"
+  },
+  {
+   "id": "pr:32",
+   "date": "2026-11-01T17:32:09Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Bump actions/setup-node from 4.4.0 to 7.1.0",
+   "ref": "#32",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/32",
+   "status": "merged"
+  },
+  {
+   "id": "commit:b17990c3e643208c692e179ae9102abf6bc1c712",
+   "date": "2026-11-01T12:32:08-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #32 from cssofny2/dependabot/github_actions/actions/setup-node-7.1.0",
+   "ref": "b17990c",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/b17990c3e643208c692e179ae9102abf6bc1c712"
+  },
+  {
+   "id": "commit:5aacd1bcfbcfa8b8e23ae1a2fc74d974be6f8d57",
+   "date": "2026-11-01T17:27:59+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Bump @anthropic-ai/sdk from 0.135.0 to 1.3.0",
+   "ref": "5aacd1b",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/5aacd1bcfbcfa8b8e23ae1a2fc74d974be6f8d57"
+  },
+  {
+   "id": "commit:941d14c348ea30c1e92609f094080c02efe0f006",
+   "date": "2026-11-01T17:27:44+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Bump jsdom from 26.1.0 to 30.1.3 in /tests/mounted",
+   "ref": "941d14c",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/941d14c348ea30c1e92609f094080c02efe0f006"
+  },
+  {
+   "id": "commit:9ee82078c6221a90e9675ca2d621bd596c347c49",
+   "date": "2026-11-01T17:27:38+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Bump actions/checkout from 4.4.0 to 7.0.1",
+   "ref": "9ee8207",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/9ee82078c6221a90e9675ca2d621bd596c347c49"
+  },
+  {
+   "id": "commit:02be9c2000c1daf39ab383aaff1ea753375d5061",
+   "date": "2026-11-01T17:27:33+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Bump actions/upload-artifact from 4.6.2 to 7.0.2",
+   "ref": "02be9c2",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/02be9c2000c1daf39ab383aaff1ea753375d5061"
+  },
+  {
+   "id": "commit:41b8b54ad138dfaeb061339d63d6a3b02804a0c6",
+   "date": "2026-11-01T17:27:26+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Bump actions/setup-node from 4.4.0 to 7.1.0",
+   "ref": "41b8b54",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/41b8b54ad138dfaeb061339d63d6a3b02804a0c6"
+  },
+  {
+   "id": "pr:31",
+   "date": "2026-11-01T17:26:41Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "chore: repo audit cleanup",
+   "ref": "#31",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/31",
+   "status": "merged"
+  },
+  {
+   "id": "commit:fdd23f1f302b7c077fc3d5e78ec4f0940024f727",
+   "date": "2026-11-01T12:26:40-05:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #31 from cssofny2/chore/repo-audit",
+   "ref": "fdd23f1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/fdd23f1f302b7c077fc3d5e78ec4f0940024f727"
+  },
+  {
+   "id": "commit:092bd2fd9649734bd7665c6d619081585bbfa72c",
+   "date": "2026-11-01T12:25:27-05:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore: repo audit cleanup",
+   "ref": "092bd2f",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/092bd2fd9649734bd7665c6d619081585bbfa72c"
+  },
+  {
+   "id": "commit:5d89e27c1ce3fa16a9c915b5806df108b791ba65",
+   "date": "2026-10-24T19:11:45-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "summary",
+   "ref": "5d89e27",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/5d89e27c1ce3fa16a9c915b5806df108b791ba65"
+  },
+  {
+   "id": "pr:30",
+   "date": "2026-10-24T20:43:11Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Feat/jsonld educational schema",
+   "ref": "#30",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/30",
+   "status": "merged"
+  },
+  {
+   "id": "commit:72e9dcc024f6579fbff437cda049edd7c100c3a8",
+   "date": "2026-10-24T16:43:11-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #30 from cssofny2/feat/jsonld-educational-schema",
+   "ref": "72e9dcc",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/72e9dcc024f6579fbff437cda049edd7c100c3a8"
+  },
+  {
+   "id": "commit:d0ac4342cc52c2c05e3408c6cafeda9a2f8fa9b1",
+   "date": "2026-10-24T16:41:49-04:00",
+   "type": "test",
+   "source": "commit",
+   "title": "test(seo): index JSON-LD graph nodes by every @type and assert new types",
+   "ref": "d0ac434",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/d0ac4342cc52c2c05e3408c6cafeda9a2f8fa9b1"
+  },
+  {
+   "id": "commit:59f559d4f22e3fa829b66e8ed5f4051e94fc10a1",
+   "date": "2026-10-24T16:40:24-04:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "feat(seo): add SoftwareApplication and EducationalOrganization JSON-LD types",
+   "ref": "59f559d",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/59f559d4f22e3fa829b66e8ed5f4051e94fc10a1"
+  },
+  {
+   "id": "pr:29",
+   "date": "2026-10-24T20:32:40Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "perf: defer 3D lab and audio until after dashboard first paint",
+   "ref": "#29",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/29",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "commit:465338a2f4017b0901e1f0f09c0a5fc5b3fd53c5",
+   "date": "2026-10-24T16:32:39-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #29 from cssofny2/perf/lazy-3d-audio",
+   "ref": "465338a",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/465338a2f4017b0901e1f0f09c0a5fc5b3fd53c5"
+  },
+  {
+   "id": "commit:682c5ff98ada6c2e560cd02a60605b180a22884d",
+   "date": "2026-10-24T16:31:04-04:00",
+   "type": "performance",
+   "source": "commit",
+   "title": "perf: defer 3D lab and audio until after dashboard first paint",
+   "ref": "682c5ff",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/682c5ff98ada6c2e560cd02a60605b180a22884d",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "changelog:2.0.0:1",
+   "date": "2026-10-24",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Academic release metadata (Zenodo and ORCID) is included in `package.json` and `CITATION.cff`.",
+   "ref": "v2.0.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed"
+  },
+  {
+   "id": "changelog:2.0.0:0",
+   "date": "2026-10-24",
+   "type": "modification",
+   "source": "changelog",
+   "title": "The realistic 3D lab (Three.js) and its audio and technician-voice code now download only after the 2D operator dashboard has painted and the browser is idle, so the dashboard is no longer competing with the 3D assets for the initial load. A \"Loading Lab Environment…\" skeleton shows meanwhile.",
+   "ref": "v2.0.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:cc0cae5ce5b05c37193441957e1796ba9943c431",
+   "date": "2026-10-22T21:04:43-04:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "chore(release): prepare v2.0.0 academic release with Zenodo & ORCID metadata",
+   "ref": "cc0cae5",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/cc0cae5ce5b05c37193441957e1796ba9943c431"
+  },
+  {
+   "id": "pr:28",
+   "date": "2026-10-18T02:13:52Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Dr. Wire v7: 10x conversation, fluent speech, consistent character (1.7.0)",
+   "ref": "#28",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/28",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:a0ce69e7b574739e364a5d04f481911adb384452",
+   "date": "2026-10-17T22:13:51-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #28 from cssofny2/feature/dr-wire-v7-conversation",
+   "ref": "a0ce69e",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/a0ce69e7b574739e364a5d04f481911adb384452"
+  },
+  {
+   "id": "commit:5e9f9c385fe25772c31028db1439fc68abeb92b9",
+   "date": "2026-10-17T21:57:55-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Dr. Wire v7: ten times the conversation, fluent speech, consistent character",
+   "ref": "5e9f9c3",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/5e9f9c385fe25772c31028db1439fc68abeb92b9",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:27",
+   "date": "2026-10-18T01:16:19Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Dr. Wire v6: fix High-quality glare, more lab objects, more lifelike Dr. Wire (1.6.0)",
+   "ref": "#27",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/27",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:59b8ce9866214eb5f5047a5d338fd6c51677a117",
+   "date": "2026-10-17T21:16:19-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #27 from cssofny2/feature/dr-wire-v6-visuals",
+   "ref": "59b8ce9",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/59b8ce9866214eb5f5047a5d338fd6c51677a117"
+  },
+  {
+   "id": "commit:29f140daa8329c88f60ce978a610121046d26927",
+   "date": "2026-10-17T20:56:07-04:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "Dr. Wire v6: fix High-quality glare, many more lab objects, more lifelike Dr. Wire",
+   "ref": "29f140d",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/29f140daa8329c88f60ce978a610121046d26927",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:26",
+   "date": "2026-10-17T23:24:16Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Dr. Wire v5: phone-requested tasks, Eastern clock and calendar, realistic audio (1.5.0)",
+   "ref": "#26",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/26",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/clock"
+  },
+  {
+   "id": "commit:a1e841089e28131d4f859978525b968e84a708aa",
+   "date": "2026-10-17T19:24:16-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #26 from cssofny2/feature/dr-wire-v5-lab-realism",
+   "ref": "a1e8410",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/a1e841089e28131d4f859978525b968e84a708aa"
+  },
+  {
+   "id": "commit:48d81f0774cf3ffedf3614c1c97c250bcd885638",
+   "date": "2026-10-17T19:18:04-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Dr. Wire v5: phone-requested lab tasks, Eastern clock and calendar, realistic audio, compact call panel, larger monitors",
+   "ref": "48d81f0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/48d81f0774cf3ffedf3614c1c97c250bcd885638",
+   "labUrl": "https://lab.spheredesci.org/#/clock"
+  },
+  {
+   "id": "pr:25",
+   "date": "2026-10-17T20:29:41Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Release 1.4.0: studio voice for Dr. Wire and a much smoother 3D lab",
+   "ref": "#25",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/25",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:933bc9cc73411ef2b475b9d3a49e79e77f3f9b44",
+   "date": "2026-10-17T16:29:40-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #25 from cssofny2/feature/dr-wire-v4-voice-perf",
+   "ref": "933bc9c",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/933bc9cc73411ef2b475b9d3a49e79e77f3f9b44"
+  },
+  {
+   "id": "commit:0be032ed97dabb68fd6cc2b1645f93ced0131bca",
+   "date": "2026-10-17T16:26:53-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Release 1.4.0: studio voice for Dr. Wire and a much smoother 3D lab",
+   "ref": "0be032e",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/0be032ed97dabb68fd6cc2b1645f93ced0131bca",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:24",
+   "date": "2026-10-17T19:32:03Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Dr. Wire v3 (1.3.0): natural voice, name memory, wider search, realistic model, screensaver, security cameras",
+   "ref": "#24",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/24",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:8e56a459269ac1dd18b2b36c1b382af8f0e59e68",
+   "date": "2026-10-17T15:32:03-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #24 from cssofny2/feature/dr-wire-v3",
+   "ref": "8e56a45",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/8e56a459269ac1dd18b2b36c1b382af8f0e59e68"
+  },
+  {
+   "id": "commit:e62abe0fafe995b0a4bbc26d79be047d0ad57786",
+   "date": "2026-10-17T15:29:48-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Release 1.3.0: v3 e2e, decimal-safe sentence split, docs and changelog",
+   "ref": "e62abe0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/e62abe0fafe995b0a4bbc26d79be047d0ad57786",
+   "labUrl": "https://lab.spheredesci.org/#/changelog"
+  },
+  {
+   "id": "commit:ff16a861decfad9c612368dc340c373fe4aef1dd",
+   "date": "2026-10-17T14:49:21-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Dr. Wire v3 (2/3): solid realistic technician with SPHERE logo, idle screensaver, three security camera views",
+   "ref": "ff16a86",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ff16a861decfad9c612368dc340c373fe4aef1dd",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:8b9dae4f7631682eec1e52ee6a44543a7646da5e",
+   "date": "2026-10-17T14:26:25-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Dr. Wire v3 (1/3): name memory, varied uncertainty, speech shaping, search fallbacks",
+   "ref": "8b9dae4",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/8b9dae4f7631682eec1e52ee6a44543a7646da5e",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:23",
+   "date": "2026-10-17T18:07:34Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "v1.2.1: fix microphone on Android tablets",
+   "ref": "#23",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/23",
+   "status": "merged"
+  },
+  {
+   "id": "commit:2c34261f85096fa6767c79bc5e14db6df8c47aaa",
+   "date": "2026-10-17T14:07:34-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #23 from cssofny2/fix/android-mic",
+   "ref": "2c34261",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/2c34261f85096fa6767c79bc5e14db6df8c47aaa"
+  },
+  {
+   "id": "commit:6b1c982e4530e5efde584c1a155d38387aeb21ef",
+   "date": "2026-10-17T14:03:16-04:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "v1.2.1: fix microphone on Android tablets",
+   "ref": "6b1c982",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/6b1c982e4530e5efde584c1a155d38387aeb21ef",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:22",
+   "date": "2026-10-17T17:55:00Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "v1.2.0: Dr. Wire v2: computer, small talk, look-ups, orders and email",
+   "ref": "#22",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/22",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:e0b815737fb367ea611f266fa60f7924f4dd51e0",
+   "date": "2026-10-17T13:54:59-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #22 from cssofny2/feature/dr-wire-v2",
+   "ref": "e0b8157",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/e0b815737fb367ea611f266fa60f7924f4dd51e0"
+  },
+  {
+   "id": "commit:0b5088a66fe0952d4f9a65e8418382baf4a546d9",
+   "date": "2026-10-17T13:49:55-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "v1.2.0: Dr. Wire v2 with a computer, small talk, look-ups, orders and email",
+   "ref": "0b5088a",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/0b5088a66fe0952d4f9a65e8418382baf4a546d9",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.7.0:5",
+   "date": "2026-10-17",
+   "type": "modification",
+   "source": "changelog",
+   "title": "The AI persona prompt now asks for connected, flowing speech instead of lists of facts.",
+   "ref": "v1.7.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed"
+  },
+  {
+   "id": "changelog:1.7.0:4",
+   "date": "2026-10-17",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Everything he says now passes through a fluency layer: contractions, \"Cause / Effect / Check / Fix\" labels turned into spoken sentences, and a lead-in or closing question on longer explanations.",
+   "ref": "v1.7.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed"
+  },
+  {
+   "id": "changelog:1.7.0:3",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "One consistent character (`personaBible.ts`) shared by the offline answers and the AI persona, so improvised answers cannot contradict the scripted ones. Asked sincerely whether he is a real person, he says he is a simulated technician.",
+   "ref": "v1.7.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.7.0:2",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "\"When do you get off work\" now has time-aware, natural answers (nearly done, plenty of day left, already ended).",
+   "ref": "v1.7.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.7.0:1",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "He keeps a conversation going: he sometimes asks something back (\"What about you?\"), reacts to your answer (dogs, kids, coffee, sports), and then steers gently back to the lab. He never asks back during alarms or while busy, rotates his wording, and acknowledges when you ask the same thing twice. Weather asks for your city and then looks it up.",
+   "ref": "v1.7.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.7.0:0",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Dr. Wire's everyday conversation is about ten times larger: 134 topics, nearly 400 differently worded answers and over 600 example questions, all answered offline and in character. They cover work and schedule (when he gets off, starts, takes lunch, weekends, on call, commute), pay (hourly rate, salary, raise, benefits, overtime), his life (age, home, family, pets, hobbies, favorites), how he feels, manners (compliments, thanks, apologies, rudeness), what you tell him about your own day (tired, hungry, stressed, birthday, good or bad news), short back-channel replies (\"cool\", \"really?\"), and everyday world questions. The full list is in `docs/dr-wire-conversation.md`.",
+   "ref": "v1.7.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.6.0:2",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Dr. Wire looks more lifelike: skin with pores and colour variation, flushed cheeks and a five o'clock shadow, sheen on skin and hair, strand-textured hair with a fringe and fuller back, limbal rings and catchlights in the eyes, nostrils, shaped lips, fingernails, woven-cloth bump on the lab coat, shirt and trousers, shirt buttons and a belt buckle.",
+   "ref": "v1.6.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/clock"
+  },
+  {
+   "id": "changelog:1.6.0:1",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "A right-hand wall and many more lab objects: fume hood with a sash and exhaust duct, a bench with a sink, tap, towel dispenser and reagent shelf, an eyewash and drench shower, a tall chemical storage cabinet, a rolling tool chest, waste and recycling bins, stools, a gas cylinder rack, a coat rack with a spare lab coat, a wet-floor sign, an anti-fatigue mat, overhead ductwork, a cable tray, sprinkler heads, exit signs, a first-aid kit, a fire alarm pull station, an extinguisher and a hazards poster. All of it is merged into the static scene, so the draw-call cost stays small.",
+   "ref": "v1.6.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.6.0:0",
+   "date": "2026-10-17",
+   "type": "correction",
+   "source": "changelog",
+   "title": "High quality is no longer washed out: the bloom pass that smeared every bright metal highlight into a white haze is removed, the exposure is lower, the chamber lamp and ceiling light panels are dimmer so the polished chamber liner no longer flares, and the walls and floor are a little darker so there is contrast to see.",
+   "ref": "v1.6.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Fixed",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "changelog:1.5.0:4",
+   "date": "2026-10-17",
+   "type": "modification",
+   "source": "changelog",
+   "title": "The two computer monitors are larger again (0.96 m by 0.56 m, up from 0.74 m by 0.43 m).",
+   "ref": "v1.5.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed"
+  },
+  {
+   "id": "changelog:1.5.0:3",
+   "date": "2026-10-17",
+   "type": "modification",
+   "source": "changelog",
+   "title": "The call panel is much smaller (about 264 px wide, 11 px text), translucent, shows the last three lines, and keeps the audio and microphone controls behind an Options button.",
+   "ref": "v1.5.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed"
+  },
+  {
+   "id": "changelog:1.5.0:2",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Realistic lab audio: layered footsteps (heel thud, contact click, sole scuff, occasional rubber squeak, alternating feet, per-step variation) with room reverb and stereo position and loudness that follow the camera; an ambient bed with HVAC, light hum, rack fans, a roughing pump and a turbo whine that follow the real instrument state; a quiet wall-clock tick; better latch and relay sounds.",
+   "ref": "v1.5.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/clock"
+  },
+  {
+   "id": "changelog:1.5.0:1",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Wall clock that shows Eastern time (America/New_York, EST or EDT as it applies) whatever the visitor's own time zone, and a wall calendar that shows the current Eastern date and redraws when the date changes.",
+   "ref": "v1.5.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/clock"
+  },
+  {
+   "id": "changelog:1.5.0:0",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Ask Dr. Wire for any lab action on the phone, by voice or typing. \"Run the startup sequence\" sends him round the lab in poster order: main breaker, Rubidium clock, VNA, vibrometer, Faraday cage, vibration isolation, close the chamber door, roughing pump then turbo, wait for the clock lock, calibrate the VNA. It skips what is already done and never opens the laser shutter. \"Run the shutdown sequence\" closes the shutter, pauses a scan, stops the turbo and powers the instruments off. Single commands such as \"turn on the VNA\", \"close the laser shutter\", \"start the turbo\", \"set the temperature to 22\", \"vent the chamber\" or \"go to the VNA page\" work the same way, and every interlock and confirmation still applies. New registry action `wait_clock_lock`.",
+   "ref": "v1.5.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/ldv"
+  },
+  {
+   "id": "changelog:1.4.0:4",
+   "date": "2026-10-17",
+   "type": "modification",
+   "source": "changelog",
+   "title": "The speech bubble no longer forces a page layout on every frame.",
+   "ref": "v1.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed"
+  },
+  {
+   "id": "changelog:1.4.0:3",
+   "date": "2026-10-17",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Much smoother 3D lab: the static parts of the room are fused into a few meshes per material (about 830 down to about 290 draw calls per frame, half the triangles), the shadow map refreshes every second or third frame instead of every frame, the bloom runs at half resolution, SMAA is skipped on high-DPI screens, and phones and tablets skip 4x MSAA. Quality drops sooner on a slow device (below about 38 frames a second) and, if it is still slow, the resolution steps down.",
+   "ref": "v1.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "changelog:1.4.0:2",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Performance test (`tests/e2e/perf.e2e.py`) that checks the draw-call saving and that the merged scene looks identical, including the moving parts.",
+   "ref": "v1.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.4.0:1",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "The studio endpoint has the same guards as the other endpoints: same-origin only, a per-client rate limit, a daily spend cap (`TECHNICIAN_TTS_DAILY_CAP_USD`, default 2 USD), short bodies, and text and audio are never logged.",
+   "ref": "v1.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.4.0:0",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Natural \"studio\" voice for Dr. Wire: a neural text-to-speech service (`/api/tts`, ElevenLabs or OpenAI) plays instead of the browser voice when a key is set on the server (`ELEVENLABS_API_KEY` or `OPENAI_API_KEY`). It is off until then. If the service is off, busy, slow or offline, Dr. Wire keeps talking with the browser voice, so a call never goes silent. The first phrase is kept short so the voice starts quickly, the next one is fetched while the current one plays, and repeated lines are cached in memory. A \"Studio voice\" switch appears in the call panel when it is available.",
+   "ref": "v1.4.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.3.0:7",
+   "date": "2026-10-17",
+   "type": "modification",
+   "source": "changelog",
+   "title": "The greeting is \"Lab, Dr. Wire speaking. Who am I speaking with?\"; spoken text says \"Doctor Wire\".",
+   "ref": "v1.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.3.0:6",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Three security cameras mounted in the lab (blinking red lights) and a Cameras control: Cam 1 (overview), Cam 2 (workstation), Cam 3 (chamber and rack) as fixed views with a time stamp and REC light, plus an All cams grid.",
+   "ref": "v1.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "changelog:1.3.0:5",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Screensaver on his left monitor after 90 seconds of no use (a turning copper sphere and a 230 kHz trace). It wakes when he uses the computer.",
+   "ref": "v1.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.3.0:4",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "A realistic Dr. Wire: a solid, shaded figure with proportioned head, face, glasses, hair, a blue shirt, trousers, shoes and an open white lab coat. The S.P.H.E.R.E. logo is on the left chest and large on the back, with an ID badge and pocket outlines.",
+   "ref": "v1.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.3.0:3",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "A more natural voice: lab abbreviations and units are pronounced properly (V N A, kilohertz, 1e-3), speech is cut into phrases with their own pace, pitch and pauses (questions rise, \"Hmm,\" is slower), the best male English voice the browser offers is chosen automatically, and a voice picker appears in the call bar.",
+   "ref": "v1.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.3.0:2",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Search almost any topic: Brave Search (if `BRAVE_SEARCH_API_KEY` is set) or Claude web search, then Claude's general knowledge when search is unavailable (clearly labelled \"not a live search\"), then Wikipedia straight from the browser when the service is not set up. The desk shows the result type and he says where the answer came from.",
+   "ref": "v1.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.3.0:1",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Many different ways of not knowing: ten \"I don't know\" phrasings, eight \"let me look it up\" lead-ins, \"I'm not sure, but...\" hedges for weak matches, and the language model is told to vary its wording too. No phrase repeats twice in a row.",
+   "ref": "v1.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.3.0:0",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Dr. Wire asks who he is speaking with when he picks up the phone and uses the first name now and then (not in every sentence). The name is kept in memory for the page only, is never written to storage, and is sent to the AI service with your questions. He re-confirms it on the next call, and respects \"I'd rather not say\".",
+   "ref": "v1.3.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.2.1:0",
+   "date": "2026-10-17",
+   "type": "correction",
+   "source": "changelog",
+   "title": "Microphone on Android tablets: the call no longer holds the microphone stream open (it blocked speech recognition), recognition restarts per phrase instead of running continuously, and a busy microphone now gives a clear message with typing still available. Barge-in (talking over Dr. Wire) is off on Android.",
+   "ref": "v1.2.1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Fixed",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.2.0:8",
+   "date": "2026-10-17",
+   "type": "modification",
+   "source": "changelog",
+   "title": "Offline question matching no longer treats a single shared word as an answer, so unrelated questions are looked up instead of answered wrongly.",
+   "ref": "v1.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Changed"
+  },
+  {
+   "id": "changelog:1.2.0:7",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "New endpoints `api/lookup`, `api/email`, `api/email-inbound`.",
+   "ref": "v1.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.2.0:6",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Typing and new-mail sound effects.",
+   "ref": "v1.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.2.0:5",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Email: an address for his computer. Mail makes a chime, he walks to the desk, reads it on screen, writes a reply and sends it to the sender (needs inbound mail routing, a Resend key and an allow-list; see `docs/technician-v2.md`).",
+   "ref": "v1.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.2.0:4",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Parts: he writes a purchase requisition, asks you to approve it, submits it and calls back with the estimated arrival date. Nothing is paid by the app.",
+   "ref": "v1.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.2.0:3",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Lunch: he builds a DoorDash cart (McDonald's or another place) and hands you a button to check out. The app never enters payment details.",
+   "ref": "v1.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.2.0:2",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "When he does not know something he goes to his computer, types the search with keyboard sounds, shows the results on screen and reads the answer, naming the source (needs `ANTHROPIC_API_KEY`; says so plainly when search is not available).",
+   "ref": "v1.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.2.0:1",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Natural small talk with exact answers: the time, the date, when his shift ends, how his day is going. He asks questions back (how is your day, lunch?) and reacts to the answers.",
+   "ref": "v1.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.2.0:0",
+   "date": "2026-10-17",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Dr. Wire's workstation has two large LCD monitors (browser and email on the left, the SPHERE acquisition screen on the right), a \"Screens\" camera, and a text mirror of his screen beside the 3D view.",
+   "ref": "v1.2.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:21",
+   "date": "2026-10-16T23:43:26Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "v1.1.0: version badge, author credit, copyright and SEO",
+   "ref": "#21",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/21",
+   "status": "merged"
+  },
+  {
+   "id": "commit:ab0bd06a2579989be13b3dda8bdcfeb4a78f3c83",
+   "date": "2026-10-16T19:43:26-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #21 from cssofny2/feature/seo-version-credits",
+   "ref": "ab0bd06",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ab0bd06a2579989be13b3dda8bdcfeb4a78f3c83"
+  },
+  {
+   "id": "commit:26eec2ba5a30199401e9182326c4b22ae6b0cd03",
+   "date": "2026-10-16T19:42:11-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "v1.1.0: version badge, author credit, copyright and SEO",
+   "ref": "26eec2b",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/26eec2ba5a30199401e9182326c4b22ae6b0cd03"
+  },
+  {
+   "id": "pr:20",
+   "date": "2026-10-16T23:24:09Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Lab upgrade: call Dr. Wire, task runner, engineering schematic",
+   "ref": "#20",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/20",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:62fcade3b6b75be374de5305fdf97ebe3cb3dcaa",
+   "date": "2026-10-16T19:24:09-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #20 from cssofny2/feature/lab-technician-voice",
+   "ref": "62fcade",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/62fcade3b6b75be374de5305fdf97ebe3cb3dcaa",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:057686b4aa6f0207924c06a7395c0393ba14e884",
+   "date": "2026-10-16T18:48:14-04:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "Fix e2e scenario list in docstring",
+   "ref": "057686b",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/057686b4aa6f0207924c06a7395c0393ba14e884"
+  },
+  {
+   "id": "commit:d448d98cd8e6e1a66473d29f03aef9c053906706",
+   "date": "2026-10-16T18:47:44-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Phase 7-8: engineering schematic view, browser tests",
+   "ref": "d448d98",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/d448d98cd8e6e1a66473d29f03aef9c053906706",
+   "labUrl": "https://lab.spheredesci.org/#/chamber"
+  },
+  {
+   "id": "commit:0599e386aa422fef4470669a0c2e9da7661b6971",
+   "date": "2026-10-16T17:48:05-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Phases 5-6 (part): call controller, speech, API function, task runner, call UI",
+   "ref": "0599e38",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/0599e386aa422fef4470669a0c2e9da7661b6971",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:6b66cb314b4df5a3a96087b355a24ee250d309d2",
+   "date": "2026-10-16T17:36:42-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Phase 4: shared action registry with interlocks; command palette uses it",
+   "ref": "6b66cb3",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/6b66cb314b4df5a3a96087b355a24ee250d309d2",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:42092f1b5c456c6a072bce7ff45f85c7442b1b83",
+   "date": "2026-10-16T17:33:47-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Phase 3: technician dialogue engine, knowledge base, modes, log with reasons",
+   "ref": "42092f1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/42092f1b5c456c6a072bce7ff45f85c7442b1b83",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:01bf1ad7d8739521fc7def7f4befb68019912235",
+   "date": "2026-10-16T17:25:39-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Phases 1-2: richer realistic lab and a fully rigged Dr. Wire",
+   "ref": "01bf1ad",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/01bf1ad7d8739521fc7def7f4befb68019912235",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:19",
+   "date": "2026-10-16T16:05:21Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Realistic 3D lab scene with Dr. Wire, a wireframe scientist NPC",
+   "ref": "#19",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/19",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "commit:d3d1711d50c61db406cec2b86e17b9d7eb1907be",
+   "date": "2026-10-16T12:05:20-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #19 from cssofny2/feature/realistic-lab-scene",
+   "ref": "d3d1711",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/d3d1711d50c61db406cec2b86e17b9d7eb1907be"
+  },
+  {
+   "id": "commit:ecf9aaf621a4ad977bee52d08eb63b1f68a7d9d3",
+   "date": "2026-10-16T12:03:51-04:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "Add realistic WebGL lab scene with Dr. Wire, the wireframe scientist NPC",
+   "ref": "ecf9aaf",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ecf9aaf621a4ad977bee52d08eb63b1f68a7d9d3",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "pr:18",
+   "date": "2026-10-16T15:23:02Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Lab Overview: fix overlaps, 3D cards, live data, and ? help everywhere",
+   "ref": "#18",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/18",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/overview"
+  },
+  {
+   "id": "commit:7dd24b0e2dcb9c802e4c9c303f1f598d3993bf8f",
+   "date": "2026-10-16T11:23:02-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #18 from cssofny2/feature/lab-overview-3d-help",
+   "ref": "7dd24b0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/7dd24b0e2dcb9c802e4c9c303f1f598d3993bf8f",
+   "labUrl": "https://lab.spheredesci.org/#/overview"
+  },
+  {
+   "id": "commit:ab83b7adcc4d9accea6992ce4abcb0a97a23380d",
+   "date": "2026-10-16T11:21:42-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge main into feature/lab-overview-3d-help",
+   "ref": "ab83b7a",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ab83b7adcc4d9accea6992ce4abcb0a97a23380d",
+   "labUrl": "https://lab.spheredesci.org/#/overview"
+  },
+  {
+   "id": "pr:17",
+   "date": "2026-10-16T15:15:36Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Port open audit fixes: VNA span alarm, calibration modal timers, HelpInfo focus",
+   "ref": "#17",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/17",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/vna"
+  },
+  {
+   "id": "commit:0ac3fc9a5bc7532b3e2a598db7663ba5f1b106a0",
+   "date": "2026-10-16T11:15:36-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #17 from cssofny2/audit/port-reducer-and-modal-fixes",
+   "ref": "0ac3fc9",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/0ac3fc9a5bc7532b3e2a598db7663ba5f1b106a0"
+  },
+  {
+   "id": "commit:4c770e9b4f391921ae316b85b2d0ef542613d093",
+   "date": "2026-10-16T11:13:52-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Rebuild Lab Overview: no overlaps, 3D cards, live data, and ? help on every term",
+   "ref": "4c770e9",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/4c770e9b4f391921ae316b85b2d0ef542613d093",
+   "labUrl": "https://lab.spheredesci.org/#/overview"
+  },
+  {
+   "id": "commit:e1c5c4c7c056ac5bdd0cb5fd571ef5190ea261b2",
+   "date": "2026-10-16T05:41:30-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Cancel calibration timers on close, stabilise HelpInfo, lazy-init fx",
+   "ref": "e1c5c4c",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/e1c5c4c7c056ac5bdd0cb5fd571ef5190ea261b2"
+  },
+  {
+   "id": "commit:78d80a6ac6a485770a73255ea054f7ac39d8189d",
+   "date": "2026-10-16T05:41:30-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Keep the calibration-invalidated alarm when the VNA span changes",
+   "ref": "78d80a6",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/78d80a6ac6a485770a73255ea054f7ac39d8189d",
+   "labUrl": "https://lab.spheredesci.org/#/vna"
+  },
+  {
+   "id": "changelog:1.1.0:4",
+   "date": "2026-10-16",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Task runner, shared action registry with safety interlocks, and the Engineering schematic view (P&ID, dimensioned cutaway, signal path).",
+   "ref": "v1.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.1.0:3",
+   "date": "2026-10-16",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Call Dr. Wire: phone call to the lab technician with voice, typing fallback and AI answers (needs `ANTHROPIC_API_KEY`).",
+   "ref": "v1.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added",
+   "labUrl": "https://lab.spheredesci.org/#/copilot"
+  },
+  {
+   "id": "changelog:1.1.0:2",
+   "date": "2026-10-16",
+   "type": "addition",
+   "source": "changelog",
+   "title": "SEO: richer title and description, Open Graph and Twitter cards, JSON-LD (WebApplication, Organization, Person), favicon, social image, `robots.txt` and a `sitemap.xml` that is generated on every build.",
+   "ref": "v1.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.1.0:1",
+   "date": "2026-10-16",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Credit to Michael P. Goodman as author and developer, and a copyright notice for SPHERE Research, LLC, in the app footer, page metadata and structured data.",
+   "ref": "v1.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "changelog:1.1.0:0",
+   "date": "2026-10-16",
+   "type": "addition",
+   "source": "changelog",
+   "title": "Version number shown beside the logo at all times, with build date and commit in its tooltip.",
+   "ref": "v1.1.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md",
+   "category": "Added"
+  },
+  {
+   "id": "pr:16",
+   "date": "2026-10-14T23:50:51Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Lab SEO: longer meta description and fallback copy",
+   "ref": "#16",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/16",
+   "status": "merged"
+  },
+  {
+   "id": "commit:c183bb592b87ed068592d67fec8e8c96b9f63896",
+   "date": "2026-10-14T19:50:50-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #16 from cssofny2/seo/lab-content-description",
+   "ref": "c183bb5",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/c183bb592b87ed068592d67fec8e8c96b9f63896"
+  },
+  {
+   "id": "commit:da36dc50bbe8c67e80a2e125c5f11a2c615555c6",
+   "date": "2026-10-14T19:46:46-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Shorten lab meta description to fit search snippets",
+   "ref": "da36dc5",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/da36dc50bbe8c67e80a2e125c5f11a2c615555c6"
+  },
+  {
+   "id": "commit:52b54cecb8b46c1a3795be73db051c6e6b58957c",
+   "date": "2026-10-14T19:46:36-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Lengthen lab meta description and fallback copy",
+   "ref": "52b54ce",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/52b54cecb8b46c1a3795be73db051c6e6b58957c"
+  },
+  {
+   "id": "pr:15",
+   "date": "2026-10-14T22:50:35Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Lab SEO: canonical, longer title, static fallback, security headers",
+   "ref": "#15",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/15",
+   "status": "merged"
+  },
+  {
+   "id": "commit:55857d26e057f98a53e268e07fde0d9ded553a81",
+   "date": "2026-10-14T18:50:35-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #15 from cssofny2/seo/lab-static-shell",
+   "ref": "55857d2",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/55857d26e057f98a53e268e07fde0d9ded553a81"
+  },
+  {
+   "id": "commit:48dd3c47a0295063ac0e8681900f68ba813caa5f",
+   "date": "2026-10-14T18:41:17-04:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "Add security response headers for the lab site",
+   "ref": "48dd3c4",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/48dd3c47a0295063ac0e8681900f68ba813caa5f"
+  },
+  {
+   "id": "commit:fd2774a9aae6abbdffb21707d2728b4e5f208527",
+   "date": "2026-10-14T18:39:45-04:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "Add canonical, longer title and static fallback content to lab page",
+   "ref": "fd2774a",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/fd2774a9aae6abbdffb21707d2728b4e5f208527"
+  },
+  {
+   "id": "pr:14",
+   "date": "2026-10-11T01:04:04Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Fix 3D assembly visibility controls",
+   "ref": "#14",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/14",
+   "status": "merged"
+  },
+  {
+   "id": "commit:423ea8645cec3e38e13adc1f1b0347210dcbd68f",
+   "date": "2026-10-10T21:04:03-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #14 from cssofny2/fix/assembly-visibility-controls",
+   "ref": "423ea86",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/423ea8645cec3e38e13adc1f1b0347210dcbd68f"
+  },
+  {
+   "id": "commit:240e2f3e63f35697289a3e7f8a3d3a77cb039120",
+   "date": "2026-10-10T21:01:28-04:00",
+   "type": "correction",
+   "source": "commit",
+   "title": "fix: make assembly visibility controls reliable",
+   "ref": "240e2f3",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/240e2f3e63f35697289a3e7f8a3d3a77cb039120"
+  },
+  {
+   "id": "commit:3d6455e413badde76043e17a1ab6f6940078ba3e",
+   "date": "2026-10-09T23:03:54-04:00",
+   "type": "maintenance",
+   "source": "commit",
+   "title": "ci: add reproducible bundle and browser performance audit",
+   "ref": "3d6455e",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/3d6455e413badde76043e17a1ab6f6940078ba3e"
+  },
+  {
+   "id": "pr:13",
+   "date": "2026-10-09T03:48:18Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Split vendor chunks (clears 500 kB warning)",
+   "ref": "#13",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/13",
+   "status": "merged"
+  },
+  {
+   "id": "commit:7c988260dae0277c553b0d484345801a198acd3d",
+   "date": "2026-10-08T23:48:18-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #13 from cssofny2/perf/vendor-chunks",
+   "ref": "7c98826",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/7c988260dae0277c553b0d484345801a198acd3d"
+  },
+  {
+   "id": "commit:caaba041e3d3187763b812217e9a27fe96519175",
+   "date": "2026-10-08T23:47:19-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge main into perf/vendor-chunks",
+   "ref": "caaba04",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/caaba041e3d3187763b812217e9a27fe96519175"
+  },
+  {
+   "id": "pr:12",
+   "date": "2026-10-09T03:46:01Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Pin 'latest' dependencies to locked versions",
+   "ref": "#12",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/12",
+   "status": "merged"
+  },
+  {
+   "id": "commit:2dc380a41d5a42e8b820ab924eef77b7a6da868d",
+   "date": "2026-10-08T23:46:00-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #12 from cssofny2/chore/pin-deps",
+   "ref": "2dc380a",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/2dc380a41d5a42e8b820ab924eef77b7a6da868d"
+  },
+  {
+   "id": "commit:fa2ea74aaab00dc3c9b574b9a6396af962336fb3",
+   "date": "2026-10-08T23:44:42-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge main into chore/pin-deps",
+   "ref": "fa2ea74",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/fa2ea74aaab00dc3c9b574b9a6396af962336fb3"
+  },
+  {
+   "id": "pr:11",
+   "date": "2026-10-09T03:43:16Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Upgrade to Tailwind CSS 4 (clears npm audit)",
+   "ref": "#11",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/11",
+   "status": "merged"
+  },
+  {
+   "id": "commit:ac08c010bb0a190615938cc89cbe7025ef277325",
+   "date": "2026-10-08T23:43:16-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #11 from cssofny2/chore/tailwind-4",
+   "ref": "ac08c01",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ac08c010bb0a190615938cc89cbe7025ef277325"
+  },
+  {
+   "id": "commit:1a495476c0055301b7831de76ef281db942910c0",
+   "date": "2026-10-08T23:41:08-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge main into chore/tailwind-4",
+   "ref": "1a49547",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/1a495476c0055301b7831de76ef281db942910c0"
+  },
+  {
+   "id": "pr:10",
+   "date": "2026-10-09T03:40:55Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Repo hygiene: untrack dist, remove stray files, run CI on main",
+   "ref": "#10",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/10",
+   "status": "merged"
+  },
+  {
+   "id": "commit:64a05f27b6c440330e046478629dc4634759bf1f",
+   "date": "2026-10-08T23:40:54-04:00",
+   "type": "merge",
+   "source": "commit",
+   "title": "Merge pull request #10 from cssofny2/fix/untrack-dist",
+   "ref": "64a05f2",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/64a05f27b6c440330e046478629dc4634759bf1f"
+  },
+  {
+   "id": "commit:9e1c19133639fe61446c49a000e390aba47a9ea6",
+   "date": "2026-10-08T23:33:51-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Split react and charts into separate vendor chunks",
+   "ref": "9e1c191",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/9e1c19133639fe61446c49a000e390aba47a9ea6"
+  },
+  {
+   "id": "commit:9356ce58550fe1c91734aa679b167cbdf6e51101",
+   "date": "2026-10-08T23:32:54-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Pin 'latest' dependencies to caret ranges of locked versions",
+   "ref": "9356ce5",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/9356ce58550fe1c91734aa679b167cbdf6e51101"
+  },
+  {
+   "id": "commit:a84fafb24df7f75cf968a81be716011a20945141",
+   "date": "2026-10-08T23:31:54-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Upgrade to Tailwind CSS 4 via @tailwindcss/vite",
+   "ref": "a84fafb",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/a84fafb24df7f75cf968a81be716011a20945141"
+  },
+  {
+   "id": "commit:f86c8e7b49fa701fd866c0b4f1f983ed737c237e",
+   "date": "2026-10-08T23:29:58-04:00",
+   "type": "removal",
+   "source": "commit",
+   "title": "Remove unreferenced legacy root tsx and zip bundle",
+   "ref": "f86c8e7",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/f86c8e7b49fa701fd866c0b4f1f983ed737c237e"
+  },
+  {
+   "id": "commit:a039f75e7a19962cc395934e4a1c63e043cf7e62",
+   "date": "2026-10-08T23:29:51-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Run foundation validation on pushes to main",
+   "ref": "a039f75",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/a039f75e7a19962cc395934e4a1c63e043cf7e62"
+  },
+  {
+   "id": "commit:3832d3025b4e0abeece3d5f6088ff6f074f0e0a1",
+   "date": "2026-10-08T23:29:10-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Stop tracking build output in dist/ (already in .gitignore)",
+   "ref": "3832d30",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/3832d3025b4e0abeece3d5f6088ff6f074f0e0a1"
+  },
+  {
+   "id": "pr:9",
+   "date": "2026-10-09T03:23:31Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Feature/cr 102 cancellable runner",
+   "ref": "#9",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/9",
+   "status": "merged"
+  },
+  {
+   "id": "commit:fb95364e8e88f5d62af473d859db247a7c8d2cfd",
+   "date": "2026-10-08T23:23:31-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Feature/cr 102 cancellable runner (#9)",
+   "ref": "fb95364",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/fb95364e8e88f5d62af473d859db247a7c8d2cfd"
+  },
+  {
+   "id": "pr:8",
+   "date": "2026-10-09T03:07:01Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Feature/cr 102 cancellable runner",
+   "ref": "#8",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/8",
+   "status": "merged"
+  },
+  {
+   "id": "commit:5a35d1415393a4810041f33b44ea6be6e482ba3c",
+   "date": "2026-10-08T23:07:01-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Feature/cr 102 cancellable runner (#8)",
+   "ref": "5a35d14",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/5a35d1415393a4810041f33b44ea6be6e482ba3c"
+  },
+  {
+   "id": "pr:5",
+   "date": "2026-10-07T17:59:00Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "CR-101: Validated scan plans and typed run contract",
+   "ref": "#5",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/5",
+   "status": "merged",
+   "labUrl": "https://lab.spheredesci.org/#/runs"
+  },
+  {
+   "id": "commit:ebd80ae315412056621fc93f5180c2c261bde8f9",
+   "date": "2026-10-07T13:58:59-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "CR-101: Validated scan plans and typed run contract (#5)",
+   "ref": "ebd80ae",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ebd80ae315412056621fc93f5180c2c261bde8f9",
+   "labUrl": "https://lab.spheredesci.org/#/runs"
+  },
+  {
+   "id": "pr:6",
+   "date": "2026-10-07T17:57:42Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "CR-102: cancellation utilities and test-gated preview builds",
+   "ref": "#6",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/6",
+   "status": "merged"
+  },
+  {
+   "id": "commit:77664fb10250fd5f510dac23d17ff1dd891241cc",
+   "date": "2026-10-07T00:43:23-04:00",
+   "type": "documentation",
+   "source": "commit",
+   "title": "docs: standardize SphereVL addresses and add lab crawler files",
+   "ref": "77664fb",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/77664fb10250fd5f510dac23d17ff1dd891241cc"
+  },
+  {
+   "id": "pr:4",
+   "date": "2026-10-05T16:36:38Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Reclaim screen space with compact workspace and instrument focus",
+   "ref": "#4",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/4",
+   "status": "merged"
+  },
+  {
+   "id": "commit:0a6ab32ed2009bc3202e3ac4e2f9fd5c2e96b362",
+   "date": "2026-10-05T12:36:38-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Compact workspace with resizable journal and instrument focus (#4)",
+   "ref": "0a6ab32",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/0a6ab32ed2009bc3202e3ac4e2f9fd5c2e96b362"
+  },
+  {
+   "id": "pr:3",
+   "date": "2026-10-05T14:49:34Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Update metrology simulator from uploaded source",
+   "ref": "#3",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/3",
+   "status": "merged"
+  },
+  {
+   "id": "commit:ecd7dbfd7dc05ac45c3c76f294007555b2985c0d",
+   "date": "2026-10-05T10:49:34-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Integrate updated simulator with scan automation, faults, and notebook (#3)",
+   "ref": "ecd7dbf",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/ecd7dbfd7dc05ac45c3c76f294007555b2985c0d",
+   "labUrl": "https://lab.spheredesci.org/#/notebook"
+  },
+  {
+   "id": "pr:2",
+   "date": "2026-10-05T14:33:01Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "Install and configure Vercel Web Analytics",
+   "ref": "#2",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/2",
+   "status": "merged"
+  },
+  {
+   "id": "commit:f046b988b70f8b1a51ab81438237ec3abdc21997",
+   "date": "2026-10-05T10:33:01-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Install and configure Vercel Web Analytics (#2)",
+   "ref": "f046b98",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/f046b988b70f8b1a51ab81438237ec3abdc21997"
+  },
+  {
+   "id": "pr:1",
+   "date": "2026-10-05T14:15:39Z",
+   "type": "pull-request",
+   "source": "pull-request",
+   "title": "sphere control room v3.0",
+   "ref": "#1",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/pull/1",
+   "status": "merged"
+  },
+  {
+   "id": "commit:589bd9f1265650b2b92b251840a600e6d362c543",
+   "date": "2026-10-05T10:15:39-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "sphere control room v3.0 (#1)",
+   "ref": "589bd9f",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/589bd9f1265650b2b92b251840a600e6d362c543"
+  },
+  {
+   "id": "commit:f868d1b32ce72d70c7b1d1dac8b4da98c1faec88",
+   "date": "2026-10-05T14:05:07+00:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Configure reproducible Vercel builds and repository ignores",
+   "ref": "f868d1b",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/f868d1b32ce72d70c7b1d1dac8b4da98c1faec88"
+  },
+  {
+   "id": "commit:8f7bd2a73dbc335503ff597716d834da63a05c1d",
+   "date": "2026-10-03T18:59:57-04:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "Add files via upload",
+   "ref": "8f7bd2a",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/8f7bd2a73dbc335503ff597716d834da63a05c1d"
+  },
+  {
+   "id": "commit:efc7c2fd0ed58ebccf4323ccb05b974285a4b008",
+   "date": "2026-10-03T18:57:36-04:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "Add files via upload",
+   "ref": "efc7c2f",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/efc7c2fd0ed58ebccf4323ccb05b974285a4b008"
+  },
+  {
+   "id": "commit:8753cffe2a8f60c6078f0712f2b7941b42728052",
+   "date": "2026-10-03T16:51:18-04:00",
+   "type": "addition",
+   "source": "commit",
+   "title": "Add files via upload",
+   "ref": "8753cff",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/8753cffe2a8f60c6078f0712f2b7941b42728052"
+  },
+  {
+   "id": "commit:53f44b278c954fb9ab8180abca84e185f75536af",
+   "date": "2026-10-03T16:38:50-04:00",
+   "type": "modification",
+   "source": "commit",
+   "title": "Initial commit",
+   "ref": "53f44b2",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/commit/53f44b278c954fb9ab8180abca84e185f75536af"
+  },
+  {
+   "id": "changelog:1.0.0:0",
+   "date": null,
+   "type": "release-note",
+   "source": "changelog",
+   "title": "Initial public release of the S.P.H.E.R.E. Metrology Lab simulator.",
+   "ref": "v1.0.0",
+   "url": "https://github.com/cssofny2/sphere-control-room-v2/blob/main/CHANGELOG.md"
+  }
+ ]
+}
