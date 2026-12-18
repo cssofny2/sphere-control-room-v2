@@ -1,0 +1,64 @@
+# STAGED COPY — not active here. To install: move this file to
+# .github/workflows/update-history.yml (GitHub web UI or a local push with
+# workflows permission; the Muse GitHub App cannot push workflow files).
+# Until then every Vercel deploy regenerates the history at build time
+# (scripts/build-history.mjs --union), so the live changelog stays current.
+# scripts/deploy-guards.test.mjs keeps this copy present and complete.
+#
+name: Update complete changelog history
+
+# After every push to main, regenerate src/features/history.json from the full
+# git history, all pull requests and CHANGELOG.md, and commit it back so the
+# Version & Changes page (#/changelog) always lists every recorded change.
+#
+# Loop guards (any one of these stops a self-trigger):
+#   - paths-ignore: the bot commit touches only history.json;
+#   - the job is skipped for github-actions[bot] / [skip history] commits;
+#   - scripts/build-history.mjs excludes its own history-update commits, so
+#     regenerating on top of one produces no diff.
+# The bot commit deliberately does NOT say [skip ci]: Vercel honours that and
+# would skip deploying the updated history, leaving the live page stale.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'src/features/history.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-history
+  cancel-in-progress: false
+
+jobs:
+  update-history:
+    if: >-
+      github.actor != 'github-actions[bot]' &&
+      !contains(github.event.head_commit.message, '[skip history]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - name: Regenerate complete history
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HISTORY_REQUIRE_PRS: '1'
+        run: node scripts/build-history.mjs
+      - name: Commit updated history
+        run: |
+          if git diff --quiet -- src/features/history.json; then
+            echo "history.json already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/features/history.json
+          git commit -m "chore(changelog): update complete history [skip history]"
+          git push
