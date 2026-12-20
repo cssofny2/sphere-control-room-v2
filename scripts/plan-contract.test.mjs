@@ -90,7 +90,7 @@ console.log('PASS bounded point plans and explicit manual recording contract');
 const state = {
   facility: { seed: input.seed, speed: 1 }, model: { location: true },
   stage: { x: 20, y: 0, z: 0, actualX: 19.5, actualY: 0, actualZ: 0 },
-  vna: { center: 230500, span: 5000, points: 401, ifbw: 100, averagingEnabled: false, averagingCount: 4 },
+  vna: { center: 21000, span: 500, points: 401, ifbw: 100, averagingEnabled: false, averagingCount: 4 },
   chamber: { temperature: 22, pressure: 760, faraday: true, isolation: true },
 };
 const contract = R.createRunContract(a, state, 12.5);

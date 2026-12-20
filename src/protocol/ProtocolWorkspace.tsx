@@ -12,6 +12,7 @@ import {
   WHITEPAPER_VERSION,
 } from './loc1';
 import { simulatePositionRun, type PositionScenario, type PositionSimulationRun } from './positionSimulation';
+import { FROZEN_ITEMS, PLANNED_SIMULATOR_DEFAULTS, QUALIFICATION_GATED_ITEMS } from '../simulation/twinPlatform';
 
 type Props = {
   state: any;
@@ -60,7 +61,7 @@ export default function ProtocolWorkspace({
   const [delta, setDelta] = useState(5);
   const [contrast, setContrast] = useState(1.2);
   const [placementSe, setPlacementSe] = useState(1.2);
-  const [sampleRate, setSampleRate] = useState(96000);
+  const [sampleRate, setSampleRate] = useState<number>(PLANNED_SIMULATOR_DEFAULTS.daqSampleRateSps); // planned DAQ default 250 kS/s (simulated)
   const [drive, setDrive] = useState(0.4);
   const [rotation90, setRotation90] = useState(false);
   const [rotation180, setRotation180] = useState(false);
@@ -85,14 +86,14 @@ export default function ProtocolWorkspace({
   const [positionRun, setPositionRun] = useState<PositionSimulationRun | null>(null);
   const [positionError, setPositionError] = useState('');
 
-  const f0 = Number(state.vna.center) || 230500;
-  const uc = Math.sqrt((23 * uThermal) ** 2 + (f0 * uClock / 1e9) ** 2 + uBaseline ** 2 + 2 * correlation * 23 * uThermal * uBaseline);
+  const f0 = Number(state.vna.center) || 21000;
+  const uc = Math.sqrt((2.1 * uThermal) ** 2 + (f0 * uClock / 1e9) ** 2 + uBaseline ** 2 + 2 * correlation * 2.1 * uThermal * uBaseline); // 2.1 Hz/K = 100 ppm/K at ~21 kHz
   const powerPass = delta >= 3.3 * placementSe;
   const tostLo = contrast - 1.96 * placementSe;
   const tostHi = contrast + 1.96 * placementSe;
   const equivalent = tostLo > -delta && tostHi < delta;
-  const aliasedFrequency = Math.abs(((230500 + sampleRate / 2) % sampleRate) - sampleRate / 2);
-  const thermalDelta = 23 * (Number(state.chamber.temperature) - 20);
+  const aliasedFrequency = Math.abs(((21000 + sampleRate / 2) % sampleRate) - sampleRate / 2); // ~21 kHz estimate
+  const thermalDelta = 2.1 * (Number(state.chamber.temperature) - 20); // ~100 ppm/K at ~21 kHz, illustrative
   const mac = useMemo(() => Array.from({ length: 8 }, (_, y) => Array.from({ length: 8 }, (_, x) => {
     const r = Math.hypot(x - 3.5, y - 3.5);
     return Math.max(0, Math.min(1, 0.15 + 0.78 * Math.exp(-((r - 2.2) ** 2) / 2.4)));
@@ -110,10 +111,10 @@ export default function ProtocolWorkspace({
     ['M5', 'Independent replication', 'External replication dataset; independent execution and public comparison'],
   ];
   const artifacts = [
-    ['T-01', 'Test', '99.999% Cu (proposed)', '~9.2 mm OD (~4.6 mm R)', 'Batch A'],
-    ['R-01', 'Stationary reference', '99.999% Cu (proposed)', '~9.2 mm OD (~4.6 mm R)', 'Batch A'],
-    ['S-01', 'Spare', '99.999% Cu (proposed)', '~9.2 mm OD (~4.6 mm R)', 'Batch A'],
-    ['D-01', 'Dummy (null / fixture check)', '99.999% Cu (proposed)', '~9.2 mm OD (~4.6 mm R)', 'Batch-matched'],
+    ['T-01', 'Test', '99.999% Cu (proposed)', '101.6 mm OD (4 in), 1.5875 mm wall', 'Batch A'],
+    ['R-01', 'Stationary reference', '99.999% Cu (proposed)', '101.6 mm OD (4 in), 1.5875 mm wall', 'Batch A'],
+    ['S-01', 'Spare', '99.999% Cu (proposed)', '101.6 mm OD (4 in), 1.5875 mm wall', 'Batch A'],
+    ['D-01', 'Dummy (null / fixture check)', '99.999% Cu (proposed)', '101.6 mm OD (4 in), 1.5875 mm wall', 'Batch-matched'],
   ];
 
   const enableStrict = (enabled: boolean) => {
@@ -156,8 +157,8 @@ export default function ProtocolWorkspace({
         mode: positionMode,
         seed: positionSeed,
         replicatesPerPosition: positionReplicates,
-        nominalTestFrequencyHz: 230500,
-        nominalReferenceFrequencyHz: 230500,
+        nominalTestFrequencyHz: 21000,
+        nominalReferenceFrequencyHz: 21000,
         fitNoiseStdHz: 0.02,
         sharedClockNoiseStdPpb: 10,
         hypothesisShiftPpm,
@@ -188,10 +189,10 @@ export default function ProtocolWorkspace({
         geometryStatus: 'proposed educational coordinates; 0.40 m center-to-center A/B spacing from Whitepaper v1.0 Section 5.3',
       },
       assumptions: {
-        nominalFrequencyHz: 230500,
+        nominalFrequencyHz: 21000,
         fitNoiseStdHz: 0.02,
         thermalCoefficientPpmPerK: -100,
-        thermalCoefficientStatus: 'illustrative order-of-magnitude (~1e-4 K^-1, ~23 Hz/K at 230 kHz); must be measured per artifact',
+        thermalCoefficientStatus: 'illustrative order-of-magnitude (~1e-4 K^-1, ~2.1 Hz/K at ~21 kHz); must be measured per artifact',
         replicatesAreIndependentBlocks: false,
       },
       configuration: positionRun.configuration,
@@ -234,27 +235,43 @@ export default function ProtocolWorkspace({
       {tab === 'overview' && <>
         <div className="grid gap-3 md:grid-cols-4">
           <Metric name="Study status" value="PROPOSAL · SIMULATED" />
-          <Metric name="Breathing-mode estimate" value="~4.6" unit="mm R (~9.2 mm OD)" />
-          <Metric name="A ↔ B spacing (Sec. 5.3)" value="0.400" unit="m center-to-center" />
+          <Metric name="Frozen geometry" value="101.6" unit="mm OD (4 in) · 1.5875 mm wall" />
+          <Metric name="A ↔ B pilot spacing (planned/simulated)" value={Number(state.protocol?.separationM ?? PLANNED_SIMULATOR_DEFAULTS.abSeparationM).toFixed(3)} unit="m center-to-center · options 0.2 / 0.4 / 0.8 m" />
           <Metric name="Confirmatory design" value="80" unit="placements (10×8, α=0.01)" />
         </div>
         <div className="grid gap-4 xl:grid-cols-2">
           <section className={card}>
-            <h2 className="text-sm font-bold">Static LOC-1 positioning rail (Section 5.3)</h2>
-            <p className="mt-1 text-[11px] text-zinc-500">Same-enclosure two-position design: 0.40 m center-to-center A/B separation with stationary reference sphere R at a third fixed position. At least 40 placements per position (80 principal placements, 10 blocks of 8), 30 min default settling, and ≥1 Hz environmental logging.</p>
-            <svg viewBox="0 0 620 145" role="img" aria-label="Static rail with positions A and B separated by 0.40 metres" className="mt-3 w-full rounded bg-black/40">
+            <h2 className="text-sm font-bold">Twin synchronized platforms — concept correction (2026-12-19)</h2>
+            <p className="mt-1 text-[11px] text-zinc-500">Not a table: two identical setups (sphere, hardware, enclosure), each fully enclosed, double Faraday-layered, extremely-high-vacuum and thermally stable, on seismic/vibration damping, with precise servo positioning anywhere programmed. Synchronized exact-time measurements in a logical sequence address moment-to-moment Earth-motion position change. Simulated/planned only, pre-results, $0 raised, no instrument connected. A/B pilot default is 0.40 m with 0.2 / 0.8 m pilot options (planned/simulated); adopting this concept for a real run requires a protocol amendment first. Budget: the twin design is written in as the design; it is not constrained by the earlier $10k readiness / $50k staged frame ($0 raised). Re-costing happens after design freeze, and staged funding will be revised accordingly.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Metric name="Vacuum target ×2 (planned)" value="1×10⁻⁷" unit="mbar · simulated, not measured" />
+              <Metric name="Drive (planned)" value="Electrostatic" unit="simulated" />
+              <Metric name="Piezo servo (planned)" value="≤1" unit="µm repeatability target · qualification-gated" />
+              <Metric name="DAQ (planned)" value="250" unit="kS/s · common clock, GPSDO-disciplined" />
+              <Metric name="Sequence (planned)" value="ABBA" unit="synchronized exact-time · simulated" />
+              <Metric name="Thermal gradient" value="HALT" unit="on limit · limit unset, qualification-gated" />
+              <Metric name="SESOI δ" value="UNSET" unit="gated · no confirmatory claim until set" />
+              <Metric name="Budget" value="RE-COST" unit="after design freeze · $0 raised" />
+            </div>
+            <label className="mt-3 block text-[11px] text-zinc-400">A/B pilot separation (planned/simulated; default 0.40 m)
+              <select className={input} aria-label="A/B pilot separation in metres" value={Number(state.protocol?.separationM ?? PLANNED_SIMULATOR_DEFAULTS.abSeparationM)} onChange={event => dispatch({ type: 'PATCH', domain: 'protocol', patch: { separationM: Number(event.target.value) } })}>
+                {PLANNED_SIMULATOR_DEFAULTS.abPilotOptionsM.map(option => <option key={option} value={option}>{option.toFixed(2)} m{option === PLANNED_SIMULATOR_DEFAULTS.abSeparationM ? ' (pilot default)' : ''}</option>)}
+              </select>
+            </label>
+            <p className="mt-2 text-[10px] leading-relaxed text-zinc-500"><strong className="text-sky-200">Frozen:</strong> {FROZEN_ITEMS.join('; ')}. <strong className="text-amber-200">Qualification-gated:</strong> {QUALIFICATION_GATED_ITEMS.join('; ')}. All planned/simulated, not measured; pre-results, $0 raised, no instrument connected.</p>
+            <svg viewBox="0 0 620 145" role="img" aria-label="Twin identical enclosed platforms with synchronized exact-time ABBA sequence; pilot separation selectable 0.2, 0.4 or 0.8 metres, default 0.40" className="mt-3 w-full rounded bg-black/40">
               <line x1="88" y1="76" x2="532" y2="76" stroke="#94a3b8" strokeWidth="8" />
               <line x1="112" y1="106" x2="508" y2="106" stroke="#38bdf8" strokeWidth="1.5" />
               <path d="M112 98v16M508 98v16" stroke="#38bdf8" strokeWidth="2" />
               <g fill="#c47a54" stroke="#f3b79c" strokeWidth="2"><circle cx="112" cy="68" r="8"/><circle cx="508" cy="68" r="8"/></g>
               <text x="112" y="38" fill="#e2e8f0" fontSize="16" textAnchor="middle">A · T / R</text>
               <text x="508" y="38" fill="#e2e8f0" fontSize="16" textAnchor="middle">B · T / R</text>
-              <text x="310" y="100" fill="#7dd3fc" fontSize="14" textAnchor="middle">0.400 m</text>
+              <text x="310" y="100" fill="#7dd3fc" fontSize="14" textAnchor="middle">{Number(state.protocol?.separationM ?? PLANNED_SIMULATOR_DEFAULTS.abSeparationM).toFixed(3)} m (planned)</text>
             </svg>
           </section>
           <section className={card}>
             <h2 className="text-sm font-bold">Thermal vacuum &amp; environmental targets (Section 2.6)</h2>
-            <p className="mt-1 text-[11px] text-zinc-500">Target thermal stability: ±0.001 K (±1 mK, ~0.023 Hz at 230 kHz). Shielding objective: &gt;100 dB design target (must be measured across seams, windows, and feedthroughs). Vacuum pressure is a protocol parameter selected after safety and excitation qualification.</p>
+            <p className="mt-1 text-[11px] text-zinc-500">Target thermal stability: ±0.001 K (±1 mK, ~0.0021 Hz at ~21 kHz). Shielding objective: &gt;100 dB design target (must be measured across seams, windows, and feedthroughs). Vacuum pressure is a protocol parameter selected after safety and excitation qualification.</p>
             <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="Thermal target" value="±0.001" unit="K (±1 mK)" /><Metric name="Live simulator temperature" value={Number(state.chamber.temperature).toFixed(3)} unit="°C" /></div>
             <p className="mt-3 rounded border border-amber-800/60 bg-amber-950/30 p-2 text-[10px] text-amber-200">Optical LDV measures mechanical motion; VNA measures electromagnetic response of the sphere–probe–fixture system. Agreement between channels must be demonstrated rather than presumed (Section 2.3).</p>
           </section>
@@ -277,15 +294,15 @@ export default function ProtocolWorkspace({
             <p className="mt-1 text-[10px] text-zinc-500">Primary measurand is the differential ratio r(t) = f_T(t) / f_R(t), with location contrast Δ_ppb = 10⁹(r̄_A − r̄_B). Actual baseline ratio is retained rather than assuming exact equality.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Metric name="Copper properties" value="E=130 GPa" unit="ρ=8960 kg/m³, ν=0.34" />
-              <Metric name="Thermal coeff. est." value="~1×10⁻⁴" unit="K⁻¹ (~23 Hz/K)" />
-              <Metric name="Selection criterion" value="&gt;230" unit="kHz (speculative)" />
+              <Metric name="Thermal coeff. est." value="~1×10⁻⁴" unit="K⁻¹ (~2.1 Hz/K at ~21 kHz)" />
+              <Metric name="Breathing-mode estimate" value="~21" unit="kHz (modal survey pending)" />
               <Metric name="Records in ledger" value={String(records.length)} />
             </div>
           </section>
         </div>
         <section className={card}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><h2 className="text-sm font-bold">Artifact provenance ledger · illustrative (Section 2.1)</h2><p className="mt-1 text-[10px] text-zinc-500">Four high-purity spheres (test, stationary reference, spare, dummy). Procurement must separately document chemical purity, oxygen content, fabrication process, wall thickness, surface treatment, and residual stress.</p></div>
+            <div><h2 className="text-sm font-bold">Artifact provenance ledger · illustrative (Section 2.1)</h2><p className="mt-1 text-[10px] text-zinc-500">Four high-purity spheres (test, stationary reference, spare, dummy), frozen geometry 101.6 mm (4 in) OD, 1.5875 mm (1/16 in) wall, thin hollow copper. Procurement must separately document chemical purity, oxygen content, fabrication process, wall thickness, surface treatment, and residual stress.</p></div>
             <label className="flex items-center gap-2 text-xs text-zinc-300"><input type="checkbox" checked={strict} onChange={event => enableStrict(event.target.checked)} /> OSF strict-mode constraints (simulation)</label>
           </div>
           <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-xs"><thead className="text-zinc-500"><tr>{['ID', 'Role', 'Purity', 'Geometry est.', 'Batch'].map(item => <th key={item} className="border-b border-zinc-800 p-2">{item}</th>)}</tr></thead><tbody>{artifacts.map(row => <tr key={row[0]}>{row.map((cell, index) => <td key={index} className="border-b border-zinc-900 p-2 font-mono text-zinc-300">{cell}</td>)}</tr>)}</tbody></table></div>
@@ -349,13 +366,13 @@ export default function ProtocolWorkspace({
                 <Field title="Repeats per position" value={positionReplicates} min={1} max={20} step="1" onChange={value => { if (!Number.isFinite(value)) return; setPositionReplicates(Math.max(1, Math.min(20, Math.floor(value)))); setPositionRun(null); }} />
               </div>}
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <Metric name="Nominal resonance" value="230,500" unit="Hz · synthetic" />
+                <Metric name="Nominal resonance" value="21,000" unit="Hz · synthetic" />
                 <Metric name="Fit noise" value="0.020" unit="Hz SD · illustrative" />
                 <Metric name="Thermal gate" value="0.010" unit="K · draft" />
                 <Metric name="Clock state" value={state.clock?.locked ? 'LOCKED' : 'UNLOCKED'} />
               </div>
               {positionMode === 'null' && <p className="mt-3 rounded border border-sky-900 bg-sky-950/30 p-2 text-[10px] text-sky-200">Intrinsic A/B shift is zero by default; random fit noise may still produce a nonzero observed contrast.</p>}
-              {positionMode === 'hypothetical_injection' && <p className="mt-3 rounded border border-amber-900 bg-amber-950/30 p-2 text-[10px] text-amber-200">A user-selected synthetic effect is not a prediction attributed to Bashar or an experimental finding.</p>}
+              {positionMode === 'hypothetical_injection' && <p className="mt-3 rounded border border-amber-900 bg-amber-950/30 p-2 text-[10px] text-amber-200">A user-selected synthetic effect is not a prediction or an experimental finding.</p>}
               {positionMode === 'artifact_challenge' && <p className="mt-3 rounded border border-amber-900 bg-amber-950/30 p-2 text-[10px] text-amber-200">Illustrative coefficient: −100 ppm/K. The configured B–A temperature difference is checked against the draft 0.010 K gate; flagged data are retained.</p>}
                   {positionError && <p role="alert" className="mt-3 text-xs text-rose-300">{positionError}</p>}
             </section>
@@ -420,14 +437,14 @@ export default function ProtocolWorkspace({
           </section>
           <section className={card}>
             <h2 className="text-sm font-bold">MAC matrix · simulated FEA vs LDV</h2>
-            <p className="mt-1 text-[10px] text-zinc-500">Synthetic mode-shape concordance illustration (Polytec PSV-500-3D-HV / VibroScan QTec Xtra 3D); &gt;230 kHz is a speculative selection criterion inherited from the hypothesis, not an established physical threshold (Section 1.3).</p>
+            <p className="mt-1 text-[10px] text-zinc-500">Synthetic mode-shape concordance illustration (Polytec PSV-500-3D-HV / VibroScan QTec Xtra 3D); &gt;21 kHz is a speculative selection criterion inherited from the hypothesis, not an established physical threshold (Section 1.3).</p>
             <div className="mt-3 flex flex-wrap gap-6"><HeatMap title="FEA model" values={mac} /><HeatMap title="Simulated LDV" values={ldvMac} /></div>
-            <p className="mt-2 text-xs text-sky-200">Mode label: breathing-mode candidate · 230.5 kHz (illustrative; final geometry requires FEA + measured mode shapes).</p>
+            <p className="mt-2 text-xs text-sky-200">Mode label: breathing-mode candidate · ~21 kHz estimate for 101.6 mm OD / 1.5875 mm wall (illustrative; modal survey with FEA + measured mode shapes pending).</p>
           </section>
           <section className={card}>
             <h2 className="text-sm font-bold">TOST / SESOI contrast chart (Section 5.3)</h2>
-            <p className="mt-1 text-[10px] text-zinc-500">Confirmatory analysis: two-sided primary test at α = 0.01 plus equivalence testing against ±SESOI. SESOI is frozen only after calibration demonstrates ≥90% power (Section 5.2).</p>
-            <div className="mt-3 grid grid-cols-2 gap-3"><Field title="Contrast Δloc (ppb)" value={contrast} step="0.1" onChange={setContrast} /><Field title="SESOI δ (ppb)" value={delta} min={0.1} step="0.1" disabled={strict} onChange={setDelta} /><Field title="Standard error (ppb)" value={placementSe} min={0.1} step="0.1" onChange={setPlacementSe} /></div>
+            <p className="mt-1 text-[10px] text-zinc-500">Confirmatory δ is UNSET and gated — the δ value below is a hypothetical teaching input only, not a set SESOI. δ is set only after qualification/calibration demonstrates ≥90% power (Section 5.2); no confirmatory claim until then.</p>
+            <div className="mt-3 grid grid-cols-2 gap-3"><Field title="Contrast Δloc (ppb)" value={contrast} step="0.1" onChange={setContrast} /><Field title="Hypothetical δ for teaching chart only — confirmatory δ unset/gated (ppb)" value={delta} min={0.1} step="0.1" disabled={strict} onChange={setDelta} /><Field title="Standard error (ppb)" value={placementSe} min={0.1} step="0.1" onChange={setPlacementSe} /></div>
             <svg viewBox="0 0 500 92" className="mt-3 w-full" role="img" aria-label={`Contrast confidence interval from ${tostLo.toFixed(2)} to ${tostHi.toFixed(2)} ppb and SESOI bounds plus or minus ${delta} ppb`}>
               <rect x="30" y="32" width="440" height="18" fill="#be123c" opacity=".22" /><rect x={Math.max(30, 250 - delta * 22)} y="32" width={Math.min(440, delta * 44)} height="18" fill="#059669" opacity=".45" />
               <line x1="250" y1="16" x2="250" y2="64" stroke="#cbd5e1" /><line x1={Math.max(30, Math.min(470, 250 + contrast * 22 - 1.96 * placementSe * 22))} y1="41" x2={Math.max(30, Math.min(470, 250 + contrast * 22 + 1.96 * placementSe * 22))} y2="41" stroke="#7dd3fc" strokeWidth="5" /><circle cx={Math.max(30, Math.min(470, 250 + contrast * 22))} cy="41" r="5" fill="#e0f2fe" />
@@ -456,14 +473,14 @@ export default function ProtocolWorkspace({
           <section className={card}>
             <h2 className="text-sm font-bold">Nyquist / aliasing fault injector</h2>
             <label className="mt-3 block text-xs text-zinc-300">ADC sample rate
-              <select className={input} value={sampleRate} onChange={event => setSampleRate(Number(event.target.value))}><option value={96000}>96 kS/s</option><option value={192000}>192 kS/s</option><option value={1000000}>1 MS/s (comparison)</option></select>
+              <select className={input} value={sampleRate} onChange={event => setSampleRate(Number(event.target.value))}><option value={32000}>32 kS/s (aliasing example)</option><option value={96000}>96 kS/s</option><option value={192000}>192 kS/s</option><option value={250000}>250 kS/s (planned DAQ default, common-clock GPSDO)</option><option value={1000000}>1 MS/s (comparison)</option></select>
             </label>
-            <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="Signal" value="230.5" unit="kHz" /><Metric name="Nyquist" value={(sampleRate / 2000).toFixed(1)} unit="kHz" /><Metric name="Folded alias" value={(aliasedFrequency / 1000).toFixed(1)} unit="kHz" /><Metric name="Failure" value={230500 > sampleRate / 2 ? 'ALIASED' : 'PASS'} /></div>
-            <p className="mt-2 text-[10px] text-amber-200">Audio-rate ADCs cannot directly resolve a 230.5 kHz signal. Illustration only.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="Signal" value="~21" unit="kHz estimate" /><Metric name="Nyquist" value={(sampleRate / 2000).toFixed(1)} unit="kHz" /><Metric name="Folded alias" value={(aliasedFrequency / 1000).toFixed(1)} unit="kHz" /><Metric name="Failure" value={21000 > sampleRate / 2 ? 'ALIASED' : 'PASS'} /></div>
+            <p className="mt-2 text-[10px] text-amber-200">Planned DAQ default: 250 kS/s on a common GPSDO-disciplined clock (simulated, not measured). A 32 kS/s ADC cannot directly resolve a ~21 kHz signal (Nyquist 16 kHz); select it to see aliasing. Illustration only.</p>
           </section>
           <section className={card}>
             <h2 className="text-sm font-bold">Thermal drift &amp; non-contact excitation (Sections 2.3, 2.6)</h2>
-            <p className="mt-1 text-[10px] text-zinc-500">Order-of-magnitude copper coefficient ~10⁻⁴ K⁻¹ (~23 Hz/K at 230 kHz, or 0.023 Hz/mK). Air-coupled ultrasonic excitation cannot operate through vacuum; vacuum phases require EMAT or electromagnetic actuation.</p>
+            <p className="mt-1 text-[10px] text-zinc-500">Order-of-magnitude copper coefficient ~10⁻⁴ K⁻¹ (~2.1 Hz/K at ~21 kHz, or 0.0021 Hz/mK). Air-coupled ultrasonic excitation cannot operate through vacuum; vacuum phases require EMAT or electromagnetic actuation.</p>
             <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="Enclosure temperature" value={Number(state.chamber.temperature).toFixed(3)} unit="°C (simulator)" /><Metric name="Modeled frequency shift" value={`${thermalDelta >= 0 ? '+' : ''}${thermalDelta.toFixed(3)}`} unit="Hz" /></div>
             <div className="mt-3"><label className="text-xs text-zinc-300">Non-contact drive amplitude: {drive.toFixed(2)} (relative)<input aria-label="Non-contact drive amplitude" className="mt-2 w-full" type="range" min="0" max="1" step="0.01" value={drive} onChange={event => setDrive(Number(event.target.value))} /></label><Metric name="Illustrative THD" value={(100 * (0.001 + 0.08 * drive ** 2)).toFixed(2)} unit="%" /></div>
           </section>
@@ -550,7 +567,7 @@ export default function ProtocolWorkspace({
           </section>
           <section className={card}>
             <h2 className="text-sm font-bold">Automated SESOI power validator (Section 5.2)</h2>
-            <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="SESOI δ" value={delta.toFixed(2)} unit="ppb" /><Metric name="Required ≥ 3.3 × SE" value={(3.3 * placementSe).toFixed(2)} unit="ppb" /></div>
+            <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="Hypothetical δ (teaching only; confirmatory δ unset/gated)" value={delta.toFixed(2)} unit="ppb" /><Metric name="Required ≥ 3.3 × SE" value={(3.3 * placementSe).toFixed(2)} unit="ppb" /></div>
             <p className={`mt-2 text-xs ${powerPass ? 'text-emerald-300' : 'text-amber-300'}`}>{powerPass ? 'Simulation threshold satisfied.' : 'Increase δ or reduce placement SE before simulated run.'} SESOI must be frozen only after calibration demonstrates ≥90% power.</p>
           </section>
         </div>

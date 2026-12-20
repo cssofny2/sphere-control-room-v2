@@ -2,11 +2,25 @@
 // noisy S11 trace a VNA would draw for it. Pure functions of state, so they can be tested, fitted and replayed
 // without the UI. Simulator output is illustrative and is not experimental evidence.
 
-export const BASE_FREQUENCY = 230500;
-/** Teaching-model location sensitivity (Hz per mm). Shown to students only when the blind (hidden truth) mode is off. */
-/** Teaching-model temperature sensitivity (Hz per °C above 20 °C). Used by the thermal lesson; not shown in blind mode. */
-export const THERMAL_HZ_PER_C = 5;
-export const LOCATION_HZ_PER_MM = { x: 45.2, y: -12.5, z: 80.1 } as const;
+/** Geometry freeze (2026-12-19): thin hollow copper sphere, 4 in OD, 1/16 in wall. */
+export const SPHERE_OD_MM = 101.6;
+export const SPHERE_WALL_MM = 1.5875;
+/**
+ * Expected breathing-mode frequency: ~21 kHz ESTIMATE for the frozen geometry.
+ * Modal survey (FEA + measured mode shapes) is still pending; this is a
+ * synthetic Level 0 teaching default, not a measured resonance.
+ */
+export const BASE_FREQUENCY = 21000;
+/**
+ * Planted synthetic demo effects, rescaled in proportion to the base
+ * frequency (21000/230500) when the geometry froze, so their relative size
+ * (ppm of f0) is unchanged. They are teaching-model inventions, labelled
+ * synthetic wherever shown, not physical predictions.
+ * Teaching-model location sensitivity (Hz per mm). Shown to students only when the blind (hidden truth) mode is off.
+ */
+export const LOCATION_HZ_PER_MM = { x: 4.12, y: -1.14, z: 7.3 } as const;
+/** Teaching-model temperature sensitivity (Hz per °C above 20 °C), rescaled as above. Used by the thermal lesson; not shown in blind mode. */
+export const THERMAL_HZ_PER_C = 0.46;
 
 export interface ModelEffects {
   location?: boolean; temperature?: boolean; pressure?: boolean; clockDrift?: boolean;
@@ -47,9 +61,9 @@ export function trueFrequency(state: ModelState): number {
   const { stage, chamber, model, clock, failures } = state;
   const loc = model.location ? (stage.actualX ?? stage.x) * LOCATION_HZ_PER_MM.x + (stage.actualY ?? stage.y) * LOCATION_HZ_PER_MM.y + (stage.actualZ ?? stage.z) * LOCATION_HZ_PER_MM.z : 0;
   const thermal = model.temperature ? (chamber.temperature - 20) * THERMAL_HZ_PER_C : 0;
-  const air = model.pressure ? (chamber.pressure > 1 ? -250 : -Math.log10(Math.max(chamber.pressure, 1e-8)) * .3) : 0;
-  const clockDrift = (model.clockDrift && (!clock.locked || clock.cableFault)) || failures.clockDrift ? 15.5 : 0;
-  const fixture = model.fixtureDrift ? (stage.x * .2) + (stage.z * .25) : 0;
+  const air = model.pressure ? (chamber.pressure > 1 ? -22.8 : -Math.log10(Math.max(chamber.pressure, 1e-8)) * .027) : 0; // rescaled with f0 (see above)
+  const clockDrift = (model.clockDrift && (!clock.locked || clock.cableFault)) || failures.clockDrift ? 1.41 : 0; // rescaled with f0
+  const fixture = model.fixtureDrift ? (stage.x * .018) + (stage.z * .023) : 0; // rescaled with f0
   return BASE_FREQUENCY + loc + thermal + air + clockDrift + fixture;
 }
 

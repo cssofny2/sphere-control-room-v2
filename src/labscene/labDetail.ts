@@ -4,7 +4,7 @@ import { blobShadowTex, canvasTex, glowTex, type CanvasTex, type Quality } from 
 
 // Extra realism layered on top of the base lab: contact shadows, floor tape, wall panels, posters,
 // a live wall clock, chamber hardware (gaskets, clamps, baffles, cabling, frost), gas-flow particles,
-// static rail labels, rack indicators, lab props, a wall phone and light fixtures.
+// twin platform labels, rack indicators, lab props, a wall phone and light fixtures.
 
 export type DetailCtx = {
   scene: THREE.Scene; room: THREE.Group; bench: THREE.Group; ch: THREE.Group; rack: THREE.Group; stageRoot: THREE.Group;
@@ -72,7 +72,7 @@ export function buildDetail(ctx: DetailCtx, knobs: { panel: string; mesh: THREE.
   };
   poster(-1.9, 2.15, 0.5, 0.7, (c, W, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.fillStyle = '#d62d2d'; c.fillRect(0, 0, W, 60); c.fillStyle = '#fff'; c.font = '800 34px system-ui'; c.textAlign = 'center'; c.fillText('LASER SAFETY', W / 2, 42); c.fillStyle = '#111'; c.font = '600 22px system-ui'; c.textAlign = 'left'; ['Goggles on before shutter opens', 'Never look into the beam', 'Keep reflective items away', 'Shutter closed = safe to open door', 'Report any stray beam'].forEach((l, i) => c.fillText('• ' + l, 16, 110 + i * 44)); });
   poster(-1.3, 2.15, 0.5, 0.7, (c, W, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.fillStyle = '#1f6feb'; c.fillRect(0, 0, W, 60); c.fillStyle = '#fff'; c.font = '800 30px system-ui'; c.textAlign = 'center'; c.fillText('STARTUP ORDER', W / 2, 42); c.fillStyle = '#1f3a5f'; c.textAlign = 'left'; c.font = '600 22px system-ui'; ['1 Main breaker', '2 Power instruments', '3 Rb clock lock', '4 Rough, then turbo', '5 Settle temperature', '6 Calibrate VNA', '7 Open shutter, scan'].forEach((l, i) => c.fillText(l, 18, 100 + i * 38)); });
-  poster(1.9, 2.2, 0.72, 0.5, (c, W, H) => { c.fillStyle = '#f7fafc'; c.fillRect(0, 0, W, H); c.strokeStyle = '#1f6feb'; c.lineWidth = 3; c.beginPath(); c.arc(W * 0.28, H * 0.5, 62, 0, 7); c.stroke(); c.fillStyle = '#d98567'; c.beginPath(); c.arc(W * 0.28, H * 0.5, 14, 0, 7); c.fill(); c.strokeStyle = '#51647a'; c.lineWidth = 2; c.beginPath(); c.moveTo(W * 0.28, 20); c.lineTo(W * 0.28, H * 0.5 - 14); c.stroke(); c.fillStyle = '#1f3a5f'; c.font = '700 24px system-ui'; c.fillText('S.P.H.E.R.E. housing', W * 0.5, H * 0.35); c.font = '500 20px system-ui'; c.fillStyle = '#51647a'; c.fillText('copper artifacts on kinematic mounts', W * 0.5, H * 0.5); c.fillText('fixed A/B rail · 0.40 m', W * 0.5, H * 0.62); c.fillText('LDV beam from above', W * 0.5, H * 0.74); });
+  poster(1.9, 2.2, 0.72, 0.5, (c, W, H) => { c.fillStyle = '#f7fafc'; c.fillRect(0, 0, W, H); c.strokeStyle = '#1f6feb'; c.lineWidth = 3; c.beginPath(); c.arc(W * 0.28, H * 0.5, 62, 0, 7); c.stroke(); c.fillStyle = '#d98567'; c.beginPath(); c.arc(W * 0.28, H * 0.5, 14, 0, 7); c.fill(); c.strokeStyle = '#51647a'; c.lineWidth = 2; c.beginPath(); c.moveTo(W * 0.28, 20); c.lineTo(W * 0.28, H * 0.5 - 14); c.stroke(); c.fillStyle = '#1f3a5f'; c.font = '700 24px system-ui'; c.fillText('S.P.H.E.R.E. housing', W * 0.5, H * 0.35); c.font = '500 20px system-ui'; c.fillStyle = '#51647a'; c.fillText('identical copper spheres x2', W * 0.5, H * 0.5); c.fillText('twin enclosed platforms (planned)', W * 0.5, H * 0.62); c.fillText('LDV beam from above', W * 0.5, H * 0.74); });
   // cork board with notes on the left wall
   { const g = new THREE.Group(); g.position.set(-4.38, 1.65, 1.6); g.rotation.y = Math.PI / 2; room.add(g);
     add(box(1.1, 0.7, 0.025), std({ color: 0xc89a62, roughness: 0.95 }), g, 0, 0, 0, false);
@@ -160,7 +160,7 @@ export function buildDetail(ctx: DetailCtx, knobs: { panel: string; mesh: THREE.
   const breakerLed = basic({ color: 0x334155 }); { const l = new THREE.Mesh(track(new THREE.SphereGeometry(0.01, 10, 8)), breakerLed); l.position.set(-0.2, 0, 0.275); pdu.add(l); const pl = label('MAINS', 0.1, 0.026); pl.mesh.position.set(0.0, 0, 0.275); pdu.add(pl.mesh); }
   const knobTarget = new Map<THREE.Mesh, { cur: number; want: number; panel: string }>(); for (const k of knobs) knobTarget.set(k.mesh, { cur: 0, want: 0, panel: k.panel });
   const knobValue = (s: any, panel: string, i: number) => {
-    const v = panel === 'clock' ? [s.clock?.warmup || 0, 0, 0] : panel === 'vna' ? [((s.vna?.center || 230000) % 5000) / 5000, (s.vna?.span || 5000) / 20000, (s.vna?.ifbw || 100) / 1000] : panel === 'scope' ? [(s.scope?.timebase || 10) / 100, (s.scope?.scale || 0.5), (s.scope?.triggerLevel || 0) + 0.5] : panel === 'ldv' ? [(s.ldv?.laserPower || 50) / 100, (s.ldv?.focus || 0) / 10 + 0.5, (s.ldv?.opticalReturn || 85) / 100] : [s.experiment?.scanProgress || 0, 0, 0];
+    const v = panel === 'clock' ? [s.clock?.warmup || 0, 0, 0] : panel === 'vna' ? [((s.vna?.center || 21000) % 500) / 500, (s.vna?.span || 500) / 2000, (s.vna?.ifbw || 100) / 1000] : panel === 'scope' ? [(s.scope?.timebase || 10) / 100, (s.scope?.scale || 0.5), (s.scope?.triggerLevel || 0) + 0.5] : panel === 'ldv' ? [(s.ldv?.laserPower || 50) / 100, (s.ldv?.focus || 0) / 10 + 0.5, (s.ldv?.opticalReturn || 85) / 100] : [s.experiment?.scanProgress || 0, 0, 0];
     return (v[i] ?? 0) * Math.PI * 1.6 - 0.8;
   };
   const nudge: Record<string, number> = {};
@@ -244,8 +244,8 @@ export function buildDetail(ctx: DetailCtx, knobs: { panel: string; mesh: THREE.
   updaters.push(() => { const ms = Date.now(); const e = easternNow(ms); const sec = e.s + (ms % 1000) / 1000, min = e.m + sec / 60, hr = (e.h % 12) + min / 60; hSec.rotation.z = -sec / 60 * Math.PI * 2; hMin.rotation.z = -min / 60 * Math.PI * 2; hHour.rotation.z = -hr / 12 * Math.PI * 2;
     const k = `${e.y}-${e.mo}-${e.d}`; if (k !== calKey) { calKey = k; calTex.redraw((c, W, H) => drawCalendar(c, W, H, e)); } });
   const pickables: Pickable[] = [
-    { name: 'chamber', label: 'Conceptual atmospheric thermal enclosure', help: 'ov.chamber', root: ctx.parts.chamber, view: 'chamber' },
-    { name: 'stage', label: 'Fixed A/B kinematic rail', help: 'ov.stage', root: ctx.parts.stage, view: 'chamber' },
+    { name: 'chamber', label: 'Twin enclosed vacuum chambers (planned)', help: 'ov.chamber', root: ctx.parts.chamber, view: 'chamber' },
+    { name: 'stage', label: 'Twin servo positioning platforms (planned)', help: 'ov.stage', root: ctx.parts.stage, view: 'chamber' },
     { name: 'ldv', label: 'Laser vibrometer (LDV)', help: 'ov.ldv', root: ctx.parts.ldv, view: 'chamber' },
     { name: 'pumps', label: 'Vacuum pumps', help: 'ov.pumps', root: ctx.parts.pumps, view: 'chamber' },
     { name: 'rack', label: 'Instrument rack', help: 'ov.equipment', root: rack, view: 'rack' },

@@ -198,7 +198,7 @@ export function csvToRecords(rows: readonly string[][], map: Partial<Record<CsvF
     const ts = get('timestamp'), t = ts ? new Date(ts) : null;
     const u = num('uncertaintyHz'), q = num('q');
     records.push({
-      id: `${idPrefix}-${i}`, runId: (get('runId') || runId).trim() || runId, x, y, z, resonance, resonanceShift: resonance - 230500,
+      id: `${idPrefix}-${i}`, runId: (get('runId') || runId).trim() || runId, x, y, z, resonance, resonanceShift: resonance - 21000,
       timestamp: t && !Number.isNaN(t.getTime()) ? t.toISOString() : new Date(0).toISOString(),
       ...(Number.isFinite(q) ? { q } : {}), ...(Number.isFinite(u) && u >= 0 ? { uncertaintyHz: u } : {}),
       valid: true, dataOrigin: 'imported', note: 'Imported from CSV',

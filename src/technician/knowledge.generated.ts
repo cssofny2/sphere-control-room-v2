@@ -220,7 +220,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "whitepaper",
    "doi"
   ],
-  "text": "S.P.H.E.R.E. stands for Spatial Positioning Harmonic Empirical Resonance Experiment. It is an open experimental metrology program (proposal stage, no measurement results yet) testing whether a controlled hollow copper sphere exhibits a reproducible location-associated resonance change relative to a stationary reference sphere. The Version 1.0 whitepaper (October 22, 2026) is published at spheredesci.org/whitepaper and archived under Zenodo DOI 10.5281/zenodo.23583932, alongside the live OSF Protocol LOC-1 preregistration."
+  "text": "S.P.H.E.R.E. stands for Spatial Positioning Harmonic Empirical Resonance Experiment. It is an open experimental metrology program (proposal stage, no measurement results yet) testing whether identical controlled hollow copper spheres in two identical enclosed setups exhibit a reproducible location-associated resonance change under synchronized exact-time measurement. The Version 1.0 whitepaper (October 22, 2026) is published at spheredesci.org/whitepaper and archived under Zenodo DOI 10.5281/zenodo.23583932, alongside the live OSF Protocol LOC-1 preregistration."
  },
  {
   "id": "project.the-location-variable-hypothesis",
@@ -234,7 +234,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "coordinates",
    "why move the stage"
   ],
-  "text": "The core hypothesis (inspired by the Bashar material, treated strictly as a speculative testable question rather than established physics) asks whether moving a controlled copper sphere between specified positions (0.40 m center-to-center A/B separation) produces a repeatable resonance change above 230 kHz relative to a stationary reference sphere. In the simulator, temperature, pressure, RF noise, vibration and clock drift are controlled or modelled so students can separate conventional confounds from any residual."
+  "text": "The core hypothesis, treated strictly as a speculative testable question rather than established physics, asks whether programmed position differences between two identical setups produce a repeatable resonance change. The apparatus is not a table: each setup is a fully enclosed, double Faraday-layered, extremely-high-vacuum, thermally stable chamber on seismic/vibration damping, with precise servo positioning anywhere programmed. Earth motion changes position moment to moment, so both setups measure at the same exact times in a logical sequence. Draft sequence separation 0.40 m is pending decision. Budget: the twin design is written in as the design; it is not constrained by the earlier $10k readiness / $50k staged frame ($0 raised). Re-costing happens after design freeze, and staged funding will be revised accordingly. Frozen geometry (2026-12-19): thin hollow copper sphere, 4 in (101.6 mm) OD, 1.5875 mm (1/16 in) wall, expected breathing mode ~21 kHz estimate with modal survey pending. This is a synthetic Level 0 educational simulator: pre-results, no real instrument connected. In the simulator, temperature, pressure, RF noise, vibration and clock drift are controlled or modelled so students can separate conventional confounds from any residual."
  },
  {
   "id": "project.what-equipment-is-in-the-lab",
@@ -334,7 +334,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "ring-down",
    "alignment"
   ],
-  "text": "The Acquire 3D Scan button steers the laser spot over the sphere and measures each point. Results appear in the Scan results panel on the LDV page with a rotating 3D sphere, surface map and numbers. Scenarios: surface mode map, single-point spectrum, noise-floor check, location sweep, ring-down (damping) and alignment map. Weak optical return, isolation off, air in the chamber or a 100 kHz decoder filter make the result poor."
+  "text": "The Acquire 3D Scan button steers the laser spot over the sphere and measures each point. Results appear in the Scan results panel on the LDV page with a rotating 3D sphere, surface map and numbers. Scenarios: surface mode map, single-point spectrum, noise-floor check, location sweep, ring-down (damping) and alignment map. Weak optical return, isolation off, air in the chamber or a 10 kHz decoder filter (below the ~21 kHz resonance estimate) make the result poor."
  },
  {
   "id": "project.oscilloscope-scenarios",
@@ -350,7 +350,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "60 hz",
    "clock check"
   ],
-  "text": "The scope has four channels, each wired to one real signal: RF monitor, LDV output, 10 MHz clock, room probe, table accelerometer or stage servo. It runs a self-test when powered on. Guided scenarios: confirm the RF drive, check the 10 MHz reference, hunt 60 Hz interference, check vibration isolation, read pump signatures, check the LDV chain, trigger practice and catching a stage move."
+  "text": "The scope has four channels, each wired to one real signal: RF monitor, LDV output, 10 MHz clock, room probe, platform accelerometer or servo positioning. It runs a self-test when powered on. Guided scenarios: confirm the RF drive, check the 10 MHz reference, hunt 60 Hz interference, check vibration isolation, read pump signatures, check the LDV chain, trigger practice and catching a stage move."
  },
  {
   "id": "project.3d-chamber-views",
@@ -567,7 +567,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "points",
    "averaging"
   ],
-  "text": "Power on the VNA, enable RF output and run a sweep to see the S11 resonance near 230.5 kHz. Calibration (SOLT 1-port by default) makes the S11 numbers meaningful and is valid for 3600 seconds (one hour). Changing the center frequency or span invalidates calibration, and the app raises a warning. Defaults are 401 points, 100 Hz IFBW, -10 dBm source power, 5 kHz span."
+  "text": "Power on the VNA, enable RF output and run a sweep to see the S11 resonance near ~21 kHz. Calibration (SOLT 1-port by default) makes the S11 numbers meaningful and is valid for 3600 seconds (one hour). Changing the center frequency or span invalidates calibration, and the app raises a warning. Defaults are 401 points, 100 Hz IFBW, -10 dBm source power, 500 Hz span around the ~21 kHz estimate."
  },
  {
   "id": "startup.ldv-and-laser-safety",
@@ -587,16 +587,19 @@ export const KNOWLEDGE: KBEntry[] = [
   "text": "The Polytec LDV measures surface vibration without contact. Power it on, then open the shutter to emit the laser. Everyone near the beam must wear eye protection; the shutter should stay closed whenever people are working at the chamber. Optical quality drops if the beam is misaligned."
  },
  {
-  "id": "startup.the-xyz-stage",
+  "id": "startup.servo-positioning-twin-platforms-simulated-planned",
   "source": "knowledge/startup.md",
-  "title": "The XYZ stage",
+  "title": "Servo positioning (twin platforms, simulated/planned)",
   "keywords": [
+   "servo",
    "stage",
    "move",
    "home",
    "xyz",
    "position",
-   "limit",
+   "programmed",
+   "twin",
+   "synchronized",
    "settle",
    "clamp",
    "backlash"
@@ -686,32 +689,32 @@ export const KNOWLEDGE: KBEntry[] = [
  {
   "id": "glossary.chamber",
   "source": "MetrologyLabV3.tsx GLOSSARY",
-  "title": "Controlled Thermal Enclosure",
+  "title": "Twin Enclosed Vacuum Platforms (planned)",
   "keywords": [
    "chamber",
-   "controlled thermal enclosure"
+   "twin enclosed vacuum platforms (planned)"
   ],
-  "text": "The LOC-1 concept uses an atmospheric-pressure, optical-window-compatible thermal enclosure. Vacuum pumping belongs only to a separate legacy training simulation."
+  "text": "Two identical setups, each fully enclosed and double Faraday-layered, with an extremely-high-vacuum chamber, thermal stability, seismic/vibration damping and precise servo positioning to any programmed position. Synchronized exact-time measurements in a logical sequence address moment-to-moment Earth-motion position change. Simulated/planned only: pre-results, no instrument connected."
  },
  {
   "id": "glossary.faraday_cage",
   "source": "MetrologyLabV3.tsx GLOSSARY",
-  "title": "Faraday Cage",
+  "title": "Double Faraday Enclosure ×2 (planned)",
   "keywords": [
    "faraday cage",
-   "faraday cage"
+   "double faraday enclosure ×2 (planned)"
   ],
-  "text": "A grounded metallic shield surrounding the experiment. It blocks external electromagnetic interference (EMI) and radio frequency (RF) noise."
+  "text": "Each of the two identical setups is fully enclosed in two grounded Faraday layers blocking external EMI/RF noise. The single simulated shielding switch drives both platform indicators until a dual-state model exists."
  },
  {
   "id": "glossary.vibration_platform",
   "source": "MetrologyLabV3.tsx GLOSSARY",
-  "title": "Active Vibration Isolation",
+  "title": "Seismic/Vibration Damping ×2 (planned)",
   "keywords": [
    "vibration platform",
-   "active vibration isolation"
+   "seismic/vibration damping ×2 (planned)"
   ],
-  "text": "Pneumatic or piezoelectric dampeners that decouple the optical table from floor vibrations (seismic, footsteps, HVAC)."
+  "text": "Each controlled measurement platform sits on seismic/vibration damping decoupling it from floor vibration (seismic, footsteps, HVAC). This is not a tabletop apparatus. Simulated/planned only."
  },
  {
   "id": "glossary.center_freq",
@@ -721,7 +724,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "center freq",
    "center frequency"
   ],
-  "text": "The median frequency of the VNA frequency sweep range. Set near 230.5 kHz for primary sphere resonance."
+  "text": "The median frequency of the VNA frequency sweep range. Set near ~21 kHz for primary sphere resonance."
  },
  {
   "id": "glossary.sweep_points",
@@ -1089,7 +1092,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "4",
    "configure vna"
   ],
-  "text": "Open 'Keysight E5080B VNA'. Turn Power ON. Enable RF output. Trigger a continuous sweep to observe the baseline S11 resonance near 230.5 kHz."
+  "text": "Open 'Keysight E5080B VNA'. Turn Power ON. Enable RF output. Trigger a continuous sweep to observe the baseline S11 resonance near ~21 kHz."
  },
  {
   "id": "procedure.step5",

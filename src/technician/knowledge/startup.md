@@ -24,12 +24,12 @@ The thermostat holds the chamber at a setpoint (20 degrees C by default). Measur
 
 ## VNA set-up and calibration
 Keywords: vna, calibrate, calibration, sweep, rf, s11, span, center, ifbw, points, averaging
-Power on the VNA, enable RF output and run a sweep to see the S11 resonance near 230.5 kHz. Calibration (SOLT 1-port by default) makes the S11 numbers meaningful and is valid for 3600 seconds (one hour). Changing the center frequency or span invalidates calibration, and the app raises a warning. Defaults are 401 points, 100 Hz IFBW, -10 dBm source power, 5 kHz span.
+Power on the VNA, enable RF output and run a sweep to see the S11 resonance near ~21 kHz. Calibration (SOLT 1-port by default) makes the S11 numbers meaningful and is valid for 3600 seconds (one hour). Changing the center frequency or span invalidates calibration, and the app raises a warning. Defaults are 401 points, 100 Hz IFBW, -10 dBm source power, 500 Hz span around the ~21 kHz estimate.
 
 ## LDV and laser safety
 Keywords: ldv, laser, vibrometer, shutter, safety, goggles, eye protection, optical quality, alignment
 The Polytec LDV measures surface vibration without contact. Power it on, then open the shutter to emit the laser. Everyone near the beam must wear eye protection; the shutter should stay closed whenever people are working at the chamber. Optical quality drops if the beam is misaligned.
 
-## The XYZ stage
-Keywords: stage, move, home, xyz, position, limit, settle, clamp, backlash
+## Servo positioning (twin platforms, simulated/planned)
+Keywords: servo, stage, move, home, xyz, position, programmed, twin, synchronized, settle, clamp, backlash
 The stage moves the sphere within plus or minus 35 mm on each axis. A move is rejected when the facility is off, the door is open, the clamp is active, or a vent cycle is running. After a move the stage must settle (ring-down) before a record is valid. Homing sends it to 0, 0, 0.

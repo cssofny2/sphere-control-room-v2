@@ -19,7 +19,7 @@ export const LDV_MODES: Record<LdvMode, { label: string; plain: string }> = {
 
 // ───────────────────────── acquisition settings (what the PSV "Acquisition" dialog offers) ─────────────────────────
 export const LDV_RANGES = ['1 mm/s/V', '2 mm/s/V', '5 mm/s/V', '10 mm/s/V', '20 mm/s/V', '50 mm/s/V', '100 mm/s/V', '200 mm/s/V', '500 mm/s/V'];
-export const LDV_FILTERS = ['100 kHz', '1 MHz', '10 MHz'];
+export const LDV_FILTERS = ['10 kHz', '100 kHz', '1 MHz', '10 MHz'];
 export const LDV_HIGHPASS = ['Off', '100 Hz', '1 kHz', '10 kHz'];
 export const LDV_WINDOWS = ['Rectangular', 'Hanning', 'Hamming', 'Flat top', 'Blackman-Harris', 'Exponential'] as const;
 export const LDV_LINES = [400, 800, 1600, 3200, 6400, 12800];
@@ -164,13 +164,13 @@ export function conditions(s: any): ScanConditions {
   const c = s.chamber, l = s.ldv, f = s.failures || {}, a = ldvSettings(l);
   const returnPct = l.power && l.shutter ? clamp(l.opticalQuality ?? 100, 0, 100) : 0, rq = returnPct / 100;
   const shake = (!c.isolation ? 1 : 0.05), emi = (!c.faraday || f.emiSpike ? 1 : 0.05), air = c.pressure > 1;
-  // Decoder settings matter: a wide velocity range is noisier for small signals, and a 100 kHz filter cuts off the ~230 kHz resonance.
-  const rangeMm = parseFloat(String(a.range)) || 20, bw = ({ '100 kHz': 1e5, '1 MHz': 1e6, '10 MHz': 1e7 } as Record<string, number>)[String(a.filter)] ?? 1e7;
+  // Decoder settings matter: a wide velocity range is noisier for small signals, and a 10 kHz filter cuts off the ~21 kHz resonance estimate.
+  const rangeMm = parseFloat(String(a.range)) || 20, bw = ({ '10 kHz': 1e4, '100 kHz': 1e5, '1 MHz': 1e6, '10 MHz': 1e7 } as Record<string, number>)[String(a.filter)] ?? 1e7;
   const q = (air ? 1200 : 4500) * (0.7 + 0.3 * rq);
   // Averaging, tracking, enhancement, speckle tracking and the coherence optimiser each lower the noise (at a cost in time).
   const avgGain = a.avgMode === 'Peak hold' ? 0.85 : a.avgMode === 'RMS' ? Math.pow(a.averages, 0.25) : Math.sqrt(a.averages);
   const nFactor = (1 / avgGain) * (a.enhance === 'High' ? 0.7 : a.enhance === 'Low' ? 0.85 : 1) * (a.speckle ? 0.9 : 1) * (a.tracking ? 0.9 : 1) * (a.coherenceOpt ? 0.92 : 1);
-  let peakVel = 4.2 * Math.pow(rq, 1.2) * (air ? 0.35 : 1) * (s.clock?.locked ? 1 : 0.9) * (bw <= 1e5 ? 0.2 : 1) * (a.tracking ? 0.97 : 1);
+  let peakVel = 4.2 * Math.pow(rq, 1.2) * (air ? 0.35 : 1) * (s.clock?.locked ? 1 : 0.9) * (bw <= 1e4 ? 0.2 : 1) * (a.tracking ? 0.97 : 1);
   peakVel *= Math.max(0.05, Number(a.genAmp) || 1);
   const unclippedVel = peakVel;
   const fullScale = rangeMm * 10;     // decoder full scale is 10 V, so range (mm/s per V) × 10 V
@@ -179,7 +179,7 @@ export function conditions(s: any): ScanConditions {
   const noise = (0.05 + 0.6 * (1 - rq) + 0.18 * shake + 0.06 * emi + (f.stageBacklash ? 0.08 : 0)) * (0.6 + 0.4 * (rangeMm / 20)) * (bw <= 1e6 && bw > 1e5 ? 0.85 : 1) * nFactor;
   const hpHz = hzOf(a.highpass);
   const genQ = ({ 'Sine': 1, 'Sine sweep': 1, 'Periodic chirp': 0.9, 'Burst chirp': 0.7, 'Pseudo random': 0.7, 'White noise': 0.5 } as Record<string, number>)[a.genType] ?? 0.8;
-  return { returnPct, q, noise, peakVel, unclippedVel, shake, emi, air, filterCuts: bw <= 1e5, fullScale, overload, winNoise: Math.sqrt(windowInfo(a.window).enbw / 1.5), hpHz, genQ, avgGain, rangeMm };
+  return { returnPct, q, noise, peakVel, unclippedVel, shake, emi, air, filterCuts: bw <= 1e4, fullScale, overload, winNoise: Math.sqrt(windowInfo(a.window).enbw / 1.5), hpHz, genQ, avgGain, rangeMm };
 }
 
 export type LdvUnit = 'vel' | 'disp' | 'accel';
@@ -212,7 +212,7 @@ export function alignment3dErrorUm(s: any): number {
 
 export type LdvDecoderPreset = { id: string; label: string; blurb: string; patch: Partial<LdvSettings> };
 export const LDV_DECODER_PRESETS: LdvDecoderPreset[] = [
-  { id: 'dv04', label: 'DV-04 / VD-02 Standard (20 mm/s/V · 10 MHz)', blurb: 'Balanced PSV-500-3D default for 230 kHz sphere work.', patch: { range: '20 mm/s/V', filter: '10 MHz', highpass: 'Off', tracking: false, window: 'Hanning', fftLines: 3200, bandwidth: '500 kHz', averages: 1, avgMode: 'Complex', enhance: 'Off', speckle: false, coherenceOpt: false } },
+  { id: 'dv04', label: 'DV-04 / VD-02 Standard (20 mm/s/V · 10 MHz)', blurb: 'Balanced PSV-500-3D default for ~21 kHz sphere work.', patch: { range: '20 mm/s/V', filter: '10 MHz', highpass: 'Off', tracking: false, window: 'Hanning', fftLines: 3200, bandwidth: '500 kHz', averages: 1, avgMode: 'Complex', enhance: 'Off', speckle: false, coherenceOpt: false } },
   { id: 'vd06', label: 'VD-06 Low-Noise Digital (5 mm/s/V · 1 MHz · 10 avg)', blurb: 'High dynamic range for weak modes; 10 complex averages.', patch: { range: '5 mm/s/V', filter: '1 MHz', highpass: '1 kHz', tracking: false, window: 'Hanning', fftLines: 6400, bandwidth: '500 kHz', averages: 10, avgMode: 'Complex', enhance: 'Low', speckle: false, coherenceOpt: false } },
   { id: 'vd05', label: 'VD-05 Ultrasonic Broadband (50 mm/s/V · 10 MHz · 2 MHz BW)', blurb: 'Captures higher harmonics up to 2 MHz with Flat top accuracy.', patch: { range: '50 mm/s/V', filter: '10 MHz', highpass: '100 Hz', tracking: false, window: 'Flat top', fftLines: 6400, bandwidth: '2 MHz', averages: 5, avgMode: 'RMS', enhance: 'Off', speckle: false, coherenceOpt: false } },
   { id: 'qtec', label: 'QTec Multi-Path High-SNR (10 mm/s/V · Speckle + Enhance High)', blurb: 'Maximum dropout immunity with Speckle Tracking, Coherence Optimizer, and Tracking Filter.', patch: { range: '10 mm/s/V', filter: '10 MHz', highpass: '100 Hz', tracking: true, window: 'Hanning', fftLines: 3200, bandwidth: '500 kHz', averages: 5, avgMode: 'Complex', enhance: 'High', speckle: true, coherenceOpt: true } },
@@ -239,7 +239,7 @@ export function generateScan(s: any, scenario: LdvScenarioId, o: Opts): LdvScanR
     if (cd.shake > 0.5) out.push('Vibration isolation is off.');
     if (cd.emi > 0.5) out.push('Shielding is off or an EMI source is active.');
     if (cd.air) out.push('The chamber is not under vacuum, so air damps the sphere.');
-    if (cd.filterCuts) out.push('The 100 kHz decoder filter is cutting off the ~230 kHz resonance: choose 1 MHz or 10 MHz.');
+    if (cd.filterCuts) out.push('The 10 kHz decoder filter is cutting off the ~21 kHz resonance estimate: choose 100 kHz or wider.');
     if (cd.overload) out.push(`Decoder range overload: the signal exceeds ${cd.fullScale.toFixed(0)} mm/s full scale and is clipped. Choose a larger range or lower the drive.`);
     if (cd.rangeMm >= 200) out.push(`The ${a.range} range is very coarse for a ${cd.peakVel.toFixed(1)} mm/s signal: pick a smaller range.`);
     if (l.scanStalled) out.push('The scan stalled while conditions were bad.');
@@ -282,7 +282,7 @@ export function generateScan(s: any, scenario: LdvScenarioId, o: Opts): LdvScanR
     base.snr = mainIn ? main.a / Math.max(1e-3, cd.noise * 0.015 * cd.winNoise * 2.4 + 0.002) * 0.4 : 0.6;
     base.metrics = { resolution_hz: df, bandwidth_hz: B, lines, peaks_in_band: inBand.length };
     base.summary = [`Bandwidth ${(B / 1000).toFixed(0)} kHz with ${lines} lines gives a frequency resolution of ${df.toFixed(1)} Hz.`, mainIn ? `${inBand.length} of ${modes.length} modelled modes lie inside the bandwidth (the resonance is at ${(o.f0 / 1000).toFixed(2)} kHz).` : `The ${(o.f0 / 1000).toFixed(1)} kHz resonance is OUTSIDE the ${(B / 1000).toFixed(0)} kHz bandwidth, so it cannot be seen.`, resolved < 0.5 ? `Resolution ${df.toFixed(0)} Hz is coarser than the ${(fwe).toFixed(0)} Hz peak width: the peak is smeared and reads ${(resolved * 100).toFixed(0)}% of its height. Use a narrower bandwidth or more lines, or the Point spectrum.` : 'Resolution is fine enough to follow the resonance peak.', `${a.window} window: ${win.note}.`, 'Mode list is illustrative (teaching model).'];
-    if (!mainIn) base.summary.push('Why: The resonance is outside the FFT bandwidth. Choose 250 kHz or more.');
+    if (!mainIn) base.summary.push('Why: The resonance estimate is outside the FFT bandwidth. Choose 50 kHz or more.');
   } else if (scenario === 'transfer') {
     const m = 120, span = 1200, fwe = fw * win.broaden, x: number[] = [], y: number[] = [], extra: number[] = [];
     const H0 = Math.max(1e-6, cd.peakVel / Math.max(0.05, Number(a.genAmp) || 1)), drive = Math.max(0.05, Number(a.genAmp) || 1);
@@ -320,7 +320,7 @@ export function generateScan(s: any, scenario: LdvScenarioId, o: Opts): LdvScanR
     base.summary = [`Broadband floor ${(0.02 + cd.noise * 0.03).toFixed(3)} nm/√Hz.`, top.length ? `Strongest disturbance: ${top[0][2]}.` : 'No single disturbance stands out: the room is quiet.', ...top.slice(1).map(q => `Also present: ${q[2]}.`)];
     if (cd.hpHz > 0) base.summary.push(`High-pass at ${a.highpass} removes low-frequency lines below it (they are not gone from the room).`);
   } else if (scenario === 'locscan') {
-    const xs = [-30, -20, -10, 0, 10, 20, 30], fa = o.freqAt || ((px: number) => o.f0 + (px - pos[0]) * 45.2);
+    const xs = [-30, -20, -10, 0, 10, 20, 30], fa = o.freqAt || ((px: number) => o.f0 + (px - pos[0]) * 4.12);
     const ref = fa(0, pos[1], pos[2]), y = xs.map(px => fa(px, pos[1], pos[2]) - ref), extra = xs.map(px => clamp(100 - Math.abs(px) * 0.8 - Math.abs(pos[2]) * 0.6 - (cd.shake > 0.5 ? 18 : 0), 5, 99));
     base.series = { x: xs, y, extra, xLabel: 'Stage X (mm)', yLabel: 'Resonance shift (Hz)', extraLabel: 'Optical return (%)', marker: pos[0] };
     const slope = (y[6] - y[0]) / 60; base.snr = Math.abs(y[6] - y[0]) / Math.max(0.05, cd.noise * 2);
@@ -364,11 +364,11 @@ export function generateScan(s: any, scenario: LdvScenarioId, o: Opts): LdvScanR
       const dev = (ox * Math.sin(th) * Math.cos(ph) + oy * Math.cos(th) + oz * Math.sin(th) * Math.sin(ph)) * 1000 + sigmaUm * gauss(r * 41 + q * 13 + seed * 100);
       field[r * n + q] = clamp(dev / scale, -1.6, 1.6); ss += dev * dev;
     }
-    const resid = Math.sqrt(ss / (n * n)), diam = 10 + (hash(seed * 7) - 0.5) * 0.004;
+    const resid = Math.sqrt(ss / (n * n)), diam = 101.6 + (hash(seed * 7) - 0.5) * 0.04;
     base.field = field; base.fieldKind = 'range';
     base.snr = (cd.peakVel / Math.max(1e-3, cd.noise * 0.2)) * clamp(60 / Math.max(10, resid), 0.2, 1.5);
     base.metrics = { diameter_mm: diam, residual_um: resid, centre_x_mm: ox, centre_y_mm: oy, centre_z_mm: oz, points: n * n };
-    base.summary = [`${n * n} surface points ranged by the geometry scan unit (diode laser, 670 nm).`, `Fitted sphere diameter ${diam.toFixed(3)} mm (nominal 10 mm); RMS fit residual ${resid.toFixed(0)} µm.`, `Centre offset from the scan axis: X ${ox.toFixed(3)}, Y ${oy.toFixed(3)}, Z ${oz.toFixed(3)} mm.`, Math.hypot(ox, oy, oz) > 0.05 ? 'The sphere centre is off the scan axis by more than 50 µm: realign before mapping.' : 'The sphere is centred on the scan axis.', 'Simulated model data: it shows how the teaching model behaves, not a real-world result.'];
+    base.summary = [`${n * n} surface points ranged by the geometry scan unit (diode laser, 670 nm).`, `Fitted sphere diameter ${diam.toFixed(3)} mm (nominal 101.6 mm / 4 in OD); RMS fit residual ${resid.toFixed(0)} µm.`, `Centre offset from the scan axis: X ${ox.toFixed(3)}, Y ${oy.toFixed(3)}, Z ${oz.toFixed(3)} mm.`, Math.hypot(ox, oy, oz) > 0.05 ? 'The sphere centre is off the scan axis by more than 50 µm: realign before mapping.' : 'The sphere is centred on the scan axis.', 'Simulated model data: it shows how the teaching model behaves, not a real-world result.'];
   } else if (scenario === 'dropout') {
     const field: number[] = new Array(n * n), rq = cd.returnPct / 100, pDrop = (0.1 * (1 - rq) + 0.07 + (cd.shake > 0.5 ? 0.04 : 0)) * (a.speckle ? 0.3 : 1), boost = a.enhance === 'High' ? 1.15 : a.enhance === 'Low' ? 1.07 : 1;
     let drops = 0, ok = 0, sum = 0;

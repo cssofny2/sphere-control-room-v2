@@ -72,7 +72,7 @@ export function drawDesk(c: CanvasRenderingContext2D, w: number, h: number, st: 
 
 /**
  * Screensaver for the left monitor when nobody has used the computer for a while: a slowly turning copper-coloured
- * wireframe sphere drifts across a dark screen with a faint 230 kHz trace, like the real thing in the project.
+ * wireframe sphere drifts across a dark screen with a faint 21 kHz trace, like the real thing in the project.
  */
 export function drawScreensaver(c: CanvasRenderingContext2D, w: number, h: number, t: number) {
   c.textBaseline = 'alphabetic'; c.textAlign = 'left';

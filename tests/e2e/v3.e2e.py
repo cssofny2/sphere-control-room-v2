@@ -59,7 +59,7 @@ def scenario_voice():
         s = Session(p, mock=False)
         s.pg.evaluate("""() => { window.__utt = []; const synth = window.speechSynthesis; const orig = synth.speak; synth.speak = u => { window.__utt.push({ t: u.text, r: u.rate, p: u.pitch }); window.__spoken.push(u.text); setTimeout(() => { try { u.onstart && u.onstart({}); u.onend && u.onend({}); } catch (e) {} }, 30); }; }""")
         connect(s)
-        ask(s, "what is the VNA"); s.wait_for("window.__utt.some(u => /V N A/.test(u.t)) && window.__utt.some(u => /230.5 kilohertz/.test(u.t))", 30, "pronounced")
+        ask(s, "what is the VNA"); s.wait_for("window.__utt.some(u => /V N A/.test(u.t)) && window.__utt.some(u => /21 kilohertz/.test(u.t))", 30, "pronounced")
         check("abbreviations are spoken as letters (VNA -> V N A)", True)
         ask(s, "zorbulax quantum frobnicator"); s.pg.wait_for_timeout(2500)
         u = s.js("window.__utt")
