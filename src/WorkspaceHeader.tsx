@@ -70,6 +70,10 @@ export default function WorkspaceHeader(props: Props) {
         >
           {VERSION_LABEL}
         </button>
+        <span role="note" title="Synthetic educational simulator. Pre-results; no real instrument is connected. Frozen geometry: 4 in (101.6 mm) OD hollow copper sphere, 1.5875 mm wall, ~21 kHz breathing-mode estimate, modal survey pending."
+          style={{ fontSize: 10, fontWeight: 800, letterSpacing: 0.6, color: '#fbbf24', border: '1px solid rgba(251,191,36,.55)', borderRadius: 6, padding: '3px 7px', whiteSpace: 'nowrap' }}>
+          LEVEL 0 · SYNTHETIC EDUCATIONAL · NO REAL INSTRUMENT CONNECTED · PRE-RESULTS
+        </span>
       </div>
       <select className="workspace-view-select" aria-label="Active workspace" value={props.state.ui.active} onChange={e => props.onNavigate(e.target.value)}>
         {props.navOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}

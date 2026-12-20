@@ -4,7 +4,7 @@ S.P.H.E.R.E. stands for Spatial Positioning Harmonic Empirical Resonance Experim
 
 ## The location-variable hypothesis
 Keywords: location variable, hypothesis, position, resonance shift, coordinates, why move the stage
-The core hypothesis (inspired by the Bashar material, treated strictly as a speculative testable question rather than established physics) asks whether moving a controlled copper sphere between specified positions (0.40 m center-to-center A/B separation) produces a repeatable resonance change above 230 kHz relative to a stationary reference sphere. In the simulator, temperature, pressure, RF noise, vibration and clock drift are controlled or modelled so students can separate conventional confounds from any residual.
+The core hypothesis, treated strictly as a speculative testable question rather than established physics, asks whether moving a controlled copper sphere between specified positions (0.40 m center-to-center A/B separation) produces a repeatable resonance change relative to a stationary reference sphere. Frozen geometry (2026-12-19): thin hollow copper sphere, 4 in (101.6 mm) OD, 1.5875 mm (1/16 in) wall, expected breathing mode ~21 kHz estimate with modal survey pending. This is a synthetic Level 0 educational simulator: pre-results, no real instrument connected. In the simulator, temperature, pressure, RF noise, vibration and clock drift are controlled or modelled so students can separate conventional confounds from any residual.
 
 ## What equipment is in the lab
 Keywords: equipment, instruments, rack, what do we have, list, hardware
@@ -32,7 +32,7 @@ Each part of the simulator shows one of four animated alert words. Running: it i
 
 ## LDV Scanner scenarios
 Keywords: ldv, laser vibrometer, 3d scan, acquire, mode shape, scan results, noise floor, ring-down, alignment
-The Acquire 3D Scan button steers the laser spot over the sphere and measures each point. Results appear in the Scan results panel on the LDV page with a rotating 3D sphere, surface map and numbers. Scenarios: surface mode map, single-point spectrum, noise-floor check, location sweep, ring-down (damping) and alignment map. Weak optical return, isolation off, air in the chamber or a 100 kHz decoder filter make the result poor.
+The Acquire 3D Scan button steers the laser spot over the sphere and measures each point. Results appear in the Scan results panel on the LDV page with a rotating 3D sphere, surface map and numbers. Scenarios: surface mode map, single-point spectrum, noise-floor check, location sweep, ring-down (damping) and alignment map. Weak optical return, isolation off, air in the chamber or a 10 kHz decoder filter (below the ~21 kHz resonance estimate) make the result poor.
 
 ## Oscilloscope scenarios
 Keywords: oscilloscope, scope, trigger, fft, probe, hum, 60 hz, clock check

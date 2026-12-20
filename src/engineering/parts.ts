@@ -43,7 +43,7 @@ export const PARTS: PartDef[] = [
     health: s => off(s) ? H('off', 'No facility power') : s.failures.stageBacklash ? H('fail', 'Legacy motion fault (training only)') : H('ok', 'Static positions A and B'),
     values: () => [{ label: 'Separation', value: '0.400 m' }, { label: 'Positioning', value: 'fixed' }] },
   { id: 'sphere', tag: 'SP-101', label: 'Copper artifact T', group: 'mech', help: 'ov.stage', labPick: 'stage', view: 'stage', faults: [],
-    health: s => off(s) ? H('off', 'No facility power') : H('ok', 'Mounted at A; schematic only'), values: () => [{ label: 'Material', value: 'copper' }, { label: 'OD', value: '9.2 mm (schematic)' }] },
+    health: s => off(s) ? H('off', 'No facility power') : H('ok', 'Mounted at A; schematic only'), values: () => [{ label: 'Material', value: 'copper' }, { label: 'OD', value: '101.6 mm / 4 in, wall 1.5875 mm (schematic)' }] },
   { id: 'clock', tag: 'FS-101', label: 'Rubidium clock', group: 'timing', help: 'ov.clock', labPick: 'rack', view: 'rack', faults: ['clockDrift'], alarm: /clock|reference/i,
     health: s => off(s) || !s.clock.power ? H('off', 'Powered off') : s.failures.clockDrift || s.clock.cableFault ? H('fail', 'Drifting or cable fault') : s.clock.locked ? H('ok', 'Locked to 10 MHz') : H('warn', 'Warming up'),
     values: s => [{ label: 'Lock', value: s.clock.locked ? 'locked' : s.clock.power ? 'warming up' : 'off' }] },

@@ -58,7 +58,7 @@ export default function ResonantCavity3D(props: ResonantCavity3DProps) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     const canvas = renderer.domElement;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Interactive 3D 150 mm OFHC copper resonant cavity with 4x PZT-8 actuators, fused silica suspension fibers, and tri-axial 3D SLDV lasers. Drag to orbit.');
+    canvas.setAttribute('aria-label', 'Interactive 3D 101.6 mm (4 in) OD, 1.5875 mm wall OFHC copper resonant cavity (synthetic) with 4x PZT-8 actuators, fused silica suspension fibers, and tri-axial 3D SLDV lasers. Drag to orbit.');
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
@@ -103,7 +103,7 @@ export default function ResonantCavity3D(props: ResonantCavity3DProps) {
     const sphereGroup = new THREE.Group();
     assembly.add(sphereGroup);
 
-    // 150 mm OFHC Copper Hollow Sphere
+    // 101.6 mm (4 in) OD, 1.5875 mm wall OFHC copper hollow sphere (synthetic)
     const sphereGeo = new THREE.SphereGeometry(1.12, 48, 48);
     const sphereMat = new THREE.MeshStandardMaterial({
       color: 0xd97706,
@@ -339,7 +339,7 @@ export default function ResonantCavity3D(props: ResonantCavity3DProps) {
   if (webglFailed) {
     return (
       <div className="flex h-72 flex-col items-center justify-center rounded-xl border border-zinc-800 bg-black/50 p-4 text-center text-xs text-zinc-400">
-        <div className="font-mono text-sky-300">150 mm OFHC Cu Resonant Cavity (2D Fallback)</div>
+        <div className="font-mono text-sky-300">101.6 mm (4 in) OD OFHC Cu Resonant Cavity (2D Fallback, synthetic)</div>
         <svg viewBox="0 0 260 170" className="mt-2 h-44 w-full max-w-[260px]" role="img" aria-label="2D fallback of resonant cavity">
           <circle cx="130" cy="85" r="46" fill="none" stroke="#475569" strokeDasharray="4 3" />
           <circle cx={130 + Math.max(-24, Math.min(24, props.dispXNm / 40))} cy={85 - Math.max(-20, Math.min(20, props.dispYNm / 40))} r={44 + (props.engaged ? 3 : 0)} fill="#92400e" stroke="#22d3ee" strokeWidth="2" />

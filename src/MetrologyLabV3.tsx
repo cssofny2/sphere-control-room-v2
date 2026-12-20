@@ -118,7 +118,7 @@ const GLOSSARY = {
   chamber: { title: "Controlled Thermal Enclosure", desc: "The LOC-1 concept uses an atmospheric-pressure, optical-window-compatible thermal enclosure. Vacuum pumping belongs only to a separate legacy training simulation." },
   faraday_cage: { title: "Faraday Cage", desc: "A grounded metallic shield surrounding the experiment. It blocks external electromagnetic interference (EMI) and radio frequency (RF) noise." },
   vibration_platform: { title: "Active Vibration Isolation", desc: "Pneumatic or piezoelectric dampeners that decouple the optical table from floor vibrations (seismic, footsteps, HVAC)." },
-  center_freq: { title: "Center Frequency", desc: "The median frequency of the VNA frequency sweep range. Set near 230.5 kHz for primary sphere resonance." },
+  center_freq: { title: "Center Frequency", desc: "The median frequency of the VNA frequency sweep range. Set near ~21 kHz for primary sphere resonance." },
   sweep_points: { title: "Sweep Points", desc: "The discrete frequency points measured across the VNA frequency span. Higher points increase resolution at the cost of sweep duration." },
   ifbw: { title: "Intermediate Frequency Bandwidth", desc: "Filter bandwidth of the VNA receiver. Narrower IFBW reduces noise floor but slows down sweep time." },
   averaging: { title: "VNA Trace Averaging", desc: "Averaging multiple sweeps together to cancel out random thermal and electrical noise." },
@@ -174,7 +174,7 @@ const PROCEDURE_STEPS = [
   { step: 1, title: "Initialize Facility Power", desc: "Turn on the 'MAIN BREAKER' in the top right corner. This provides AC power to instrument racks and environmental controls.", badge: "Vacuum Operator" },
   { step: 2, title: "Lock Master Clock", desc: "Open the 'SRS FS725 Rb Clock' panel. Turn the POWER on. Wait for the WARMUP sequence to complete and the LOCKED indicator to turn green.", badge: "Frequency Reference Specialist" },
   { step: 3, title: "Evacuate Chamber", desc: "Open the '3D Env Chamber' panel. Start the ROUGHING PUMP. Once pressure drops below 50 Torr, engage the TURBO PUMP to reach deep vacuum.", badge: "Vacuum Operator" },
-  { step: 4, title: "Configure VNA", desc: "Open 'Keysight E5080B VNA'. Turn Power ON. Enable RF output. Trigger a continuous sweep to observe the baseline S11 resonance near 230.5 kHz.", badge: "VNA Calibration Tech" },
+  { step: 4, title: "Configure VNA", desc: "Open 'Keysight E5080B VNA'. Turn Power ON. Enable RF output. Trigger a continuous sweep to observe the baseline S11 resonance near ~21 kHz.", badge: "VNA Calibration Tech" },
   { step: 5, title: "Engage LDV", desc: "Open 'Polytec PSV-500 LDV'. Click 'OPEN SHUTTER' to enable the laser. Observe structural displacement data alignment.", badge: "LDV Alignment Tech" },
   { step: 6, title: "Test Location Variable", desc: "Return to '3D Env Chamber'. Use the Precision XYZ Stage sliders to alter sphere coordinates. Observe how spatial shifts impact resonance.", badge: "Location Variable Investigator" }
 ];
@@ -187,7 +187,7 @@ const savedDifficulty = () => {
 };
 const initialState = {
   protocol: { dataOrigin: "SYNTHETIC", osfStrict: false, alpha: 0.01, separationM: 0.4 },
-  overdrive: { armed: false, engaged: false, regime: "loc1_coupling", primaryFreqHz: 233800, driveVrms: 85, emCouplingPct: 75, overwhelmDb: 0, deltaLambda: 0, locationalState: "STANDBY", dispTotalNm: 0, s11Db: -28.5 },
+  overdrive: { armed: false, engaged: false, regime: "loc1_coupling", primaryFreqHz: BASE_FREQUENCY, driveVrms: 85, emCouplingPct: 75, overwhelmDb: 0, deltaLambda: 0, locationalState: "STANDBY", dispTotalNm: 0, s11Db: -28.5 },
   macro: { status: "idle", message: "", startedAt: null as number | null, ldvScanId: null as string | null, result: null as any },
   facility: { power: false, speed: 1, simulationTime: 0, seededNoise: true, seed: 73421, mode: "training" },
   clock: { power: false, warmup: 0, locked: false, holdover: false, externalRef: true, distributionAmplifier: true, cableFault: false, timeSinceLock: 0 },
@@ -199,7 +199,7 @@ const initialState = {
   vna: {
     role: "Exploratory Electromagnetic Diagnostic",
     power: false, rf: false, continuous: true, sweepMode: "continuous", triggerMode: "internal",
-    center: BASE_FREQUENCY, span: 5000, startFrequency: 228000, stopFrequency: 233000,
+    center: BASE_FREQUENCY, span: 500, startFrequency: 20750, stopFrequency: 21250,
     points: 401, ifbw: 100, sourcePowerDbm: -10, averagingEnabled: false, averagingCount: 4, averageProgress: 0,
     calibrated: false, calibrationType: "none", calibrationTime: null, calibrationAgeSeconds: 0,
     trace: [], reference: [], markers: [], traceMath: "live", sweeping: false
@@ -3136,7 +3136,7 @@ function LivingTelemetryBar({state,validationResult,unresolved}){
   ];
   return <div className="shrink-0 overflow-x-auto border-b border-zinc-800 bg-[#070a0f] px-3 py-1.5" aria-label="Persistent live laboratory telemetry"><div className="flex min-w-max items-stretch gap-1.5">{cells.map(([label,value,sub])=>{const vs=getSubsystemVisualState(state,sub),t=visualToken(vs);return <div key={label} data-visual-state={vs} className={`min-w-[92px] rounded border px-2 py-1 ${t.border} ${t.surface}`}><div className="text-[8px] font-bold uppercase tracking-[.14em] text-zinc-500">{label}</div><div className={`mt-.5 flex items-center gap-1 font-mono text-[10px] ${t.text}`}><span className={`h-1.5 w-1.5 rounded-full ${t.led}`} aria-hidden="true"/>{value}</div></div>})}</div></div>;
 }
-const GRP = { outer: "Outer Faraday enclosure", inner: "Inner Faraday enclosure", table: "Optical table", chamber: "Atmospheric thermal enclosure", sphere: "Copper artifacts (≤1 cm)", ldv: "LDV optical heads", rf: "RF coupling fixture", pumps: "Legacy vacuum fixtures", rack: "Instrument rack", probes: "Environmental probes", room: "Laboratory room (context)" };
+const GRP = { outer: "Outer Faraday enclosure", inner: "Inner Faraday enclosure", table: "Optical table", chamber: "Atmospheric thermal enclosure", sphere: "Copper artifacts (Ø101.6 mm)", ldv: "LDV optical heads", rf: "RF coupling fixture", pumps: "Legacy vacuum fixtures", rack: "Instrument rack", probes: "Environmental probes", room: "Laboratory room (context)" };
 const EXPL = { outer: [0, 0, 1100], inner: [0, 0, 550], table: [0, 0, -250], chamber: [0, 0, 350], sphere: [0, 0, 800], ldv: [0, 0, 900], rf: [450, 0, 550], pumps: [-500, 0, 0], rack: [600, 0, 0], probes: [0, 350, 500], room: [0, 0, 0] };
 const CAM = { iso: { yaw: 0.6, pit: 0.5, dist: 6200, t: [200, 0, 1000] }, front: { yaw: 0, pit: 0.05, dist: 6500, t: [200, 0, 1000] }, top: { yaw: 0, pit: 1.5, dist: 6500, t: [200, 0, 1000] }, interior: { yaw: -0.5, pit: 0.35, dist: 1100, t: [0, 0, 1100] }, optical: { yaw: 1.57, pit: 0.05, dist: 1500, t: [0, 0, 1450] }, rf: { yaw: -1.0, pit: 0.3, dist: 1300, t: [200, 0, 1100] }, vacuum: { yaw: 0.7, pit: 0.3, dist: 1700, t: [-550, 0, 1000] }, rack: { yaw: 1.2, pit: 0.15, dist: 2600, t: [1800, 0, 1000] } };
 const BOXF = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [0, 3, 7, 4], [1, 2, 6, 5]], SHADE = [0.5, 1, 0.8, 0.6, 0.7, 0.9];
@@ -3204,10 +3204,10 @@ function twinParts(st) {
     { id: "rail", g: "chamber", sub: "Static A/B rail", label: "Fixed A/B positioning rail · 0.400 m", k: "box", c: [0, 0, 826], s: [460, 24, 16], col: "#64748b", tbl: 1 },
     { id: "nodeA", g: "chamber", sub: "Static A/B rail", label: "Position A nodal mount", k: "cyl", ax: "z", c: [-200, 0, 842], r: 12, len: 16, col: "#cbd5e1", tbl: 1 },
     { id: "nodeB", g: "chamber", sub: "Static A/B rail", label: "Position B nodal mount", k: "cyl", ax: "z", c: [200, 0, 842], r: 12, len: 16, col: "#cbd5e1", tbl: 1 },
-    { id: "test", g: "sphere", sub: "Copper artifacts", label: "Test artifact T · Ø9.2 mm (schematic)", k: "sph", c: [-200, 0, 854.6], r: 4.6, col: "#c97859", tbl: 1, note: "Polished copper; physical appearance and dimensions are approximate." },
-    { id: "ref", g: "sphere", sub: "Copper artifacts", label: "Reference artifact R · Ø9.2 mm (schematic)", k: "sph", c: [200, 0, 854.6], r: 4.6, col: "#c97859", tbl: 1, note: "Polished copper; physical appearance and dimensions are approximate." },
-    { id: "spare", g: "sphere", sub: "Copper artifacts", label: "Spare artifact S · Ø9.2 mm (schematic)", k: "sph", c: [-40, 260, 854.6], r: 4.6, col: "#c97859", tbl: 1 },
-    { id: "dummy", g: "sphere", sub: "Copper artifacts", label: "Dummy artifact D · Ø9.2 mm (schematic)", k: "sph", c: [40, 260, 854.6], r: 4.6, col: "#c97859", tbl: 1 },
+    { id: "test", g: "sphere", sub: "Copper artifacts", label: "Test artifact T · Ø101.6 mm (4 in), wall 1.5875 mm", k: "sph", c: [-200, 0, 884.8], r: 50.8, col: "#c97859", tbl: 1, note: "Polished copper; physical appearance and dimensions are approximate." },
+    { id: "ref", g: "sphere", sub: "Copper artifacts", label: "Reference artifact R · Ø101.6 mm (4 in), wall 1.5875 mm", k: "sph", c: [200, 0, 884.8], r: 50.8, col: "#c97859", tbl: 1, note: "Polished copper; physical appearance and dimensions are approximate." },
+    { id: "spare", g: "sphere", sub: "Copper artifacts", label: "Spare artifact S · Ø101.6 mm (4 in), wall 1.5875 mm", k: "sph", c: [-70, 260, 884.8], r: 50.8, col: "#c97859", tbl: 1 },
+    { id: "dummy", g: "sphere", sub: "Copper artifacts", label: "Dummy artifact D · Ø101.6 mm (4 in), wall 1.5875 mm", k: "sph", c: [70, 260, 884.8], r: 50.8, col: "#c97859", tbl: 1 },
     { id: "ldvA", g: "ldv", label: "LDV head A (top, conceptual)", k: "box", c: [0, 0, 1720], s: [220, 220, 320], col: "#a855f7", note: st.ldv.shutter ? "Shutter open" : "Shutter closed" },
     { id: "ldvB", g: "ldv", label: "LDV head B (secondary, not beam-routed)", k: "box", c: [650, -650, 1550], s: [180, 180, 260], col: "#7e22ce", conceptual: 1 },
     { id: "fix", g: "rf", label: "RF coupling fixture (conceptual)", k: "box", c: [70, 40, 1100], s: [40, 22, 22], col: "#e879f9", tbl: 1, conceptual: 1 },
@@ -3245,7 +3245,7 @@ function DigitalTwin({ state, dispatch, command = null, hideToolbars = false, on
   }, []);
   const goTo = n => {
     setPlatformFocus(false);
-    const c2 = n === "stage" ? { yaw: -0.5, pit: 0.4, dist: 260, t: [-200, 0, 854.6] } : CAM[n];
+    const c2 = n === "stage" ? { yaw: -0.5, pit: 0.4, dist: 260, t: [-200, 0, 884.8] } : CAM[n];
     cancelAnimationFrame(raf.current);
     if (FX.reduced) { setCam(c2); return; }
     const a = camRef.current, t0 = performance.now();
@@ -3322,7 +3322,7 @@ function DigitalTwin({ state, dispatch, command = null, hideToolbars = false, on
   markers3d.forEach(m => { const q = P(m.x, m.y, 1100 + m.z); items.push({ d: q[2] - 2, s: <circle key={"pt" + m.id} cx={q[0]} cy={q[1]} r={mr} fill={m.ok ? "#34d399" : "#fbbf24"} fillOpacity=".85" stroke="#06080d" strokeWidth=".8" style={{ pointerEvents: "none" }}><title>{m.label}</title></circle> }); });
   items.sort((a, b) => b.d - a.d);
   const line = (key, pts, col, w, dash, on, lab) => { if (!on) return null; const q = pts.map(v => P(...v)); return <polyline key={key} points={q.map(v => v[0].toFixed(1) + "," + v[1].toFixed(1)).join(" ")} fill="none" stroke={col} strokeWidth={w} strokeDasharray={dash} className={still ? "" : "sig-flow"} style={{ filter: `drop-shadow(0 0 3px ${col})` }}><title>{lab}</title></polyline>; };
-  const sph = [-200, 0, 854.6];
+  const sph = [-200, 0, 884.8];
   const labelA = P(-200, 0, 885), labelB = P(200, 0, 885);
   const vac = [[-300, 0, 1100], [-900, 0, 1100], [-900, 0, 250]];
   const along = (pts, u) => { const L = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1], q[2] - pts[i][2])), T = L.reduce((a, b) => a + b, 0); let d = u * T, i = 0; while (i < L.length - 1 && d > L[i]) { d -= L[i]; i++; } const f = d / L[i]; return pts[i].map((v, k) => v + (pts[i + 1][k] - v) * f); };
@@ -3334,13 +3334,13 @@ function DigitalTwin({ state, dispatch, command = null, hideToolbars = false, on
   const rows = [["A/B spacing", "0.400 m"], ["LOC-1 pressure", "101.325 kPa (assumed)"], ["Faraday", c.faraday ? "● on" : "▲ OFF (panel open)"], ["Isolation", c.isolation ? "● active" : "▲ OFF (jitter)"], ["Legacy roughing", (c.roughingRpm||0)>1 ? `▶ ${(c.roughingRpm||0).toFixed(0)}%` : "○ deferred"], ["Legacy turbo", (c.turboRpm||0)>1 ? `▶ ${(c.turboRpm||0).toFixed(0)}%` : "○ deferred"], ["LDV shutter", state.ldv.shutter ? "▶ open (beam)" : "○ closed"], ["VNA role", "exploratory only"], ["Clock ref", state.clock.locked ? "● locked" : "○ unlocked"]];
   return (
     <div className="space-y-2">
-      <div className="rounded border border-amber-700/60 bg-amber-950/30 px-2 py-1 text-[10px] text-amber-200">▲ Conceptual model only. Fixed A/B nodal mounts are 0.400 m apart; T/R/S/D copper artifacts are ≤1 cm. Legacy XYZ and vacuum simulations are not LOC-1 features.</div>
+      <div className="rounded border border-amber-700/60 bg-amber-950/30 px-2 py-1 text-[10px] text-amber-200">▲ Conceptual model only. Fixed A/B nodal mounts are 0.400 m apart; T/R/S/D copper artifacts are Ø101.6 mm (4 in), 1.5875 mm wall. Legacy XYZ and vacuum simulations are not LOC-1 features.</div>
       <div className="flex flex-wrap items-center gap-1">
         {!hideToolbars && [["lab", "Laboratory"], ["chamber", "Chamber"], ["instrument", "Instrument"], ["exploded", "Exploded"], ["transparent", "Transparent"], ["chain", "Measurement chain"]].map(([m, l]) => <B key={m} on={mode === m} f={() => setM(m)}>{l}</B>)}
         <button onClick={reset} className="rounded border border-zinc-600 px-2 py-1 text-[10px] text-zinc-200">Reset view</button>
         <B on={showLabels} f={() => setShowLabels(v => !v)}>Part labels</B>
         <button type="button" className="rounded border border-zinc-600 px-2 py-1 text-[10px] text-zinc-200" title="Download the conceptual parts list (not a procurement BOM)" onClick={() => { const rows = [["id","group","label","size_mm","note"], ...parts.map(q => [q.id, GRP[q.g] || q.g, q.label, q.s ? q.s.join("x") : q.k === "sph" ? "dia " + q.r * 2 : "dia " + q.r * 2 + "x" + q.len, q.conceptual ? "conceptual/simplified" : q.note || ""])]; downloadBlob(new Blob([rows.map(r => r.map(csvEscape).join(",")).join("\n")], { type: "text/csv;charset=utf-8" }), "sphere-twin-parts.csv"); }}>Export parts CSV</button>
-        <button onClick={() => { cancelAnimationFrame(raf.current); setHid({}); setSolo(null); setPlatformFocus(true); setCam({ yaw: -0.5, pit: 0.4, dist: 650, t: [0, 0, 854.6] }); }} className="rounded border border-sky-600 px-2 py-1 text-[10px] text-sky-200">Focus A/B platform</button>
+        <button onClick={() => { cancelAnimationFrame(raf.current); setHid({}); setSolo(null); setPlatformFocus(true); setCam({ yaw: -0.5, pit: 0.4, dist: 650, t: [0, 0, 884.8] }); }} className="rounded border border-sky-600 px-2 py-1 text-[10px] text-sky-200">Focus A/B platform</button>
         <label className="ml-2 flex items-center gap-1 text-[10px] text-zinc-400">Quality<select aria-label="Render quality" value={qual} onChange={e => setQual(e.target.value)} className="rounded border border-zinc-700 bg-black px-1 py-0.5 text-[10px]"><option value="perf">Performance</option><option value="bal">Balanced</option><option value="qual">Quality</option></select></label>
       </div>
       {!hideToolbars && <div className="flex flex-wrap items-center gap-1">
@@ -3361,10 +3361,10 @@ function DigitalTwin({ state, dispatch, command = null, hideToolbars = false, on
             {items.map(i => i.s)}
             {line("rail-dimension", [[-200, 0, 815], [200, 0, 815]], "#7dd3fc", 1.4, "4 4", true, "0.400 m A/B spacing")}
             {dist < 3000 && <g fontSize="10" fill="#172b3a" fontFamily="monospace" textAnchor="middle"><text x={labelA[0]} y={labelA[1]}>A · T</text><text x={labelB[0]} y={labelB[1]}>B · R</text></g>}
-            {line("las", [[0, 0, 1560], [0, 0, 1405], [sph[0], sph[1], sph[2] + 4.6]], "#facc15", 2.2, "", act.las, "LDV laser path")}
+            {line("las", [[0, 0, 1560], [0, 0, 1405], [sph[0], sph[1], sph[2] + 50.8]], "#facc15", 2.2, "", act.las, "LDV laser path")}
             {pump && !still && [0, 1, 2, 3, 4, 5].map(i => { const q = P(...along(vac, ((tm / 2600) + i / 6) % 1)); return <circle key={"pp" + i} cx={q[0]} cy={q[1]} r="2.6" fill="#bae6fd" />; })}
             {mode === "exploded" && Object.keys(EXPL).filter(k => !hid[k]).map(k => { const a = P(0, 0, 1100), b = P(EXPL[k][0], EXPL[k][1], 1100 + EXPL[k][2]); return <line key={"x" + k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#64748b" strokeDasharray="3 4" opacity=".6" />; })}
-            {dist < 3000 && <text x={env[0] + 8} y={env[1]} fontSize="10" fill="#734500" fontFamily="monospace">A ↔ B: 0.400 m · T/R/S/D: ≤1 cm</text>}
+            {dist < 3000 && <text x={env[0] + 8} y={env[1]} fontSize="10" fill="#734500" fontFamily="monospace">A ↔ B: 0.400 m · T/R/S/D: Ø101.6 mm</text>}
             {showLabels && parts.filter(q => !hid[q.g] && (!solo || solo === q.g)).slice(0, 60).map(q => { const pt = P(...q.c); return pt[0] > 0 && pt[0] < 800 && pt[1] > 0 && pt[1] < 480 ? <text key={"lab" + q.id} x={pt[0] + 4} y={pt[1] - 4} fontSize="8" fill="#0f2a3d" fontFamily="monospace" style={{ pointerEvents: "none" }}>{q.label}</text> : null; })}
             {dist < 3000 && markers3d.length > 0 && <text x={env[0] + 8} y={env[1] + 13} fontSize="10" fill="#6ee7b7" fontFamily="monospace">● {markers3d.length} measured point{markers3d.length === 1 ? "" : "s"} (green valid, amber suspect)</text>}
             <g fontFamily="monospace" fontSize="10" fill="#cbd5e1"><line x1="20" y1="455" x2={20 + nice * k0} y2="455" stroke="#e2e8f0" strokeWidth="2" /><line x1="20" y1="450" x2="20" y2="460" stroke="#e2e8f0" /><line x1={20 + nice * k0} y1="450" x2={20 + nice * k0} y2="460" stroke="#e2e8f0" /><text x="20" y="444">{nice >= 1000 ? nice / 1000 + " m" : nice + " mm"} (scale at focus)</text><text x="780" y="470" textAnchor="end" fill="#64748b">view dist {(dist / 1000).toFixed(2)} m · LOD {tier} · {items.length} faces</text></g>
@@ -3930,7 +3930,7 @@ const Vna = memo(function Vna({ sweep, HelpInfo }: { sweep: () => void; HelpInfo
               </div>)}
             <p className="phase1-note">Resolution {(vna.span / Math.max(1, vna.points - 1)).toFixed(2)} Hz/pt · est. sweep {(vna.points / Math.max(1, vna.ifbw) * 10).toFixed(1)} s (simulated) · averaging {vna.averagingEnabled ? `on ×${vna.averagingCount}` : "off"} · source {vna.sourcePowerDbm} dBm. Frequency edits commit on blur/Enter and only then invalidate calibration.</p>
             <div className="phase1-row">
-              <button type="button" onClick={() => set("vna", { center: 230500, span: 5000, ifbw: 100, points: 401, sourcePowerDbm: -10, averagingEnabled: false, averagingCount: 4, triggerMode: "internal", sweepMode: "continuous", traceMath: "live" })}>Reset VNA defaults</button>
+              <button type="button" onClick={() => set("vna", { center: BASE_FREQUENCY, span: 500, ifbw: 100, points: 401, sourcePowerDbm: -10, averagingEnabled: false, averagingCount: 4, triggerMode: "internal", sweepMode: "continuous", traceMath: "live" })}>Reset VNA defaults</button>
             </div>
             <PresetBar id="vna" label="VNA"
               capture={() => ({ center: vna.center, span: vna.span, ifbw: vna.ifbw, points: vna.points, sourcePowerDbm: vna.sourcePowerDbm, averagingEnabled: vna.averagingEnabled, averagingCount: vna.averagingCount, sweepMode: vna.sweepMode, triggerMode: vna.triggerMode, traceMath: vna.traceMath })}

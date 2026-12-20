@@ -234,7 +234,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "coordinates",
    "why move the stage"
   ],
-  "text": "The core hypothesis (inspired by the Bashar material, treated strictly as a speculative testable question rather than established physics) asks whether moving a controlled copper sphere between specified positions (0.40 m center-to-center A/B separation) produces a repeatable resonance change above 230 kHz relative to a stationary reference sphere. In the simulator, temperature, pressure, RF noise, vibration and clock drift are controlled or modelled so students can separate conventional confounds from any residual."
+  "text": "The core hypothesis, treated strictly as a speculative testable question rather than established physics, asks whether moving a controlled copper sphere between specified positions (0.40 m center-to-center A/B separation) produces a repeatable resonance change relative to a stationary reference sphere. Frozen geometry (2026-12-19): thin hollow copper sphere, 4 in (101.6 mm) OD, 1.5875 mm (1/16 in) wall, expected breathing mode ~21 kHz estimate with modal survey pending. This is a synthetic Level 0 educational simulator: pre-results, no real instrument connected. In the simulator, temperature, pressure, RF noise, vibration and clock drift are controlled or modelled so students can separate conventional confounds from any residual."
  },
  {
   "id": "project.what-equipment-is-in-the-lab",
@@ -334,7 +334,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "ring-down",
    "alignment"
   ],
-  "text": "The Acquire 3D Scan button steers the laser spot over the sphere and measures each point. Results appear in the Scan results panel on the LDV page with a rotating 3D sphere, surface map and numbers. Scenarios: surface mode map, single-point spectrum, noise-floor check, location sweep, ring-down (damping) and alignment map. Weak optical return, isolation off, air in the chamber or a 100 kHz decoder filter make the result poor."
+  "text": "The Acquire 3D Scan button steers the laser spot over the sphere and measures each point. Results appear in the Scan results panel on the LDV page with a rotating 3D sphere, surface map and numbers. Scenarios: surface mode map, single-point spectrum, noise-floor check, location sweep, ring-down (damping) and alignment map. Weak optical return, isolation off, air in the chamber or a 10 kHz decoder filter (below the ~21 kHz resonance estimate) make the result poor."
  },
  {
   "id": "project.oscilloscope-scenarios",
@@ -567,7 +567,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "points",
    "averaging"
   ],
-  "text": "Power on the VNA, enable RF output and run a sweep to see the S11 resonance near 230.5 kHz. Calibration (SOLT 1-port by default) makes the S11 numbers meaningful and is valid for 3600 seconds (one hour). Changing the center frequency or span invalidates calibration, and the app raises a warning. Defaults are 401 points, 100 Hz IFBW, -10 dBm source power, 5 kHz span."
+  "text": "Power on the VNA, enable RF output and run a sweep to see the S11 resonance near ~21 kHz. Calibration (SOLT 1-port by default) makes the S11 numbers meaningful and is valid for 3600 seconds (one hour). Changing the center frequency or span invalidates calibration, and the app raises a warning. Defaults are 401 points, 100 Hz IFBW, -10 dBm source power, 500 Hz span around the ~21 kHz estimate."
  },
  {
   "id": "startup.ldv-and-laser-safety",
@@ -721,7 +721,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "center freq",
    "center frequency"
   ],
-  "text": "The median frequency of the VNA frequency sweep range. Set near 230.5 kHz for primary sphere resonance."
+  "text": "The median frequency of the VNA frequency sweep range. Set near ~21 kHz for primary sphere resonance."
  },
  {
   "id": "glossary.sweep_points",
@@ -1089,7 +1089,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "4",
    "configure vna"
   ],
-  "text": "Open 'Keysight E5080B VNA'. Turn Power ON. Enable RF output. Trigger a continuous sweep to observe the baseline S11 resonance near 230.5 kHz."
+  "text": "Open 'Keysight E5080B VNA'. Turn Power ON. Enable RF output. Trigger a continuous sweep to observe the baseline S11 resonance near ~21 kHz."
  },
  {
   "id": "procedure.step5",

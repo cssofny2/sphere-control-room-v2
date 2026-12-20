@@ -62,7 +62,7 @@ function makeSource(s: any, source: ScopeSource, f0: number): Src {
   const nz = (i: number, acq: number) => hash(i * 7.31 + acq * 1.713) - 0.5;
   switch (source) {
     case 'rf_monitor': {
-      const on = power && s.vna?.power && s.vna?.rf, f = s.vna?.center || 230500;
+      const on = power && s.vna?.power && s.vna?.rf, f = s.vna?.center || 21000;
       const dbm = s.vna?.sourcePowerDbm ?? -10, A = on ? clampN(0.5 * Math.pow(10, (dbm + 10) / 20), 0.02, 2) : 0;
       const noise = (power ? 0.006 : 0) + 0.05 * r.emi * (on ? 1 : 0.6);
       return { amp: A, noise, freq: on ? f : null, offset: 0,
@@ -237,7 +237,7 @@ export const SCOPE_SCENARIOS: ScopeScenario[] = [
     goal: 'Check that the analyzer really is sending its test tone into the chamber, and at the right frequency.',
     why: 'If the VNA says RF is on but the line is silent (loose connector, wrong power), every S11 trace is meaningless. The scope is the quickest independent check.',
     steps: ['Press “Apply scope setup”.', 'Read the frequency in the Measurements table for CH1.', 'Change the VNA centre frequency on the VNA page and watch CH1 follow it.'],
-    expect: ['A clean sine wave of about 230.5 kHz.', 'Frequency reading within a fraction of a percent of the VNA centre frequency.', 'Amplitude rises and falls with the VNA source power.'],
+    expect: ['A clean sine wave of about ~21 kHz.', 'Frequency reading within a fraction of a percent of the VNA centre frequency.', 'Amplitude rises and falls with the VNA source power.'],
     tryThis: 'Switch the Faraday cage off: a 60 Hz ripple rides on the sine as radio noise leaks in.',
     setup: { timebase: 10, triggerSource: 'CH1', triggerLevel: 0, triggerSlope: 'rising', holdMode: 'auto', fftEnabled: false }, channelSetup: { ch1: ch('rf_monitor', 0.2), ch2: off(), ch3: off(), ch4: off() },
     prereq: [need.power, need.scope, need.rf], check: s => !!(s.vna.power && s.vna.rf && s.scope.channels.ch1.enabled && s.scope.channels.ch1.source === 'rf_monitor'), checkText: 'RF is on and CH1 is watching the RF monitor.',
@@ -287,7 +287,7 @@ export const SCOPE_SCENARIOS: ScopeScenario[] = [
     goal: 'Confirm the vibrometer is producing a strong signal at the sphere’s resonance.',
     why: 'The LDV output is the raw measurement of sphere vibration. If it is weak or noisy, a 3D scan will be poor.',
     steps: ['Open the LDV shutter, then apply the setup.', 'Read CH2 frequency; it should match the sphere resonance.', 'Open the LDV page and spoil the alignment; watch the amplitude fall and the noise rise.'],
-    expect: ['Good alignment: a strong ~230 kHz sine.', 'Poor alignment: smaller, hissy, with dropouts (laser speckle).', 'Moving the stage along X shifts the frequency slightly.'],
+    expect: ['Good alignment: a strong ~21 kHz sine.', 'Poor alignment: smaller, hissy, with dropouts (laser speckle).', 'Moving the stage along X shifts the frequency slightly.'],
     tryThis: 'Compare CH1 (RF monitor) and CH2 (LDV): same frequency means the sphere is vibrating at the drive tone.',
     setup: { timebase: 10, triggerSource: 'CH2', triggerLevel: 0, triggerSlope: 'rising', holdMode: 'auto', fftEnabled: false }, channelSetup: { ch1: ch('rf_monitor', 0.2), ch2: ch('ldv_output', 0.1), ch3: off(), ch4: off() },
     prereq: [need.power, need.scope, need.rf, need.laser], check: s => !!(s.ldv.power && s.ldv.shutter && s.scope.channels.ch2.source === 'ldv_output' && s.scope.channels.ch2.enabled), checkText: 'The laser is on and CH2 shows the LDV output.',

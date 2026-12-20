@@ -200,12 +200,12 @@ export function buildLab(renderer: THREE.WebGLRenderer): Lab {
     add(new THREE.CylinderGeometry(0.006, 0.006, 0.415, 16), M.alu, stageRoot, x, -0.21, 0);
     add(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 24), M.ceramic, stageRoot, x, -0.004, 0);
   }
-  const artifactRadius = 0.0046;
-  add(new THREE.SphereGeometry(artifactRadius, 32, 24), M.copper, stageRoot, -0.2, 0.005, 0);
-  add(new THREE.SphereGeometry(artifactRadius, 32, 24), M.copper, stageRoot, 0.2, 0.005, 0);
+  const artifactRadius = 0.0508; // frozen geometry: 101.6 mm (4 in) OD
+  add(new THREE.SphereGeometry(artifactRadius, 32, 24), M.copper, stageRoot, -0.2, 0.053, 0);
+  add(new THREE.SphereGeometry(artifactRadius, 32, 24), M.copper, stageRoot, 0.2, 0.053, 0);
   add(box(0.15, 0.012, 0.1), M.dark, stageRoot, 0, -0.43, 0.25);
-  add(new THREE.SphereGeometry(artifactRadius, 32, 24), M.copper, stageRoot, -0.04, -0.418, 0.25);
-  add(new THREE.SphereGeometry(artifactRadius, 32, 24), M.copper, stageRoot, 0.04, -0.418, 0.25);
+  add(new THREE.SphereGeometry(artifactRadius, 32, 24), M.copper, stageRoot, -0.07, -0.367, 0.25);
+  add(new THREE.SphereGeometry(artifactRadius, 32, 24), M.copper, stageRoot, 0.07, -0.367, 0.25);
   const mountLabel = (text: string, x: number, y = 0.08, z = 0.11) => {
     const tex = canvasTex(160, 96, (ctx, w, h) => {
       ctx.fillStyle = '#101820'; ctx.fillRect(0, 0, w, h);
@@ -215,9 +215,9 @@ export function buildLab(renderer: THREE.WebGLRenderer): Lab {
     const mesh = new THREE.Mesh(track(new THREE.PlaneGeometry(0.09, 0.054)), track(new THREE.MeshBasicMaterial({ map: tex.tex })));
     mesh.position.set(x, y, z); stageRoot.add(mesh);
   };
-  mountLabel('A', -0.2); mountLabel('B', 0.2); mountLabel('S', -0.04, -0.3, 0.34); mountLabel('D', 0.04, -0.3, 0.34);
-  const spherePos = new THREE.Vector3(-0.2, CH_Y + 0.005, 0);
-  const sphereGlow = new THREE.Mesh(track(new THREE.SphereGeometry(0.012, 24, 16)), track(new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.0, depthWrite: false }))); scene.add(sphereGlow);
+  mountLabel('A', -0.2); mountLabel('B', 0.2); mountLabel('S', -0.07, -0.3, 0.34); mountLabel('D', 0.07, -0.3, 0.34);
+  const spherePos = new THREE.Vector3(-0.2, CH_Y + 0.053, 0);
+  const sphereGlow = new THREE.Mesh(track(new THREE.SphereGeometry(0.06, 24, 16)), track(new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.0, depthWrite: false }))); scene.add(sphereGlow);
   const heat = new THREE.PointLight(0x60a5fa, 0, 1.6, 2); heat.position.set(0, CH_Y - 0.2, 0.3); scene.add(heat);
 
   // ── LDV head on an overhead gantry ──
@@ -315,7 +315,7 @@ export function buildLab(renderer: THREE.WebGLRenderer): Lab {
         const tr = p.name === 'vna' ? (s.vna.trace || []).map((q: any) => q.s11) : (s.scope.trace || []).map((q: any) => q.value);
         c.strokeStyle = '#1e3a52'; c.lineWidth = 0.7; for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(0, (h * i) / 5); c.lineTo(w, (h * i) / 5); c.stroke(); } for (let i = 1; i < 8; i++) { c.beginPath(); c.moveTo((w * i) / 8, 0); c.lineTo((w * i) / 8, h); c.stroke(); }
         if (tr.length > 1) { const lo = Math.min(...tr), hi = Math.max(...tr), sp = hi - lo || 1; c.strokeStyle = p.name === 'vna' ? '#38bdf8' : '#facc15'; c.lineWidth = 2; c.beginPath(); tr.forEach((v: number, i: number) => { const x = (i / (tr.length - 1)) * w, y = h - 8 - ((v - lo) / sp) * (h - 34); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
-          if (p.name === 'vna') { const mi = tr.indexOf(lo), mx = (mi / (tr.length - 1)) * w, my = h - 8 - ((lo - lo) / sp) * (h - 34); c.strokeStyle = '#f472b6'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(mx, 22); c.lineTo(mx, h); c.stroke(); c.setLineDash([]); c.fillStyle = '#f472b6'; c.beginPath(); c.arc(mx, my, 3, 0, 7); c.fill(); c.font = '700 11px ui-monospace,monospace'; c.fillText(`f0 ${(((s.vna.startFrequency ?? 228000) + (mi / (tr.length - 1)) * ((s.vna.stopFrequency ?? 233000) - (s.vna.startFrequency ?? 228000))) / 1000).toFixed(3)} MHz`, Math.min(w - 96, Math.max(4, mx + 5)), 34); } }
+          if (p.name === 'vna') { const mi = tr.indexOf(lo), mx = (mi / (tr.length - 1)) * w, my = h - 8 - ((lo - lo) / sp) * (h - 34); c.strokeStyle = '#f472b6'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(mx, 22); c.lineTo(mx, h); c.stroke(); c.setLineDash([]); c.fillStyle = '#f472b6'; c.beginPath(); c.arc(mx, my, 3, 0, 7); c.fill(); c.font = '700 11px ui-monospace,monospace'; c.fillText(`f0 ${(((s.vna.startFrequency ?? 20750) + (mi / (tr.length - 1)) * ((s.vna.stopFrequency ?? 21250) - (s.vna.startFrequency ?? 20750))) / 1000).toFixed(3)} kHz`, Math.min(w - 96, Math.max(4, mx + 5)), 34); } }
         else { c.fillStyle = '#64748b'; mono(c, 14); c.fillText(p.name === 'vna' ? (s.vna.rf ? 'sweeping…' : 'RF OFF') : (s.scope.running ? 'running' : 'stopped'), 8, h / 2 + 6); }
       }
       if (p.name === 'ldv') { c.fillStyle = s.ldv.shutter ? '#4ade80' : '#94a3b8'; mono(c, 18); c.fillText(s.ldv.shutter ? `RETURN ${Math.round((s.ldv.laserReturn || 0) * 100)}%` : 'SHUTTER CLOSED', 8, h - 12); }

@@ -268,7 +268,7 @@ export default function EngineeringTwin3D({ parts, records, command, dispatch, o
     </div>
     {failed ? <div role="alert" className="rounded border border-amber-700 p-3 text-xs">WebGL is unavailable. Switch to the classic SVG model or the engineering schematic.</div> :
       <div ref={hostRef} className="engineering-twin-canvas" data-engineering-twin />}
-    <p className="text-xs text-zinc-400">Conceptual geometry. A/B mounts are 0.400 m apart; copper artifacts are 9.2 mm in diameter. Drag to orbit; scroll to zoom. Platform focus makes objects intersecting sampled sightlines transparent.</p>
+    <p className="text-xs text-zinc-400">Conceptual geometry. A/B mounts are 0.400 m apart; copper artifacts are 101.6 mm (4 in) in diameter, 1.5875 mm (1/16 in) wall. Drag to orbit; scroll to zoom. Platform focus makes objects intersecting sampled sightlines transparent.</p>
     <div className="grid gap-2 xl:grid-cols-2">
       <div className="rounded border border-zinc-700 p-2 text-xs">
         <strong>Assemblies</strong>

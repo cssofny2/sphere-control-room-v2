@@ -15,21 +15,21 @@ const fresh = () => ({
   failures: { clockDrift: false }, experiment: { randomized: false, records: [] },
 });
 let n = 0;
-const rec = (o = {}) => ({ id: `r${++n}`, x: 0, y: 0, z: 0, resonance: 230500, temp: 20, uncertaintyHz: 0.03, fit: { ok: true }, ...o });
+const rec = (o = {}) => ({ id: `r${++n}`, x: 0, y: 0, z: 0, resonance: 21000, temp: 20, uncertaintyHz: 0.03, fit: { ok: true }, ...o });
 const ok = (state, answers = {}) => { const p = { ...E.EMPTY_PROGRESS, answers }; const lesson = id => L.LESSON_BY_ID[id]; return id => E.evaluate(lesson(id), state, p); };
 
 // Hand-built solved lab states, one per lesson. Each must pass its lesson and the untouched lab must not.
-const thermalRecs = [20, 23, 26].map(t => rec({ temp: t, resonance: 230500 + (t - 20) * M.THERMAL_HZ_PER_C + (t === 23 ? 0.1 : 0) }));
-const locRecs = []; for (const [x, y, z] of [[-20, 0, 0], [20, 0, 0], [0, -20, 0], [0, 20, 0], [0, 0, -20], [0, 0, 20], [10, 10, 10], [-10, 5, -5]]) locRecs.push(rec({ x, y, z, resonance: 230500 + x * M.LOCATION_HZ_PER_MM.x + y * M.LOCATION_HZ_PER_MM.y + z * M.LOCATION_HZ_PER_MM.z }));
-const repRecs = []; for (const x of [-10, 0, 10]) for (let k = 0; k < 3; k++) repRecs.push(rec({ x, pointId: `p${x}`, repeatIndex: k + 1, attemptIndex: 1, resonance: 230500 + x * 45 + (k - 1) * 0.04, uncertaintyHz: 0.03 }));
+const thermalRecs = [20, 23, 26].map(t => rec({ temp: t, resonance: 21000 + (t - 20) * M.THERMAL_HZ_PER_C + (t === 23 ? 0.1 : 0) }));
+const locRecs = []; for (const [x, y, z] of [[-20, 0, 0], [20, 0, 0], [0, -20, 0], [0, 20, 0], [0, 0, -20], [0, 0, 20], [10, 10, 10], [-10, 5, -5]]) locRecs.push(rec({ x, y, z, resonance: 21000 + x * M.LOCATION_HZ_PER_MM.x + y * M.LOCATION_HZ_PER_MM.y + z * M.LOCATION_HZ_PER_MM.z }));
+const repRecs = []; for (const x of [-10, 0, 10]) for (let k = 0; k < 3; k++) repRecs.push(rec({ x, pointId: `p${x}`, repeatIndex: k + 1, attemptIndex: 1, resonance: 21000 + x * 4.12 + (k - 1) * 0.04, uncertaintyHz: 0.03 }));
 const solved = {
   'bring-up': [{ ...fresh(), facility: { power: true }, clock: { locked: true }, chamber: { pressure: 1e-4, vent: false, faraday: true, isolation: true }, vna: { ...fresh().vna, power: true, rf: true } }, {}],
   'first-sweep': [{ ...fresh(), vna: { ...fresh().vna, calibrated: true, lastMetrics: { fitOk: true, uncertaintyHz: 0.5 } } }, {}],
   'quiet-trace': [{ ...fresh(), chamber: { ...fresh().chamber, faraday: true, isolation: true }, vna: { ...fresh().vna, lastMetrics: { fitOk: true, uncertaintyHz: 0.04 } } }, {}],
   'clock-fault': [{ ...fresh(), clock: { locked: true }, failures: { clockDrift: false } }, {}, true],
   averaging: [{ ...fresh(), vna: { ...fresh().vna, averagingEnabled: true, averagingCount: 16, lastMetrics: { fitOk: true, uncertaintyHz: 0.01 } } }, {}],
-  thermal: [{ ...fresh(), experiment: { records: thermalRecs } }, { thermal: 5.1 }],
-  location: [{ ...fresh(), experiment: { records: locRecs } }, { location: 79 }],
+  thermal: [{ ...fresh(), experiment: { records: thermalRecs } }, { thermal: 0.46 }],
+  location: [{ ...fresh(), experiment: { records: locRecs } }, { location: 7.3 }],
   repeatability: [{ ...fresh(), experiment: { randomized: true, records: repRecs } }, {}],
 };
 {
@@ -58,16 +58,16 @@ const solved = {
 {
   // answers are graded against the student's own data and the model
   const t = (a) => ok({ ...fresh(), experiment: { records: thermalRecs } }, { thermal: a })('thermal');
-  assert.equal(t(5.1).complete, true); assert.equal(t(7).complete, false, 'a wrong answer fails'); assert.equal(t(undefined).complete, false);
-  const noData = ok({ ...fresh(), experiment: { records: thermalRecs.slice(0, 2) } }, { thermal: 5 })('thermal');
+  assert.equal(t(0.46).complete, true); assert.equal(t(2).complete, false, 'a wrong answer fails'); assert.equal(t(undefined).complete, false);
+  const noData = ok({ ...fresh(), experiment: { records: thermalRecs.slice(0, 2) } }, { thermal: 0.46 })('thermal');
   assert.equal(noData.complete, false, 'two temperatures are not enough');
-  const sameTemp = ok({ ...fresh(), experiment: { records: [rec(), rec(), rec()] } }, { thermal: 5 })('thermal');
+  const sameTemp = ok({ ...fresh(), experiment: { records: [rec(), rec(), rec()] } }, { thermal: 0.46 })('thermal');
   assert.equal(sameTemp.complete, false, 'no temperature spread means no coefficient');
   const lz = a => ok({ ...fresh(), experiment: { records: locRecs } }, { location: a })('location');
-  assert.equal(lz(80.1).complete, true); assert.equal(lz(40).complete, false);
-  const lineOnly = ok({ ...fresh(), experiment: { records: locRecs.filter(r => r.y === 0 && r.z === 0).concat(rec({ x: 5 })) } }, { location: 80 })('location');
+  assert.equal(lz(7.3).complete, true); assert.equal(lz(40).complete, false);
+  const lineOnly = ok({ ...fresh(), experiment: { records: locRecs.filter(r => r.y === 0 && r.z === 0).concat(rec({ x: 5 })) } }, { location: 7.3 })('location');
   assert.equal(lineOnly.complete, false, 'moving along one axis does not map Z');
-  const bad = ok({ ...fresh(), experiment: { records: thermalRecs.map(r => ({ ...r, fit: { ok: false } })) } }, { thermal: 5 })('thermal');
+  const bad = ok({ ...fresh(), experiment: { records: thermalRecs.map(r => ({ ...r, fit: { ok: false } })) } }, { thermal: 0.46 })('thermal');
   assert.equal(bad.complete, false, 'failed fits do not count as data');
   console.log('PASS numeric answers are graded against the learner’s data and the model');
 }

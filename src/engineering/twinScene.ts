@@ -58,7 +58,7 @@ export const PLATFORM_IDS = new Set(['test', 'ref', 'spare', 'dummy', 'cupA', 'c
 export function platformTargets(): THREE.Vector3[] {
   const result: THREE.Vector3[] = [];
   for (let x = -220; x <= 220; x += 55) {
-    for (const y of [-20, 0, 20]) result.push(positionOf([x, y, 854.6]));
+    for (const y of [-20, 0, 20]) result.push(positionOf([x, y, 884.8]));
   }
   return result;
 }

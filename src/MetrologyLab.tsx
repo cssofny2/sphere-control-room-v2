@@ -12,7 +12,7 @@ import {
   Search, Command, Filter, Terminal, Layers, FileSpreadsheet
 } from 'lucide-react';
 
-const BASE_FREQUENCY = 230500;
+const BASE_FREQUENCY = 21000; // ~21 kHz estimate, 4 in / 101.6 mm OD, 1.5875 mm wall; modal survey pending (synthetic Level 0)
 const AMBIENT_C = 22.0;
 const LIMIT_MM = 35.0;
 const WARMUP_SECONDS = 15;
@@ -29,7 +29,7 @@ const GLOSSARY = {
   chamber: { title: "Thermal-Vacuum Chamber", desc: "A custom enclosure isolating the experiment from air mass loading, thermal fluctuations, and acoustic noise." },
   faraday_cage: { title: "Faraday Cage", desc: "A grounded metallic shield surrounding the experiment. It blocks external electromagnetic interference (EMI) and radio frequency (RF) noise." },
   vibration_platform: { title: "Active Vibration Isolation", desc: "Pneumatic or piezoelectric dampeners that decouple the optical table from floor vibrations (seismic, footsteps, HVAC)." },
-  center_freq: { title: "Center Frequency", desc: "The median frequency of the VNA frequency sweep range. Set near 230.5 kHz for primary sphere resonance." },
+  center_freq: { title: "Center Frequency", desc: "The median frequency of the VNA frequency sweep range. Set near ~21 kHz for primary sphere resonance." },
   sweep_points: { title: "Sweep Points", desc: "The discrete frequency points measured across the VNA frequency span. Higher points increase resolution at the cost of sweep duration." },
   ifbw: { title: "Intermediate Frequency Bandwidth", desc: "Filter bandwidth of the VNA receiver. Narrower IFBW reduces noise floor but slows down sweep time." },
   averaging: { title: "VNA Trace Averaging", desc: "Averaging multiple sweeps together to cancel out random thermal and electrical noise." },
@@ -68,7 +68,7 @@ const PROCEDURE_STEPS = [
   { step: 1, title: "Initialize Facility Power", desc: "Turn on the 'MAIN BREAKER' in the top right corner. This provides AC power to instrument racks and environmental controls.", badge: "Vacuum Operator" },
   { step: 2, title: "Lock Master Clock", desc: "Open the 'SRS FS725 Rb Clock' panel. Turn the POWER on. Wait for the WARMUP sequence to complete and the LOCKED indicator to turn green.", badge: "Frequency Reference Specialist" },
   { step: 3, title: "Evacuate Chamber", desc: "Open the '3D Env Chamber' panel. Start the ROUGHING PUMP. Once pressure drops below 50 Torr, engage the TURBO PUMP to reach deep vacuum.", badge: "Vacuum Operator" },
-  { step: 4, title: "Configure VNA", desc: "Open 'Keysight E5080B VNA'. Turn Power ON. Enable RF output. Trigger a continuous sweep to observe the baseline S11 resonance near 230.5 kHz.", badge: "VNA Calibration Tech" },
+  { step: 4, title: "Configure VNA", desc: "Open 'Keysight E5080B VNA'. Turn Power ON. Enable RF output. Trigger a continuous sweep to observe the baseline S11 resonance near ~21 kHz.", badge: "VNA Calibration Tech" },
   { step: 5, title: "Engage LDV", desc: "Open 'Polytec PSV-500 LDV'. Click 'OPEN SHUTTER' to enable the laser. Observe structural displacement data alignment.", badge: "LDV Alignment Tech" },
   { step: 6, title: "Test Location Variable", desc: "Return to '3D Env Chamber'. Use the Precision XYZ Stage sliders to alter sphere coordinates. Observe how spatial shifts impact resonance.", badge: "Location Variable Investigator" }
 ];
@@ -83,7 +83,7 @@ const initialState = {
   stage: { x: 0.0, y: 0.0, z: 0.0, homed: true, moving: false, clampActive: false },
   vna: {
     power: false, rf: false, continuous: true, sweepMode: "continuous", triggerMode: "internal",
-    center: BASE_FREQUENCY, span: 5000, startFrequency: 228000, stopFrequency: 233000,
+    center: BASE_FREQUENCY, span: 500, startFrequency: 20750, stopFrequency: 21250,
     points: 401, ifbw: 100, sourcePowerDbm: -10, averagingEnabled: false, averagingCount: 4, averageProgress: 0,
     calibrated: false, calibrationType: "none", calibrationTime: null, calibrationAgeSeconds: 0,
     trace: [], reference: [], markers: [], traceMath: "live", sweeping: false
@@ -302,7 +302,7 @@ function noise(i, seed) {
 
 function trueFrequency(state) {
   const { stage, chamber, model, clock, failures } = state;
-  const loc = model.location ? stage.x * 45.2 + stage.y * -12.5 + stage.z * 80.1 : 0;
+  const loc = model.location ? stage.x * 4.12 + stage.y * -1.14 + stage.z * 7.3 : 0;
   const thermal = model.temperature ? (chamber.temperature - 20) * 5 : 0;
   const air = model.pressure ? (chamber.pressure > 1 ? -250 : -Math.log10(Math.max(chamber.pressure, 1e-8)) * .3) : 0;
   const clockDrift = (model.clockDrift && (!clock.locked || clock.cableFault)) || failures.clockDrift ? 15.5 : 0;
@@ -1747,7 +1747,7 @@ function Chamber({ state, dispatch, HelpInfo }) {
 function spatialMetricValue(r, metric, reference, mode) {
   let v = metric === "resonance" ? r.resonance : metric === "q" ? r.q : metric === "depth" ? r.depth : metric === "uncertainty" ? (r.uncertaintyHz || 0) : metric === "temperature" ? r.temp : metric === "pressure" ? r.pressure : (r.resonance - reference);
   if (mode === "corrected" && ["frequencyShift","resonance"].includes(metric)) v -= ((r.temp || 20)-20)*5 + ((r.pressure || 0)>1 ? -250 : 0);
-  if (mode === "residual" && ["frequencyShift","resonance"].includes(metric)) v -= (r.x*45.2+r.y*-12.5+r.z*80.1);
+  if (mode === "residual" && ["frequencyShift","resonance"].includes(metric)) v -= (r.x*4.12+r.y*-1.14+r.z*7.3);
   return v;
 }
 function spatialColor(value, min, max, palette="diverging") {

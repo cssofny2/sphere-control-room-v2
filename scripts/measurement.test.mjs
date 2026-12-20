@@ -10,7 +10,7 @@ const base = () => ({
   stage: { x: 0, y: 0, z: 0 }, chamber: { temperature: 22, pressure: 1e-4, faraday: true },
   model: { location: true, temperature: true, pressure: true, clockDrift: true, fixtureDrift: true, rfNoise: true },
   clock: { locked: true, cableFault: false }, failures: {},
-  vna: { center: 230500, span: 5000, startFrequency: 228000, stopFrequency: 233000, points: 401, ifbw: 100,
+  vna: { center: 21000, span: 500, startFrequency: 20750, stopFrequency: 21250, points: 401, ifbw: 100,
     averagingEnabled: false, averagingCount: 1, traceMath: 'none', reference: [] },
   facility: { seed: 7, simulationTime: 0 },
 });
@@ -78,7 +78,7 @@ console.log('PASS reported uncertainty matches actual scatter (nominal, EMI, unl
   const flat = Array.from({ length: 101 }, (_, i) => ({ freq: 1000 + i, s11: -2 }));
   assert.equal(meas.fitTrace(flat).fit.reason, 'no_dip');
   assert.equal(meas.fitTrace(flat.slice(0, 5)).fit.reason, 'too_few_points');
-  const edge = base(); edge.vna.center = 230500 + 2800;
+  const edge = base(); edge.vna.center = 21000 + 280;
   assert.equal(meas.fitTrace(model.buildSweep(edge)).fit.ok, false, 'a resonance beyond the sweep edge must not produce a fit');
   const coarse = base(); coarse.vna.span = 100000; coarse.vna.points = 1001;
   assert.equal(meas.fitTrace(model.buildSweep(coarse)).fit.reason, 'under_resolved');

@@ -23,7 +23,7 @@ const base = () => ({
   facility: { power: true, simulationTime: 100, speed: 1 }, clock: { power: true, locked: true, warmup: 15 },
   chamber: { pressure: 1e-4, temperature: 20, targetTemp: 20, vent: false, doorOpen: false, faraday: true, isolation: true, roughing: false, turbo: false, roughingRpm: 0, turboRpm: 0, thermostat: true },
   stage: { x: 0, y: 0, z: 0, homed: true, moving: false, settling: false, motionId: 0 },
-  vna: { power: true, rf: true, calibrated: true, calibrationAgeSeconds: 10, continuous: true, sweeping: false, center: 230500, sourcePowerDbm: -10, trace: [] },
+  vna: { power: true, rf: true, calibrated: true, calibrationAgeSeconds: 10, continuous: true, sweeping: false, center: 21000, sourcePowerDbm: -10, trace: [] },
   ldv: { power: true, shutter: true, opticalQuality: 95, alignmentX: 0, alignmentY: 0, focus: 0, grid: 64, mode: '2,0', range: '20 mm/s/V', filter: '10 MHz' },
   scope: { power: true, running: true, booting: false, timebase: 10, triggerSource: 'CH1', triggerLevel: 0, triggerSlope: 'rising', holdMode: 'auto', acqCount: 0,
     channels: { ch1: { enabled: true, scale: 0.2, offset: 0, coupling: 'AC', source: 'rf_monitor' }, ch2: { enabled: false, scale: 0.2, offset: 0, coupling: 'AC', source: 'ldv_output' }, ch3: { enabled: false, scale: 1, offset: 0, coupling: 'DC', source: 'clock_reference' }, ch4: { enabled: true, scale: 0.1, offset: 0, coupling: 'AC', source: 'environmental_probe' } } },
@@ -43,10 +43,10 @@ const base = () => ({
 
 // ── scope: it changes with the lab, triggers, measures
 {
-  const s = base(), f0 = 230500;
+  const s = base(), f0 = 21000;
   const on = scope.acquireScope(s, 1, f0);
   assert.equal(on.triggerState, 'triggered');
-  const m = on.measure.ch1; assert.ok(Math.abs(m.freq - 230500) / 230500 < 0.02, `RF monitor reads ~230.5 kHz (got ${m.freq})`);
+  const m = on.measure.ch1; assert.ok(Math.abs(m.freq - 21000) / 21000 < 0.02, `RF monitor reads ~21 kHz (got ${m.freq})`);
   const vppOn = m.vpp; s.vna.rf = false;
   assert.ok(scope.acquireScope(s, 1, f0).measure.ch1.vpp < vppOn / 5, 'RF off removes the tone');
   s.vna.rf = true; s.scope.channels.ch1.source = 'environmental_probe'; s.scope.timebase = 5000;
@@ -63,7 +63,7 @@ const base = () => ({
 
 // ── LDV: 13 scenarios, acquisition settings, overload clipping, 3D helpers, UFF export, and macro queue
 {
-  const s = base(); const o = { f0: 230500, grid: 64, id: 'scan-test', iso: '2026-11-04T12:00:00Z', clock: '12:00:00', operator: 'MG' };
+  const s = base(); const o = { f0: 21000, grid: 64, id: 'scan-test', iso: '2026-11-04T12:00:00Z', clock: '12:00:00', operator: 'MG' };
   const good = ldv.generateScan(s, 'modemap', o);
   assert.equal(good.field.length, 64); assert.equal(good.verdict, 'good');
   s.ldv.opticalQuality = 15; s.chamber.isolation = false;
@@ -75,7 +75,7 @@ const base = () => ({
     assert.ok(r.field || r.series || r.map, `visual output present for ${id}`);
   }
   const t = base(); t.ldv.shutter = false; assert.match(ldv.stallReason(t), /shutter/i);
-  const u = base(); u.ldv.filter = '100 kHz'; assert.ok(ldv.generateScan(u, 'point', o).peakVel < good.peakVel / 3, '100 kHz filter cuts the resonance');
+  const u = base(); u.ldv.filter = '10 kHz'; assert.ok(ldv.generateScan(u, 'point', o).peakVel < good.peakVel / 3, '10 kHz filter cuts the ~21 kHz resonance estimate');
   assert.ok(ldv.scanSeconds('modemap', 900) > ldv.scanSeconds('modemap', 16));
 
   // Overload clipping & waveform
@@ -86,7 +86,7 @@ const base = () => ({
   assert.ok(tdOv.summary.some(line => /clipped/i.test(line)));
 
   // FFT bandwidth, high-pass, speckle, averaging, startBlock
-  const bw = base(); bw.ldv.bandwidth = '100 kHz';
+  const bw = base(); bw.ldv.bandwidth = '10 kHz';
   assert.ok(ldv.generateScan(bw, 'fft', o).summary.some(line => /OUTSIDE/i.test(line)));
   const hp = base(); hp.chamber.faraday = false; hp.ldv.highpass = '100 Hz';
   const hpOff = base(); hpOff.chamber.faraday = false; hpOff.ldv.highpass = 'Off';
@@ -98,9 +98,9 @@ const base = () => ({
   assert.match(ldv.startBlock(noGen, 'transfer'), /generator/i);
 
   // Unit conversions, 3D alignment residual, presets, UFF export
-  const disp = ldv.convertVelocity(4.2, 230500, 'disp'), acc = ldv.convertVelocity(4.2, 230500, 'accel');
-  assert.equal(disp.unit, 'nm'); assert.ok(disp.value > 2 && disp.value < 4);
-  assert.equal(acc.unit, 'm/s²'); assert.ok(acc.value > 5000);
+  const disp = ldv.convertVelocity(4.2, 21000, 'disp'), acc = ldv.convertVelocity(4.2, 21000, 'accel');
+  assert.equal(disp.unit, 'nm'); assert.ok(disp.value > 25 && disp.value < 40);
+  assert.equal(acc.unit, 'm/s²'); assert.ok(acc.value > 400 && acc.value < 700);
   assert.equal(ldv.fieldComponent(good.field, 8, 'x').length, 64);
   assert.equal(ldv.headReturns(90, 0, 0, 0)[0], 90);
   assert.ok(ldv.alignment3dErrorUm(base()) < ldv.alignment3dErrorUm({ ...base(), failures: { ldvMisalign: true } }));

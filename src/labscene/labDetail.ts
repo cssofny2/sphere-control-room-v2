@@ -160,7 +160,7 @@ export function buildDetail(ctx: DetailCtx, knobs: { panel: string; mesh: THREE.
   const breakerLed = basic({ color: 0x334155 }); { const l = new THREE.Mesh(track(new THREE.SphereGeometry(0.01, 10, 8)), breakerLed); l.position.set(-0.2, 0, 0.275); pdu.add(l); const pl = label('MAINS', 0.1, 0.026); pl.mesh.position.set(0.0, 0, 0.275); pdu.add(pl.mesh); }
   const knobTarget = new Map<THREE.Mesh, { cur: number; want: number; panel: string }>(); for (const k of knobs) knobTarget.set(k.mesh, { cur: 0, want: 0, panel: k.panel });
   const knobValue = (s: any, panel: string, i: number) => {
-    const v = panel === 'clock' ? [s.clock?.warmup || 0, 0, 0] : panel === 'vna' ? [((s.vna?.center || 230000) % 5000) / 5000, (s.vna?.span || 5000) / 20000, (s.vna?.ifbw || 100) / 1000] : panel === 'scope' ? [(s.scope?.timebase || 10) / 100, (s.scope?.scale || 0.5), (s.scope?.triggerLevel || 0) + 0.5] : panel === 'ldv' ? [(s.ldv?.laserPower || 50) / 100, (s.ldv?.focus || 0) / 10 + 0.5, (s.ldv?.opticalReturn || 85) / 100] : [s.experiment?.scanProgress || 0, 0, 0];
+    const v = panel === 'clock' ? [s.clock?.warmup || 0, 0, 0] : panel === 'vna' ? [((s.vna?.center || 21000) % 500) / 500, (s.vna?.span || 500) / 2000, (s.vna?.ifbw || 100) / 1000] : panel === 'scope' ? [(s.scope?.timebase || 10) / 100, (s.scope?.scale || 0.5), (s.scope?.triggerLevel || 0) + 0.5] : panel === 'ldv' ? [(s.ldv?.laserPower || 50) / 100, (s.ldv?.focus || 0) / 10 + 0.5, (s.ldv?.opticalReturn || 85) / 100] : [s.experiment?.scanProgress || 0, 0, 0];
     return (v[i] ?? 0) * Math.PI * 1.6 - 0.8;
   };
   const nudge: Record<string, number> = {};

@@ -98,9 +98,9 @@ export const LESSONS: readonly Lesson[] = [
     question: { label: 'Resonance shift per °C', unit: 'Hz/°C' },
     objectives: [
       { id: 'temps', text: 'Record measurements at three temperatures at least 2 °C apart in total', check: ({ state }) => { const t = records(state).map(r => r.temp).filter((v): v is number => typeof v === 'number'); return t.length >= 3 && spread(t) >= 2; } },
-      { id: 'answer', text: 'Enter a coefficient that matches your own data (within 0.5 Hz/°C) and the model (within 1)', check: ({ state, answers }) => {
+      { id: 'answer', text: 'Enter a coefficient that matches your own data (within 0.1 Hz/°C) and the model (within 0.2)', check: ({ state, answers }) => {
         const rs = records(state).filter(r => typeof r.temp === 'number'); const s = slope(rs.map(r => r.temp as number), rs.map(r => r.resonance)); const a = answers.thermal;
-        return s !== null && typeof a === 'number' && Math.abs(a - s) <= 0.5 && Math.abs(a - THERMAL_HZ_PER_C) <= 1; } },
+        return s !== null && typeof a === 'number' && Math.abs(a - s) <= 0.1 && Math.abs(a - THERMAL_HZ_PER_C) <= 0.2; } },
     ],
     hints: ['Change the thermostat setpoint, wait for the temperature to settle, then record a measurement in a run.', 'Fit a straight line to resonance against temperature; the slope is the answer.', 'Keep position, pressure and the clock constant so only temperature changes.'],
   },
@@ -109,9 +109,9 @@ export const LESSONS: readonly Lesson[] = [
     question: { label: 'Z sensitivity', unit: 'Hz/mm' },
     objectives: [
       { id: 'span', text: 'Measure with at least 10 mm of spread along X, Y and Z', check: ({ state }) => { const r = records(state); return spread(r.map(p => p.x)) >= 10 && spread(r.map(p => p.y)) >= 10 && spread(r.map(p => p.z)) >= 10; } },
-      { id: 'answer', text: 'Enter a Z sensitivity that matches your fit (within 2 Hz/mm) and the model (within 5)', check: ({ state, answers }) => {
+      { id: 'answer', text: 'Enter a Z sensitivity that matches your fit (within 0.5 Hz/mm) and the model (within 1)', check: ({ state, answers }) => {
         const f = fitField(records(state)); const a = answers.location; if (!f.ok || typeof a !== 'number') return false;
-        const z = f.coefficients.find(c => c.axis === 'z'); return !!z && Math.abs(a - z.hzPerMm) <= Math.max(2, 2 * z.sigma) && Math.abs(a - LOCATION_HZ_PER_MM.z) <= 5; } },
+        const z = f.coefficients.find(c => c.axis === 'z'); return !!z && Math.abs(a - z.hzPerMm) <= Math.max(0.5, 2 * z.sigma) && Math.abs(a - LOCATION_HZ_PER_MM.z) <= 1; } },
     ],
     hints: ['Use the Spatial Field page: suggested next points include the corners.', 'Vary one axis at a time at first so the effects separate.', 'The field model on the Spatial Field page shows the fitted slope for each axis.'],
   },
