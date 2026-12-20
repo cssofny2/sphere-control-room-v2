@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TUTORIAL_CHAPTERS, TUTORIAL_TRUTH_BANNER, type TutorialChapter, type TutorialLayer } from './tutorialData';
+import TutorialVisual, { buildCues, cueAt } from './TutorialVisual';
 import './tutorial.css';
 
 export interface TutorialHost {
@@ -15,7 +16,6 @@ const fmt = (s: number) => {
   const m = Math.floor(s / 60), r = Math.floor(s % 60);
   return `${m}:${String(r).padStart(2, '0')}`;
 };
-const sentences = (text: string) => text.split(/\n\s*\n/).flatMap(p => p.split(/(?<=[.!?])\s+/)).map(s => s.trim()).filter(Boolean);
 
 /**
  * Macro tutorial player: 12 chapters, Talia narration in plain-English and
@@ -88,8 +88,8 @@ export default function TutorialPlayer({ host }: { host: TutorialHost }) {
     setLayer(l => (l === 'plain' ? 'sci' : 'plain'));
   };
 
-  const captionLines = useMemo(() => sentences(track.transcript), [track]);
-  const caption = captionLines[Math.min(captionLines.length - 1, Math.floor((duration ? time / duration : 0) * captionLines.length))] || '';
+  const cues = useMemo(() => buildCues(track.transcript, duration), [track, duration]);
+  const caption = cues[cueAt(cues, time)]?.text || '';
   const paragraphs = useMemo(() => track.transcript.split(/\n\s*\n/).filter(Boolean), [track]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -124,6 +124,9 @@ export default function TutorialPlayer({ host }: { host: TutorialHost }) {
       <audio ref={audioRef} src={track.audio} preload="metadata" data-tutorial-audio
         onTimeUpdate={e => setTime(e.currentTarget.currentTime)}
         onEnded={() => { if (idx < TUTORIAL_CHAPTERS.length - 1) goChapter(idx + 1, true); else setPlaying(false); }} />
+
+      <TutorialVisual chapter={chapter.n} title={chapter.title} cues={cues} time={time}
+        onSeek={t => seekGlobal(totals.starts[idx] + t)} />
 
       <div className="tutorial-segments" role="group" aria-label="Tutorial chapters timeline">
         {TUTORIAL_CHAPTERS.map((c, i) => (
