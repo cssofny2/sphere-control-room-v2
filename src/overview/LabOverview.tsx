@@ -361,13 +361,6 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
                         return <path key={r.id} d={r.d} className={`ov-route ${fault ? 'is-fault' : r.on ? 'is-on' : 'is-idle'}`} style={{ color: ROUTE_COLOR[r.kind], stroke: fault ? '#fb7185' : ROUTE_COLOR[r.kind] }}><title>{r.label}{fault ? ' (fault)' : r.on ? ' (active)' : ' (idle)'}</title></path>;
                       })}
                     </svg>
-                    {!reduced && <svg className="ov-packets" viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} preserveAspectRatio="none" aria-hidden="true">
-                      {routes.filter(r => layers[r.kind] && r.on).map(r => [0, 1, 2].map(k => (
-                        <circle key={`${r.id}${k}`} r="3.4" fill={ROUTE_COLOR[r.kind]} style={{ filter: `drop-shadow(0 0 4px ${ROUTE_COLOR[r.kind]})` }}>
-                          <animateMotion dur="2.6s" begin={`${k * 0.87}s`} repeatCount="indefinite" path={r.d} keyPoints={r.kind === 'vacuum' ? '1;0' : '0;1'} keyTimes="0;1" calcMode="linear" />
-                        </circle>
-                      )))}
-                    </svg>}
                     {routes.filter(r => layers[r.kind]).map(r => (
                       <div key={r.id} className="ov-badge" style={{ left: `calc(var(--u) * ${r.badge[0]})`, top: `calc(var(--u) * ${r.badge[1]})` }}><Q k={ROUTE_HELP[r.kind]} /></div>
                     ))}

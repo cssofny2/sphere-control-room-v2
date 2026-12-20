@@ -1,4 +1,4 @@
-/* Lab Overview: flat lab map with illustrated, animated equipment cards, scalable stage and help (?) buttons.
+/* Lab Overview: flat lab map with static technical equipment diagrams (no looping animation), scalable stage and help (?) buttons.
    Everything is prefixed .ov- so it cannot leak into the other pages. */
 
 .ov-root { --ov-bg: #070b11; --ov-line: #1d2937; --ov-text: #e6eef8; --ov-dim: #8fa3b8; display: grid; gap: 14px; color: var(--ov-text); }
@@ -59,11 +59,9 @@
 .ov-routes, .ov-packets { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ov-route { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: opacity .25s; }
 .ov-route.is-idle { opacity: .22; stroke-width: 1.5; stroke-dasharray: 3 7; }
-.ov-route.is-on { stroke-width: 2.8; stroke-dasharray: 9 9; animation: ov-flow 1s linear infinite; filter: drop-shadow(0 0 4px currentColor); }
-.ov-route.is-fault { stroke-width: 3; stroke-dasharray: 5 6; animation: ov-flow .5s linear infinite; filter: drop-shadow(0 0 5px #fb7185); }
-.ov-reduced .ov-route.is-on, .ov-reduced .ov-route.is-fault, .ov-reduced .ov-art *, .ov-reduced .ov-card, .ov-reduced .ov-hero::before, .ov-reduced .ov-hero::after, .ov-reduced .ov-floor::after {  }
-.ov-reduced .ov-packets { display: none; }
-@keyframes ov-flow { to { stroke-dashoffset: -36; } }
+.ov-route.is-on { stroke-width: 2.4; }
+.ov-route.is-fault { stroke-width: 2.8; stroke-dasharray: 6 5; }
+.ov-reduced .ov-route.is-on, .ov-reduced .ov-route.is-fault, .ov-reduced .ov-art *, .ov-reduced .ov-card, .ov-reduced .ov-hero::before, .ov-reduced .ov-hero::after, .ov-reduced .ov-reduced .ov-packets { display: none; }
 .ov-badge { position: absolute; z-index: 3; width: 0; height: 0; }
 .ov-badge .ov-q { position: absolute; margin: 0; left: -8px; top: -8px; width: 17px; height: 17px; background: #0a1522; opacity: .95; }
 
@@ -76,10 +74,7 @@
 .ov-card-body::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, #ffffff10, transparent 34%); }
 .ov-card.is-selected .ov-card-body { box-shadow: inset 0 1px 0 #ffffff26, inset calc(var(--u) * 3) 0 0 var(--c), 0 0 0 2px #7dd3fc, 1px 1px 0 #0c2a3c, 2px 2px 0 #0a2433, 3px 3px 0 #081c2a, 4px 4px 0 #061621, 5px 5px 0 #05080d, 0 0 26px #38bdf855; }
 /* A permanent filter pulse on every active card forced the whole card, with its animated art, to be repainted constantly. The status badge already says the card is active. */
-.ov-card.st-active .ov-card-body, .ov-card.st-warning .ov-card-body, .ov-card.st-booting .ov-card-body { animation: none; }
-.ov-card.st-fault .ov-card-body { animation: ov-glow 1s ease-in-out 4; }
-.ov-reduced .ov-card .ov-card-body, .ov-reduced .ov-led { animation: none !important; }
-@keyframes ov-glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.22) drop-shadow(0 0 8px color-mix(in srgb, var(--c) 55%, transparent)); } }
+.ov-card.st-fault .ov-card-body { box-shadow: 0 0 0 1px #fb718566, 0 14px 24px #000a; }
 .ov-shadow { position: absolute; inset: calc(var(--u) * 6) calc(var(--u) * -4) calc(var(--u) * -12) calc(var(--u) * 4); border-radius: calc(var(--u) * 14); background: #000; opacity: .55; filter: blur(calc(var(--u) * 9)); z-index: -1; pointer-events: none; }
 .ov-hit { position: absolute; inset: 0; z-index: 1; border: 0; border-radius: calc(var(--u) * 10); background: transparent; }
 .ov-hit:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
@@ -92,9 +87,6 @@
 .ov-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--c) 17%, #0a121b); color: color-mix(in srgb, var(--c) 40%, #fff); font: 700 clamp(9px, calc(var(--u) * 10), 12px)/1.5 ui-monospace, Menlo, monospace; letter-spacing: .04em; text-transform: uppercase; }
 .ov-led { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 7px var(--c); }
 .ov-card.st-offline .ov-led, .ov-card.st-offline .ov-chip { box-shadow: none; }
-.ov-card.st-active .ov-led, .ov-card.st-warning .ov-led, .ov-card.st-booting .ov-led { animation: ov-blink 1.4s ease-in-out infinite; }
-.ov-card.st-fault .ov-led { animation: ov-blink .55s steps(2) infinite; }
-@keyframes ov-blink { 50% { opacity: .3; } }
 .ov-open { position: absolute !important; right: calc(var(--u) * 7); top: calc(var(--u) * 7); display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid #ffffff22; border-radius: 6px; background: #0b121bcc; color: #cfe3f5; }
 .ov-open:hover, .ov-open:focus-visible { background: #1d5a80; color: #fff; }
 .ov-open + * { margin: 0; }
@@ -187,8 +179,8 @@
 @media (max-width: 760px) { .ov-scrollhint { display: block; } }
 
 /* ───── Help dialog ───── */
-.ov-dlg-back { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: #02050acc; backdrop-filter: blur(3px); animation: ov-fade .15s ease-out; }
-.ov-dlg { display: flex; flex-direction: column; width: min(520px, 100%); max-height: min(86dvh, 720px); border: 1px solid #2f6aa3; border-radius: 14px; background: linear-gradient(180deg, #111b28, #0a1119); box-shadow: 0 0 0 1px #000, 0 30px 80px #000d, 0 0 40px #2563eb26; overflow: hidden; animation: ov-pop .18s cubic-bezier(.2, .9, .3, 1.2); }
+.ov-dlg-back { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: #02050acc; backdrop-filter: blur(3px); }
+.ov-dlg { display: flex; flex-direction: column; width: min(520px, 100%); max-height: min(86dvh, 720px); border: 1px solid #2f6aa3; border-radius: 14px; background: linear-gradient(180deg, #111b28, #0a1119); box-shadow: 0 0 0 1px #000, 0 30px 80px #000d, 0 0 40px #2563eb26; overflow: hidden; }
 .ov-dlg-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-bottom: 1px solid #22344a; background: #0e1824; }
 .ov-dlg-h span { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #7db4ff; }
 .ov-dlg-x { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #2a3b50; border-radius: 8px; background: #0b121a; color: #aebfd1; }
@@ -205,13 +197,10 @@
 .ov-related button { padding: 3px 11px; border: 1px solid #25405c; border-radius: 99px; background: #0d1a28; color: #9ccaf0; font-size: 12px; font-weight: 600; }
 .ov-related button:hover { background: #17324b; color: #fff; }
 .ov-dlg-f { display: flex; justify-content: flex-end; padding: 10px 14px; border-top: 1px solid #22344a; background: #080d14; }
-@keyframes ov-fade { from { opacity: 0; } }
-@keyframes ov-pop { from { opacity: 0; transform: translateY(8px) scale(.97); } }
 
 @media (prefers-reduced-motion: reduce) {
   .ov-card, .ov-tile, .ov-btn, .ov-q { transition: none !important; }
-  .ov-route.is-on, .ov-route.is-fault, .ov-card-body, .ov-led, .ov-dlg, .ov-dlg-back, .ov-art *, .ov-card, .ov-hero::before, .ov-hero::after, .ov-floor::after { animation: none !important; }
-  .ov-packets { display: none; }
+  .ov-route.is-on, .ov-route.is-fault, .ov-card-body, .ov-led, .ov-dlg, .ov-dlg-back, .ov-art *, .ov-card, .ov-hero::before, .ov-hero::after,   .ov-packets { display: none; }
 }
 
 /* The app's global ".workspace-instrument button" min-height must not stretch these small controls. */
@@ -223,15 +212,11 @@
 
 /* ───── Illustrated cards ───── */
 .ov-head { position: relative; padding: 14px 16px; overflow: hidden; border: 1px solid #1d3347; border-radius: 14px; background: linear-gradient(110deg, #0e2236 0%, #09131f 55%, #0b1822 100%); }
-.ov-head::before { content: ""; position: absolute; inset: 0; background: radial-gradient(500px 160px at 12% -20%, #38bdf833, transparent 70%), radial-gradient(420px 140px at 92% 120%, #34d39922, transparent 70%); animation: ov-aurora 9s ease-in-out infinite alternate; pointer-events: none; }
+.ov-head::before { content: ""; position: absolute; inset: 0; background: radial-gradient(500px 160px at 12% -20%, #38bdf833, transparent 70%), radial-gradient(420px 140px at 92% 120%, #34d39922, transparent 70%); pointer-events: none; }
 .ov-head::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #ffffff05 0 1px, transparent 1px 36px), linear-gradient(100deg, transparent 40%, #7dd3fc14 50%, transparent 60%); background-size: auto, 200% 100%;  pointer-events: none; }
 .ov-head > * { position: relative; z-index: 1; }
 .ov-clock { align-items: flex-end; padding: 4px 12px; border: 1px solid #243b52; border-radius: 9px; background: #0a141f99; }
-@keyframes ov-aurora { to { transform: translateX(40px) scale(1.08); opacity: .8; } }
-@keyframes ov-scan { to { background-position: 0 0, -200% 0; } }
-.ov-floor::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, transparent 0%, #38bdf812 50%, transparent 100%); background-size: 100% 30%; background-repeat: no-repeat; animation: ov-floorscan 6s linear infinite; pointer-events: none; }
-@keyframes ov-floorscan { from { background-position: 0 -40%; } to { background-position: 0 140%; } }
-.ov-art-wrap { position: relative; z-index: 2; flex: none; height: calc(var(--u) * 58); border: 1px solid color-mix(in srgb, var(--c) 28%, #14202d); border-radius: calc(var(--u) * 7); background: radial-gradient(ellipse at 50% 30%, #0e1a28, #060b12); overflow: hidden; pointer-events: none; }
+.ov-art-wrap { position: relative; z-index: 2; flex: none; height: calc(var(--u) * 58); border: 1px solid color-mix(in srgb, var(--c) 28%, #14202d); border-radius: calc(var(--u) * 7); background: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px), radial-gradient(ellipse at 50% 30%, #0e1a28, #060b12); background-size: 14px 14px, 14px 14px, auto; overflow: hidden; pointer-events: none; }
 .ov-art { display: block; width: 100%; height: 100%; }
 .ov-art.is-off { opacity: .5; filter: grayscale(.6); }
 .ov-art-stage { display: block; flex: none; width: calc(var(--u) * 58); height: calc(var(--u) * 33); }
@@ -239,29 +224,10 @@
 .ov-alertpill { display: inline-flex; margin-left: auto; pointer-events: auto; }
 .ov-chip .al { margin-left: 4px; vertical-align: middle; }
 .ov-card.oa-running .ov-card-body { border-color: color-mix(in srgb, #34d399 60%, #1a2635); }
-.ov-card.oa-stuck .ov-card-body { border-color: #fb923c; background-image: repeating-linear-gradient(135deg, #fb923c14 0 10px, transparent 10px 20px), linear-gradient(155deg, color-mix(in srgb, var(--c) 19%, #0e1823) 0%, #0a121b 48%, #070b11 100%); animation: ov-stuck 1.6s ease-in-out 4; }
-.ov-card.oa-error .ov-card-body { border-color: #fb7185; animation: ov-errglow .9s ease-in-out 4; box-shadow: 0 0 14px 2px #fb718566; }
-.ov-card.oa-attention .ov-card-body { border-color: #facc15; animation: ov-attn 2.2s ease-in-out 3; box-shadow: 0 0 12px 1px #facc1544; }
-.ov-card.oa-running::after { content: ""; position: absolute; left: calc(var(--u) * 10); right: calc(var(--u) * 10); bottom: calc(var(--u) * 5); height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #34d399, transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: ov-run 1.6s linear infinite; z-index: 3; pointer-events: none; }
-@keyframes ov-run { from { background-position: -60% 0; } to { background-position: 160% 0; } }
-@keyframes ov-stuck { 0%, 100% { box-shadow: inset 0 1px 0 #ffffff1c, 0 0 0 0 #fb923c00; } 50% { box-shadow: inset 0 1px 0 #ffffff1c, 0 0 18px 1px #fb923c66; } }
-@keyframes ov-errglow { 0%, 100% { box-shadow: 0 0 0 0 #fb718500; } 50% { box-shadow: 0 0 22px 3px #fb7185aa; } }
-@keyframes ov-attn { 0%, 100% { box-shadow: 0 0 0 0 #facc1500; } 50% { box-shadow: 0 0 18px 2px #facc1566; } }
+.ov-card.oa-stuck .ov-card-body { border-color: #fb923c; background-image: repeating-linear-gradient(135deg, #fb923c14 0 10px, transparent 10px 20px), linear-gradient(155deg, color-mix(in srgb, var(--c) 19%, #0e1823) 0%, #0a121b 48%, #070b11 100%); }
+.ov-card.oa-error .ov-card-body { border-color: #fb7185; box-shadow: 0 0 14px 2px #fb718566; }
+.ov-card.oa-attention .ov-card-body { border-color: #facc15; box-shadow: 0 0 12px 1px #facc1544; }
+.ov-card.oa-running .ov-card-body { box-shadow: inset 0 -2px 0 #34d399; }
 
-/* art animations */
-.ova-spin { animation: ova-rot 2.4s linear infinite; } .ova-beat { transform-box: fill-box; transform-origin: center; animation: ova-pulse 1.2s ease-in-out infinite; }
-.ova-scroll { animation: ova-slide 1.6s linear infinite; } .ova-scroll-slow { animation: ova-slide 2.4s linear infinite; }
-.ova-sweep { animation: ova-sweepx 1.8s linear infinite; } .ova-ripple { transform-box: fill-box; transform-origin: center; animation: ova-rip 1.8s ease-out infinite; }
-.ova-bolt { animation: ova-flick .9s ease-in-out infinite; } .ova-dash { stroke-dasharray: 5 4; animation: ova-dashmove .8s linear infinite; }
-.ova-spring { transform-box: fill-box; animation: ova-sq 1.1s ease-in-out infinite; } .ova-flick { animation: ova-flick .6s steps(2) infinite; }
-.ova-drift { animation: ova-dr 5s ease-in-out infinite; } .ova-suck { animation: ova-sk 2s linear infinite; }
-.ova-sweepbeam { animation: ova-swing 1.6s ease-in-out infinite alternate; } .ova-row { animation: ova-rowin 2.4s ease-out infinite; }
-.ova-pop { transform-box: fill-box; transform-origin: center; animation: ova-popin .5s ease-out both; } .ova-draw { stroke-dasharray: 60; animation: ova-drawin .9s ease-out both; }
-@keyframes ova-rot { to { transform: rotate(360deg); } } @keyframes ova-pulse { 0%, 100% { transform: scale(.75); opacity: .7; } 50% { transform: scale(1.2); opacity: 1; } }
-@keyframes ova-slide { to { transform: translateX(-12px); } } @keyframes ova-sweepx { from { transform: translateX(0); } to { transform: translateX(100px); } }
-@keyframes ova-rip { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(4); opacity: 0; } } @keyframes ova-flick { 50% { opacity: .35; } }
-@keyframes ova-dashmove { to { stroke-dashoffset: -18; } } @keyframes ova-sq { 50% { transform: scaleY(.7); } }
-@keyframes ova-dr { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(5px, -4px); } } @keyframes ova-sk { 0% { transform: translate(0, 0); opacity: .8; } 100% { transform: translate(26px, 3px); opacity: 0; } }
-@keyframes ova-swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } } @keyframes ova-rowin { 0% { opacity: 0; transform: translateX(-6px); } 30%, 100% { opacity: .85; transform: translateX(0); } }
-@keyframes ova-popin { from { transform: scale(0); } to { transform: scale(1); } } @keyframes ova-drawin { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+/* Equipment art is static by design: no looping animation classes. */
 @media (max-width: 760px) { .ov-head { padding: 10px 12px; } }
