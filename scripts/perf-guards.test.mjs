@@ -24,8 +24,10 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
     const bad = css.split('\n').filter(l => /animation:\s*(al-flash|al-shake|ov-glow|ov-errglow|ov-attn|ov-stuck)\b[^;]*infinite/.test(l));
     assert.deepEqual(bad, [], `${name}: attention glows and shakes must stop after a few cycles (box-shadow and filter animations repaint every frame)`);
   }
-  assert.ok(!/animation:\s*ov-glow[^;]*infinite/.test(ov) && /st-active \.ov-card-body[^}]*animation: none/.test(ov), 'active cards no longer pulse a filter forever');
-  console.log('PASS paint-expensive attention animations are finite');
+  assert.ok(!/animation:/.test(ov) && !/@keyframes/.test(ov), 'overview cards have no animation at all (Mike 2026-12-20: static professional visuals)');
+  assert.ok(!/ova-(spin|ripple|flick|drift|suck|scroll|sweep|beat|bolt|dash|spring|row|pop|draw)/.test(read('../src/overview/OverviewArt.tsx')), 'overview equipment art has no animated hooks');
+  assert.ok(!/animateMotion/.test(read('../src/overview/LabOverview.tsx')), 'overview routes have no moving packets');
+  console.log('PASS overview visuals are static: no card/art/route animation');
 }
 {
   const css = read('../src/index.css');
