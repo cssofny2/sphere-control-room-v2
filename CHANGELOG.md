@@ -2,6 +2,15 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## [2.5.1] - 2026-12-20
+
+### Changed
+- **2026-12-20** — Twin enclosure/lab window is sized to the objects viewed (~4:3 object bounds, centred) instead of stretching full page width, in normal, focus and fullscreen views; mobile stays full width.
+- **2026-12-20** — Tutorial audio matched with visuals for everything: sentence-level visual cues synced to Talia narration in both plain and scientific layers.
+- **2026-12-20** — Synced diagram highlights twin chambers/spheres, startup checklist, vacuum, thermal, positioning, shielding, resonance peak, measurement traces, controls/ABBA, null/uncertainty, shutdown, status, and the planted-effect label as narration reaches each topic.
+- **2026-12-20** — Scrubbing, playback speed and More-detail update the visual to the matching cue; cue buttons seek audio and visual together.
+- **2026-12-20** — Captions now use the same sentence cue timing as the visuals, so caption, audio and diagram agree.
+
 ## [2.5.0] - 2026-12-20
 
 ### Added

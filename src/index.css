@@ -211,7 +211,7 @@ button.status-chip { border: 1px solid #2b3b4e; cursor: pointer; }
 .detached-twin { padding: 12px 12px 80px; background: #101d2a; color: #edf6ff; min-height: 100vh; }
 .detached-origin { display: inline-block; padding: 4px 8px; background: #451a03; color: #fde68a; border: 1px solid #f59e0b; font-weight: 800; }
 .detached-caption { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; padding: 8px; color: #fef3c7; background: #000; border-top: 1px solid #f59e0b; text-align: center; font-size: 12px; }
-.engineering-twin-canvas { width: 100%; height: clamp(320px, 52vh, 680px); overflow: hidden; border: 1px solid #8da3b2; border-radius: 8px; background: #edf3f7; }
+.engineering-twin-canvas { width: min(100%, 1040px); aspect-ratio: 4 / 3; height: auto; max-height: clamp(320px, 52vh, 680px); margin-inline: auto; overflow: hidden; border: 1px solid #8da3b2; border-radius: 8px; background: #edf3f7; }
 .engineering-twin-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 [aria-label="Engineering twin"] .chrome-button[aria-pressed="true"] { background: #24506b; border-color: #7dd3fc; color: #fff; }
 body:has(.detached-twin) { overflow: auto; }
@@ -333,15 +333,16 @@ html.disp-high-contrast .latest-changes-row { border-color: #a1a1aa; }
 .chamber-sections button { min-height: 40px; padding: 8px 14px; border: 1px solid #405b6e; border-radius: 8px; background: #132536; color: #d7e7f2; font-size: 13px; font-weight: 650; cursor: pointer; }
 .chamber-sections button:hover { background: #1b3448; }
 .chamber-sections button[aria-selected="true"] { border-color: #7dd3fc; background: #0c4a6e; color: #fff; }
-.chamber-workstation .engineering-twin-canvas { height: clamp(420px, calc(100dvh - 330px), 1200px); }
+/* Twin window sized to the objects viewed (twin enclosures ~4:3), not full page width. */
+.chamber-workstation .engineering-twin-canvas { width: min(100%, calc(clamp(420px, calc(100dvh - 330px), 900px) * 1.333)); height: auto; max-height: none; }
 .workspace-focus .chamber-workstation .engineering-twin-canvas,
-.lab-root:fullscreen .chamber-workstation .engineering-twin-canvas { height: calc(100dvh - 250px); min-height: 420px; }
+.lab-root:fullscreen .chamber-workstation .engineering-twin-canvas { width: min(100%, calc((100dvh - 250px) * 1.333)); height: auto; min-height: 0; }
 .lab-root:fullscreen .workspace-instrument { padding-bottom: 64px; }
 .lab-root:fullscreen .difficulty-bar { display: none; }
 @media (max-width: 760px) {
-  .chamber-workstation .engineering-twin-canvas { height: max(55dvh, 340px); }
+  .chamber-workstation .engineering-twin-canvas { width: 100%; height: auto; }
   .workspace-focus .chamber-workstation .engineering-twin-canvas,
-  .lab-root:fullscreen .chamber-workstation .engineering-twin-canvas { height: calc(100dvh - 210px); }
+  .lab-root:fullscreen .chamber-workstation .engineering-twin-canvas { width: min(100%, calc((100dvh - 210px) * 1.333)); height: auto; }
   .chamber-sections button { flex: 1 1 30%; padding-inline: 6px; }
 }
 .tour-launch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }

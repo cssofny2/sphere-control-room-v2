@@ -56,4 +56,13 @@ for (const needle of ['tutorialSnapshot', "dispatch({ type: 'POWER', value: true
   'CALIBRATE_VNA', 'LDV_AUTO_ALIGN', 'hiddenTruth: false', 'data-tutorial-player'.slice(0, 0) + 'TutorialPlayer']) {
   assert.ok(shell.includes(needle), `shell macro wiring ${needle}`);
 }
+
+// Synced visuals for every chapter/layer + twin window object-bounds width.
+const visual = read('../src/tutorial/TutorialVisual.tsx');
+const css = read('../src/index.css');
+for (const needle of ['buildCues','cueAt','data-tutorial-visual','data-visual-cue','PLANTED — TEACHING ONLY','A → B → B → A']) assert.ok(visual.includes(needle), `visual sync ${needle}`);
+assert.ok(player.includes('<TutorialVisual') && player.includes('buildCues(track.transcript, duration)'), 'player mounts synced visual from track transcript');
+for (const kind of ['vacuum','thermal','resonance','controls','analysis','shutdown','status','startup','sphere','chamber','position','shielding','measurement','planted']) assert.ok(visual.includes(`'${kind}'`), `visual kind ${kind}`);
+assert.ok(/aspect-ratio: 4 \/ 3/.test(css) && /margin-inline: auto/.test(css), 'twin canvas object-bounds aspect, centred');
+assert.ok(!/\.chamber-workstation \.engineering-twin-canvas \{ height:/.test(css), 'twin workstation no longer full-width height-stretched');
 console.log('tutorial.test.mjs: all assertions passed');
