@@ -57,8 +57,8 @@ interface ParamDef {
 }
 
 const PARAM_DEFS: ParamDef[] = [
-  { key: "radiusMm", label: "Sphere radius", unit: "mm", min: 1, max: 200, step: 0.5, assumption: "Geometry input; user-supplied, not a SPHERE dimension." },
-  { key: "densityKgM3", label: "Material density", unit: "kg/m³", min: 100, max: 20000, step: 10, assumption: "Homogeneous solid sphere assumed." },
+  { key: "radiusMm", label: "Sphere radius", unit: "mm", min: 1, max: 200, step: 0.5, assumption: "Frozen SPHERE geometry: 101.6 mm OD = 50.8 mm radius, 1.5875 mm wall, thin hollow copper (2026-12-19)." },
+  { key: "densityKgM3", label: "Material density", unit: "kg/m³", min: 100, max: 20000, step: 10, assumption: "Copper density; thin hollow shell volume (1.5875 mm wall), not solid." },
   { key: "youngsGPa", label: "Young's modulus", unit: "GPa", min: 1, max: 500, step: 1, assumption: "Isotropic linear elasticity assumed." },
   { key: "driveFreqHz", label: "Drive frequency", unit: "Hz", min: 1, max: 200000, step: 10, assumption: "Single-tone sinusoidal drive assumed." },
   { key: "driveAmpUm", label: "Drive amplitude (static equiv.)", unit: "µm", min: 0.001, max: 1000, step: 0.1, assumption: "Static-equivalent amplitude before resonance gain." },
@@ -72,15 +72,15 @@ const PARAM_DEFS: ParamDef[] = [
 ];
 
 const DEFAULT_PARAMS: TwinParams = {
-  radiusMm: 25, densityKgM3: 7800, youngsGPa: 200, driveFreqHz: 5000,
+  radiusMm: 50.8, densityKgM3: 8960, youngsGPa: 117, driveFreqHz: 21000,
   driveAmpUm: 1, qFactor: 500, temperatureC: 22, pressurePa: 101325,
-  ldvDistanceM: 1, laserPowerMw: 5, sampleRateKhz: 100, noiseFloorUmS: 10,
+  ldvDistanceM: 1, laserPowerMw: 5, sampleRateKhz: 250, noiseFloorUmS: 10,
 };
 
 // ------------------------------------------------------------- model
 /** ASSUMPTION coefficients — all labelled, none are measured SPHERE values. */
 export const MODEL_ASSUMPTIONS = {
-  modalCoeff: 0.5, // f0 ≈ coeff / (2r) * sqrt(E/rho) — order-of-magnitude only
+  modalCoeff: 0.59, // calibrated so frozen geometry lands near the ~21 kHz estimate; exact frequency pending modal survey, not measured
   snrDistanceExponent: 1,
   snrPowerExponent: 0.5,
   bandwidthHz: 1000, // ASSUMPTION for noise scaling
@@ -88,7 +88,8 @@ export const MODEL_ASSUMPTIONS = {
 
 export function computeOutputs(p: TwinParams): TwinOutputs {
   const r = Math.max(p.radiusMm, 0.001) / 1000;
-  const volumeM3 = (4 / 3) * Math.PI * r ** 3;
+  const wallM = Math.min(0.0015875, r * 0.9); // frozen 1.5875 mm wall, thin hollow shell
+  const volumeM3 = (4 / 3) * Math.PI * (r ** 3 - (r - wallM) ** 3);
   const massKg = volumeM3 * p.densityKgM3;
   const surfaceAreaM2 = 4 * Math.PI * r ** 2;
   const waveSpeed = Math.sqrt((p.youngsGPa * 1e9) / Math.max(p.densityKgM3, 1));

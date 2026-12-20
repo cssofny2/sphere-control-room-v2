@@ -327,3 +327,25 @@ html.disp-high-contrast .latest-changes-row { border-color: #a1a1aa; }
 .phase1-checks li[data-ok="true"] { color: #6ee7b7; }
 .phase1-checks li[data-ok="true"]::before { content: "● "; }
 @media (prefers-reduced-motion: reduce) { .phase1-row button, .phase1-presets button { transition: none; } }
+
+/* Chamber sections + workstation fill (2026-12-20 virtual-lab redesign) */
+.chamber-sections { display: flex; flex-wrap: wrap; gap: 6px; }
+.chamber-sections button { min-height: 40px; padding: 8px 14px; border: 1px solid #405b6e; border-radius: 8px; background: #132536; color: #d7e7f2; font-size: 13px; font-weight: 650; cursor: pointer; }
+.chamber-sections button:hover { background: #1b3448; }
+.chamber-sections button[aria-selected="true"] { border-color: #7dd3fc; background: #0c4a6e; color: #fff; }
+.chamber-workstation .engineering-twin-canvas { height: clamp(420px, calc(100dvh - 330px), 1200px); }
+.workspace-focus .chamber-workstation .engineering-twin-canvas,
+.lab-root:fullscreen .chamber-workstation .engineering-twin-canvas { height: calc(100dvh - 250px); min-height: 420px; }
+.lab-root:fullscreen .workspace-instrument { padding-bottom: 64px; }
+.lab-root:fullscreen .difficulty-bar { display: none; }
+@media (max-width: 760px) {
+  .chamber-workstation .engineering-twin-canvas { height: max(55dvh, 340px); }
+  .workspace-focus .chamber-workstation .engineering-twin-canvas,
+  .lab-root:fullscreen .chamber-workstation .engineering-twin-canvas { height: calc(100dvh - 210px); }
+  .chamber-sections button { flex: 1 1 30%; padding-inline: 6px; }
+}
+.tour-launch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.tour-launch-card { text-align: left; padding: 14px; border: 1px solid #405b6e; border-radius: 10px; background: #132536; color: #eaf5fc; cursor: pointer; }
+.tour-launch-card:hover { border-color: #7dd3fc; background: #173349; }
+.tour-launch-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.tour-launch-card span { display: block; font-size: 12.5px; color: #bfceda; line-height: 1.45; }
