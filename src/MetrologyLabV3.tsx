@@ -82,7 +82,8 @@ const LiveOperationWindow = lazy(() => import('./features/LiveOperationWindow'))
 // Phase 2: section tools / engineering / twin visual load on demand (keeps first paint lean).
 const Phase2SectionTools = lazy(() => import('./features/Phase2SectionTools'));
 const Phase2EngineeringTwin = lazy(() => import('./features/Phase2EngineeringTwin').then(m => ({ default: m.Phase2EngineeringTwin })));
-const Phase2TwinVisual = lazy(() => import('./features/Phase2EngineeringTwin').then(m => ({ default: m.Phase2TwinVisual })));
+const MeasurementReadiness = lazy(() => import('./features/MeasurementReadiness'));
+const TutorialPlayer = lazy(() => import('./tutorial/TutorialPlayer'));
 const Phase2Fallback = () => <div role="status" className="p-4 text-xs text-zinc-400 min-h-24">Loading Phase 2 tools…</div>;
 import './features/features.css';
 import TourController from './tour/TourController';
@@ -955,6 +956,8 @@ export default function MetrologyLab() {
   const [tourCam, setTourCam] = useState<{ cam: string; n: number }>({ cam: 'overview', n: 0 });
   const [activeTour, setActiveTour] = useState<TourId | null>(null);
   const [tourResume, setTourResume] = useState<{ tourId: TourId; step: number } | null>(null);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const tutorialSnapshot = useRef<any>(null);
   useEffect(() => { const level = savedDifficulty(); if (level) dispatch({ type: 'SET_UI', patch: { difficulty: level } }); }, []);
   useEffect(() => () => resetLabStores(), []);
   useEffect(() => { try { if (new URLSearchParams(window.location.search).has('labdebug')) (window as any).__dispatch = dispatch; } catch { /* ignore */ } }, [dispatch]);
@@ -1533,6 +1536,58 @@ export default function MetrologyLab() {
     clearPlanted: () => dispatch({ type: 'PATCH', domain: 'model', patch: { hiddenTruth: false } }),
     reducedMotion: !!(fx.reduced || fx.hide),
   };
+  // Guided macro tutorial (12 chapters, Talia plain+scientific). Snapshot the
+  // domains the macro can touch; exit restores them and clears planted/blind.
+  const startTutorial = () => {
+    if (!tutorialSnapshot.current) {
+      tutorialSnapshot.current = JSON.parse(JSON.stringify({
+        facility: state.facility, clock: state.clock, chamber: state.chamber, stage: state.stage,
+        vna: state.vna, ldv: state.ldv, scope: state.scope, model: state.model,
+        difficulty, active, chamberSection,
+      }));
+    }
+    // Tutorial visits Protocol/Runs (Advanced+): raise level in-state only,
+    // without persisting over the user's saved preference; restored on exit.
+    if (difficulty === 'Beginner' || difficulty === 'Novice') set("ui", { difficulty: 'Advanced' });
+    setLaunchOpen(false); setTutorialOpen(true);
+  };
+  const tutorialHost = {
+    reducedMotion: !!(fx.reduced || fx.hide),
+    onChapter: (chapter: any, macro: boolean) => {
+      if (chapter.section) setChamberSection(chapter.section);
+      set("ui", { active: chapter.page });
+      if (!macro) return;
+      const patch = (domain: string, p: any) => dispatch({ type: 'PATCH', domain, patch: p });
+      switch (chapter.n) {
+        case 2: dispatch({ type: 'POWER', value: true }); patch('clock', { power: true }); patch('scope', { power: true, running: true }); break;
+        case 3: patch('chamber', { doorOpen: false }); break;
+        case 4: patch('chamber', { doorOpen: false, vent: false, roughing: true }); break;
+        case 5: patch('chamber', { thermostat: true, targetTemp: 20 }); break;
+        case 6: patch('chamber', { faraday: true, isolation: true }); dispatch({ type: 'HOME_STAGE' }); break;
+        case 7: patch('vna', { power: true, rf: true }); dispatch({ type: 'CALIBRATE_VNA', calType: 'SOLT 1-Port' }); patch('ldv', { power: true, shutter: true, genOn: true }); dispatch({ type: 'LDV_AUTO_ALIGN' }); break;
+        case 8: patch('model', { location: true, hiddenTruth: false }); patch('vna', { power: true, rf: true }); patch('ldv', { power: true, shutter: true, genOn: true }); break;
+        case 9: case 10: patch('model', { location: false, hiddenTruth: false }); break;
+        case 11: patch('ldv', { shutter: false, genOn: false }); patch('vna', { rf: false }); patch('chamber', { vent: true, roughing: false, turbo: false }); patch('model', { location: false, hiddenTruth: false }); break;
+        case 12: patch('model', { location: false, hiddenTruth: false }); break;
+        default: break;
+      }
+    },
+    onClose: () => {
+      const snap = tutorialSnapshot.current; tutorialSnapshot.current = null;
+      if (snap) {
+        for (const domain of ['facility', 'clock', 'chamber', 'stage', 'vna', 'ldv', 'scope']) {
+          dispatch({ type: 'PATCH', domain, patch: snap[domain] });
+        }
+        // Restore the user's model, but planted/blind flags always cleared.
+        dispatch({ type: 'PATCH', domain: 'model', patch: { ...snap.model, hiddenTruth: false } });
+        set("ui", { difficulty: snap.difficulty, active: snap.active });
+        setChamberSection(snap.chamberSection);
+      } else {
+        dispatch({ type: 'PATCH', domain: 'model', patch: { hiddenTruth: false } });
+      }
+      setTutorialOpen(false);
+    },
+  };
   const toggleJournal = () => {
     if (focusMode) { setFocusMode(false); setJournalOpen(true); }
     else setJournalOpen(v => !v);
@@ -1556,6 +1611,7 @@ export default function MetrologyLab() {
           </div>
           <p><strong>New here?</strong> Take an automatic guided tour with sound and captions. Synthetic simulator, pre-results, nothing built yet.</p>
           <div className="tour-launch-grid" style={{ marginBottom: 12 }}>
+            <button type="button" className="tour-launch-card" data-launch-tutorial onClick={startTutorial}><strong>Guided macro tutorial (recommended)</strong><span>12 chapters · Talia narration, plain English + scientific detail · drives the simulated lab, scrub/pause any time</span></button>
             {TOURS.map(t => <button key={t.id} type="button" className="tour-launch-card" data-launch-tour={t.id} onClick={() => startTour(t.id)}><strong>{t.label}</strong><span>{t.duration} · automatic walkthrough with audio explanations{t.id === 'brief' || t.id === 'detailed' ? ' in plain English' : ''}</span></button>)}
           </div>
           <button type="button" className="chrome-button" onClick={() => { chooseDifficulty(difficulty); setLaunchOpen(false); }}>Start simulation — explore myself</button>
@@ -1571,6 +1627,7 @@ export default function MetrologyLab() {
       </aside>
       {activeTour && <TourController tourId={activeTour} host={tourHost} onClose={(resume) => { setActiveTour(null); setTourResume(resume && resume.step > 0 ? resume : null); }} />}
       {!activeTour && tourResume && <button type="button" className="tour-resume" onClick={() => startTour(tourResume.tourId)}>Resume tour</button>}
+      {tutorialOpen && <Suspense fallback={<div role="status" className="p-4 text-xs text-zinc-400">Loading guided tutorial…</div>}><TutorialPlayer host={tutorialHost} /></Suspense>}
       {shortcutsOpen && <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />}
       <WorkspaceHeader state={state} navOptions={visibleNavGroups.flatMap(group => group.items.map(([id, label]) => ({ id, label })))} focus={focusMode} fullscreen={fullscreen} journalOpen={journalOpen && !focusMode} alarms={unresolved}
         onNavigate={navigate} onNavigation={toggleNavigation} onJournal={toggleJournal} onFocus={() => { setFocusMode(v => !v); setNavDrawerOpen(false); }} onFullscreen={toggleFullscreen}
@@ -1744,7 +1801,7 @@ export default function MetrologyLab() {
           {!availableAt(difficulty, active) ? <div role="status" className="rounded border border-amber-700 p-3 text-sm">This workspace is not available at the {difficulty} level. Choose a higher level or return to the console.</div> : <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading workspace…</div>}>
           {active === "dashboard" && (difficulty === "Beginner" ? <div className="space-y-4"><div className="beginner-card"><h1>Welcome to the simulator</h1><p>This is a simulation, not physical laboratory equipment. Use the Power button above to start, then open a guided learning path or ask the Copilot for help.</p><div><button className="chrome-button" onClick={() => navigate("learn")}>Open learning paths</button> <button className="chrome-button" onClick={() => navigate("copilot")}>Open Copilot</button></div><p>Change the simulation level above when you are ready for more instruments.</p></div><LatestChangesCard onOpenChangelog={() => navigate("changelog")} /></div> : <><PageAlert k="facility" name="Facility" onGo={navigate} /><Dashboard state={state} dispatch={dispatch} f0={f0} validationResult={validationResult} sweep={performSweep} HelpInfo={HelpInfo} onSaveOperator={saveProfile} onOpenChangelog={() => navigate("changelog")} /></>)}
           {active === "overview" && <LabOverview state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS, resolveHelp }} />}
-          {active === "chamber" && <><PageAlert k={["chamber", "pumps", "stage"]} name="Chamber & stage" onGo={navigate} /><Chamber state={state} dispatch={dispatch} HelpInfo={HelpInfo} section={chamberSection} setSection={setChamberSection} tourCam={tourCam} startTour={startTour} /></>}
+          {active === "chamber" && <><PageAlert k={["chamber", "pumps", "stage"]} name="Chamber & stage" onGo={navigate} /><Chamber state={state} dispatch={dispatch} HelpInfo={HelpInfo} section={chamberSection} setSection={setChamberSection} tourCam={tourCam} startTour={startTour} startTutorial={startTutorial} onNavigate={navigate} /></>}
           {active === "spatial" && <><PageAlert k="spatial" name="Data quality" onGo={navigate} /><SpatialField state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
           {active === "vna" && <><PageAlert k="vna" name="VNA" onGo={navigate} /><Vna sweep={stableSweep} HelpInfo={HelpInfo} /></>}
           {active === "ldv" && <><Ldv state={state} dispatch={dispatch} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="ldv" /></Suspense></>}
@@ -3627,7 +3684,7 @@ function DetachedTwin({ children, origin }: { children: React.ReactNode; origin:
     </> : children}
   </>;
 }
-function Chamber({ state, dispatch, HelpInfo, section = 'twin', setSection, tourCam, startTour }: any) {
+function Chamber({ state, dispatch, HelpInfo, section = 'twin', setSection, tourCam, startTour, startTutorial, onNavigate }: any) {
   const scene3dReady = useAfterFirstPaint();
   // Engineering model is the default; the realistic lab is a fun, lifelike view of the same live data.
   const [sceneView, setSceneView] = useState<ChamberViewId>("engineering");
@@ -3695,13 +3752,19 @@ function Chamber({ state, dispatch, HelpInfo, section = 'twin', setSection, tour
         <div className="space-y-3" data-chamber-tours>
           <p className="text-sm text-zinc-300">Automatic guided tours with audio explanations and captions. Plain-English versions assume no science background; the scientific version goes start to finish with the full method. Fun, honest, and synthetic throughout.</p>
           <div className="tour-launch-grid">
+            <button type="button" className="tour-launch-card" data-start-tutorial onClick={() => startTutorial?.()}><strong>Guided macro tutorial (recommended)</strong><span>12 chapters · Talia narration in plain English with scientific-detail toggle · segmented timeline scrub, captions/transcript, macro drives the simulated lab, snapshot restored on exit</span></button>
             {TOURS.map(t => <button key={t.id} type="button" className="tour-launch-card" data-start-tour={t.id} onClick={() => startTour?.(t.id)}><strong>{t.label}</strong><span>{t.duration} · {t.steps.length} steps · automatic walkthrough, pause/skip/exit any time</span></button>)}
           </div>
         </div>
       )}
 
       {section === 'calculator' && (
-        <Suspense fallback={<Phase2Fallback />}><Phase2TwinVisual /><Phase2SectionTools section="realistic" /><Phase2EngineeringTwin /></Suspense>
+        <Suspense fallback={<Phase2Fallback />}>
+          <MeasurementReadiness state={state} validation={getMeasurementValidation(state)}
+            onGo={(page, sec) => { if (sec) setSection?.(sec); onNavigate?.(page); }}
+            onStartTutorial={() => startTutorial?.()} />
+          <Phase2SectionTools section="calculator" /><Phase2EngineeringTwin />
+        </Suspense>
       )}
 
       {(section === 'twin' || section === 'realistic' || section === 'schematic') && (

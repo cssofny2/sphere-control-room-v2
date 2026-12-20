@@ -1,0 +1,11 @@
+If Chapter 8 was the experiment, this chapter is the conscience.
+
+Here’s the uncomfortable truth about sensitive measurements: they are exquisitely good at detecting your mistakes. A cable warming up, a platform settling, a sensor drifting — all of these can draw a beautiful, convincing step in a graph. So a serious experiment doesn’t just measure. It tries, systematically, to prove itself wrong. Those attempts are called controls.
+
+Control one: swap the spheres. If a difference follows a particular sphere wherever it goes, the difference belongs to the sphere — a dent, a thickness variation — not to its position. If the difference stays with the position, no matter which sphere sits there… now we’re interested, and now we get even more suspicious, not less.
+
+Control two: the sham. A sham run goes through every motion — stages move, shutters click, the full ceremony — except the one thing being tested doesn’t actually change. If the “effect” appears in a sham, the effect was the ceremony: the movement, the vibration, the expectation. Shams are how we catch ourselves applauding our own stage machinery.
+
+Control three is my favourite, and it has a musical name: ABBA. No singing, sadly. It’s a measurement order: condition A, then B, then B again, then A. Why the palindrome? Because slow drift — everything gradually warming, say — affects A and B equally on average in that order, and cancels out of the comparison. Drift is inevitable; ABBA is how we stop drift from dressing up as discovery.
+
+And wrapping all of it: pre-registration and blinding, in plain terms — decide the rules before seeing the answer, and where possible, analyse without knowing which run is which until the rules have done their work. Not because scientists are dishonest, but because humans are pattern-hungry, and hope is a powerful lens. Controls are how a null result becomes believable, and how a non-null result would earn the right to be taken seriously. Without this chapter, the previous eight are theatre.

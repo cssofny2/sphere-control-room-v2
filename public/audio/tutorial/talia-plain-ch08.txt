@@ -1,0 +1,11 @@
+Everything so far was preparation. This is the run — and notice how undramatic we insist on making it.
+
+First, the run gets a name and a record: a run ID, the configuration, which sphere is where, every setting we’ve chosen, time-stamped and locked. Then arming: a deliberate two-step, like a pilot’s checklist, so a run never starts by accident or half-configured. Only then: start.
+
+Now watch the twins. Each platform reports its sphere’s note, over and over, many times a second in spirit — the simulator is sampling for your eyes, not showing you every raw point. The top traces are the individual spheres. The trace that matters most is the bottom one: the difference between them. That’s the comparison the whole lab exists to make. Along the strip below, the environment keeps talking: temperature, vibration, fields. If the difference trace ever jumps at the same moment the vibration monitor jumps, we will believe the vibration monitor.
+
+This first run is the honest default: no planted effect. See how the difference wanders around zero, noisy but centred? That wandering is normal. No measurement is perfectly still. The question is never “is the line flat?” — it’s “is the line centred on zero, within the uncertainty we can defend?”
+
+Now, for teaching only, I’ll switch on a planted effect — see the amber label? The software is now deliberately shifting one sphere’s apparent note. The difference trace steps away from zero. That is what a signal would look like… and it is fake, labelled, and switchable, because this is a simulator. In a real lab there is no such switch, which is precisely why the next chapter — controls — exists. Anyone can produce a step in a graph. Science is proving the step isn’t you.
+
+Run complete. Data saved, raw and untouched. We do not edit data into agreement with our hopes. Ever.

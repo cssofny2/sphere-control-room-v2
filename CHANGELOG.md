@@ -2,12 +2,18 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
-## Unreleased
+## [2.5.0] - 2026-12-20
 
 ### Added
+- **2026-12-20** — Guided macro tutorial: 12 chapters narrated by Talia in plain English with a scientific-detail toggle that preserves chapter and position, segmented timeline scrub, chapter back/forward, ±10 s seek, playback speed, captions and click-to-seek transcript, keyboard controls and reduced-motion support. Macro actions dispatch the simulator's existing controls per chapter (power/clock/scope, door, roughing, thermostat, stage home/shielding, VNA calibration, LDV align, labelled planted teaching effect, shutdown steps) with pre-tutorial snapshot restored and planted/blind flags cleared on exit. Launch from the new-user dialog, Chamber → Tours, and the readiness board. Synthetic simulator, pre-results, planned twin platforms not built; sham/ABBA execution remains planned/checklist, not staged.
+- **2026-12-20** — Live Measurement Readiness board at the top of Calculator & analysis: startup checklist with plain-English "why it matters", measurement-validation blockers, and twin-platform status, all reading real simulator state, plus parts in plain English linking to Schematic/Realistic lab/Twin workstation.
 - **2026-12-20** — Virtual-lab redesign preview: chamber split into Twin workstation / Realistic lab / Schematic / Controls & status / Calculator & analysis / Tours sections (only the active workspace loads); engineering twin and realistic lab fill the viewport in focus/fullscreen; realistic lab starts with sound on (remembered preference, one-click "Start with sound" when the browser blocks autoplay); Dr. Wire procedural realism pass (face, hair, hands, coat, gaze); automatic guided tours with audio + captions — 30-second demo, brief and detailed plain-English tours, and a scientific start-to-finish tour — offered to new users at launch, with pause/skip/exit/resume and simulator state restored afterwards. Synthetic simulator, pre-results, planned apparatus not built.
 
+### Changed
+- **2026-12-20** — Calculator & analysis tools are labelled for the calculator context instead of "realistic".
+
 ### Fixed
+- **2026-12-20** — Removed the broken stylized digital-twin front/top/detail/isometric views: they were one static drawing CSS-transformed into fake views (squashed top, off-canvas detail zoom, skewed isometric), disconnected from lab state and showing obsolete single-bench apparatus. Replaced by the live Measurement Readiness board above.
 - **2026-12-20** — Phase 2 engineering calculator defaults now match the frozen geometry: 101.6 mm OD (50.8 mm radius), 1.5875 mm wall thin hollow copper shell, ~21 kHz estimate (modal survey pending), replacing the 50 mm steel-like solid-sphere defaults.
 
 - **2026-12-19** — Planned simulator defaults (Mike-approved; simulated/planned only, not measured; pre-results, $0 raised, no instrument): A/B 0.40 m pilot default with 0.2 / 0.4 / 0.8 m options, 1×10⁻⁷ mbar vacuum target (pump-down floor and twin status threshold updated), electrostatic drive, piezo servo ≤1 µm repeatability target, 250 kS/s common-clock GPSDO DAQ default, ABBA sequence, thermal-gradient halt with limit gated, SESOI δ unset/gated (teaching-chart δ relabelled hypothetical), budget re-cost after design freeze. Frozen vs qualification-gated items added to docs, protocol panel and header tooltip. Draft only until reviewed.

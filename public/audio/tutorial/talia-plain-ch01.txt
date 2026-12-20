@@ -1,0 +1,13 @@
+Welcome in. Come on, pull up a stool — you’ve got the best seat in a laboratory that doesn’t exist yet.
+
+I mean that in the nicest, most honest way possible. What you’re looking at is a virtual lab: a simulator, running in your browser, built by SPHERE Research, LLC. No physical instrument has been built, and there is no physical lab behind this screen. Every gauge, every wiggle on every graph you’ll see in this tour is made up by software, on purpose, so we can learn together.
+
+So why build a pretend lab? Because we have a real question, and we want to practise asking it properly before anyone spends serious money on hardware. The question sounds almost too simple: does every object somehow contain its location? Put plainly — if you take two identical hollow copper spheres, keep everything about them the same, but place them in different positions, could their behaviour differ, just because of where they are?
+
+Standard physics says no. Standard physics expects the two spheres to behave exactly the same, apart from ordinary noise and imperfection. And that expected answer — “no difference” — has a name you’ll hear a lot today: a null result. A null result is not a failure. If we ever build this for real and measure carefully and find no difference, that is a genuine answer, and the plan is to publish it either way.
+
+Here’s how the tour works. We’ll walk through the whole planned experiment, start to finish: waking the lab up, preparing the chambers, pumping the air out, letting temperatures settle, lining everything up, making each sphere ring like a tiny bell, taking measurements, running the controls that keep us honest, reading the answer, and shutting down safely. About twenty-nine minutes if you just listen to me. You can pause any time, scrub the timeline at the bottom, jump between chapters, go back ten seconds, or skip ahead. And any time you want the deeper scientific layer, press “More detail” — I’ll pause, we’ll dig in, and then we’ll pick up exactly where we left off. No quiz at the end, I promise.
+
+One more promise, and it matters. Sometimes the simulator will show a difference between the spheres — a shift. When it does, a label will tell you that effect was planted by the software for teaching. It is never evidence of anything in nature. We plant it so you can see what a signal would look like, and how easily we could fool ourselves if we weren’t careful.
+
+Ready? Let’s wake the lab up.

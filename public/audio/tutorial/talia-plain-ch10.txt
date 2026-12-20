@@ -1,0 +1,9 @@
+The run is done, the controls are done. Now the most dangerous moment in science: looking at the answer, wanting it to be interesting.
+
+Here’s how we read it instead. We take the difference between the twins, across all the runs, all the swaps, all the ABBA sequences, and we ask two questions. First: where is the centre — what’s our best estimate of the difference? Second, and just as important: how wide is the uncertainty — how far could the true difference plausibly be, given noise and every systematic we’ve catalogued? A measurement without its uncertainty is just an opinion with decimal points.
+
+Look at outcome A, our simulator’s honest default. The estimate sits on zero, and the uncertainty bar straddles zero comfortably. That is a null result: no evidence that position changes the sphere’s note, down to the sensitivity we achieved. Notice the careful wording. A null doesn’t prove the difference is exactly zero for all time; it bounds it — “if there is an effect, it is smaller than this” — and that bound is real knowledge, publishable knowledge.
+
+Outcome B is the planted teaching case: the software hid a shift, and the analysis finds it, at the size planted. Good — that proves our pipeline can recover a known signal. It proves nothing about nature, and the label says so. In a real campaign, an outcome like B would trigger not celebration but escalation: more controls, independent checks, hostile scrutiny of our own systematics, and replication before any claim.
+
+And the commitment that makes both outcomes trustworthy: publish either way. Decide that now, before any real data exist, and the temptation to bury a boring answer or inflate an exciting one loses its power. Standard physics expects outcome A. If nature, carefully asked, keeps answering A, we will report A with pride. That is not a consolation prize. That is the experiment working.

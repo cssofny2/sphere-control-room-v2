@@ -1,0 +1,9 @@
+Now we meet the stars of the show. Two hollow copper spheres, each about ten centimetres across — four inches — with walls only about one and a half millimetres thick. Imagine a tennis-ball-sized copper shell, thin as a coin’s edge, hollow inside. They are meant to be as identical as careful making can manage: same size, same thickness, same material, same history.
+
+Before a sphere goes into its chamber, we inspect it. In the simulator that’s a tidy checklist: look for dents, scratches, discolouration; confirm which sphere is which; record everything. In a real lab this step is slow, gloved, and a little bit fussy — and for good reason. A fingerprint is not just a smudge. Skin oil is a chemical film. It can outgas later under vacuum, change how the surface behaves, and quietly make “identical” spheres not identical. So: gloves, clean tools, no bare hands, no shortcuts. The fingerprint you just saw wiped away? That’s the tour being cute. Real contamination is invisible, which is why procedure matters more than eyesight.
+
+Next, the chamber itself. See the seal — the ring the door closes against? We inspect it for nicks and dust, because vacuum, which we’ll meet next chapter, is unforgiving: the tiniest leak path and the chamber will never reach the quiet we need. We check the cradle that holds the sphere, so it sits the same way every time, touching as little as possible. How a bell is held changes how it rings; how a sphere is supported will change how it vibrates. Same support, both twins, every run.
+
+Then we load, close, and latch — gently, in sequence, logging who did what and when. In this simulator, “who” is you, and you did beautifully. In a built lab, that log is part of the data. If a result ever looks strange, we will want to know exactly how that day’s loading went.
+
+Both chambers prepared, both spheres tucked in. Time to remove the air.

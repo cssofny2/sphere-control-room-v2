@@ -72,7 +72,7 @@ export function normalizePhase2Section(section: string): Phase2SectionKey {
     return "protocol";
   if (["overdrive", "over-drive", "drive", "overdriving"].includes(s)) return "overdrive";
   if (["runs", "run", "run-log", "log", "trials"].includes(s)) return "runs";
-  if (["realistic", "realism", "simulation", "sim", "monte-carlo", "error-budget"].includes(s))
+  if (["realistic", "realism", "simulation", "sim", "monte-carlo", "error-budget", "calculator", "calculator-&-analysis"].includes(s))
     return "realistic";
   return "generic";
 }
@@ -132,7 +132,7 @@ const CONFIG: Record<Phase2SectionKey, SectionConfig> = {
     features: [...SHARED_FEATURES, "Run log: add / delete entries", "Run statistics + outlier flags (|z| > 2)"],
   },
   realistic: {
-    title: "Realistic / error-budget tools",
+    title: "Calculator & analysis / error-budget tools",
     blurb: "Seeded Monte-Carlo and sensitivity planning. Simulator only — assumptions are yours to set.",
     checklist: ["Assumptions listed explicitly", "Distributions justified, not guessed silently", "Seed recorded for reproducibility",
       "Tolerance defined before running", "Sensitivity checked", "Simulator output never reported as measurement"],

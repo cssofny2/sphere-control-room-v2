@@ -1,0 +1,33 @@
+.tutorial-player{border:1px solid #155e75;border-radius:12px;background:#020617;padding:16px;margin:16px 0;color:#e4e4e7}
+.tutorial-truth{background:#451a03;border:1px solid #b45309;color:#fde68a;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700}
+.tutorial-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start;margin-top:12px}
+.tutorial-head h2{font-size:18px;font-weight:800}
+.tutorial-head p{font-size:13px;color:#a1a1aa;margin-top:4px}
+.tutorial-planted{color:#fbbf24!important;font-weight:800}
+.tutorial-segments{display:flex;gap:3px;margin-top:14px}
+.tutorial-segment{position:relative;flex-basis:0;min-width:22px;height:30px;border:1px solid #3f3f46;border-radius:6px;background:#18181b;color:#d4d4d8;overflow:hidden;cursor:pointer}
+.tutorial-segment.is-current{border-color:#22d3ee;color:#fff}
+.tutorial-segment-fill{position:absolute;inset:0 auto 0 0;background:rgba(8,145,178,.55)}
+.tutorial-segment-label{position:relative;font-size:11px;font-weight:700}
+.tutorial-scrub{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:12px;color:#a1a1aa}
+.tutorial-scrub input{flex:1;min-width:0}
+.tutorial-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tutorial-controls button,.tutorial-controls select{border:1px solid #52525b;background:#27272a;color:#f4f4f5;border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}
+.tutorial-controls button:disabled{opacity:.4;cursor:default}
+.tutorial-controls label{font-size:13px;display:flex;gap:6px;align-items:center}
+.tutorial-keys{font-size:11px;color:#71717a;margin-top:6px}
+.tutorial-caption{margin-top:12px;background:#000;border:1px solid #3f3f46;border-radius:8px;padding:10px 12px;font-size:16px;line-height:1.5}
+.tutorial-macro{margin-top:14px;border:1px solid #27272a;border-radius:8px;padding:12px;font-size:13px}
+.tutorial-macro h3{font-weight:700;color:#67e8f9}
+.tutorial-macro ul{list-style:disc;padding-left:20px;margin-top:6px}
+.tutorial-note{color:#a1a1aa;margin-top:8px;font-size:12px}
+.tutorial-chapter-list{margin-top:14px;display:grid;gap:4px;list-style:none;padding:0}
+@media(min-width:900px){.tutorial-chapter-list{grid-template-columns:1fr 1fr}}
+.tutorial-chapter-list button{width:100%;text-align:left;border:1px solid #27272a;background:#09090b;color:#d4d4d8;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer}
+.tutorial-chapter-list button.is-current{border-color:#22d3ee;color:#fff}
+.tutorial-chapter-list span{color:#71717a}
+.tutorial-transcript{margin-top:14px;font-size:14px;line-height:1.6}
+.tutorial-transcript-line{display:block;width:100%;text-align:left;background:none;border:0;color:#e4e4e7;padding:6px 8px;border-radius:6px;cursor:pointer;font:inherit}
+.tutorial-transcript-line:hover{background:#18181b}
+.tutorial-player.is-reduced-motion *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){.tutorial-player *{transition:none!important;animation:none!important}}

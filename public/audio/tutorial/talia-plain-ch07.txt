@@ -1,0 +1,9 @@
+Time to make the spheres sing. Well — ring. Each hollow sphere, like a bell or a wine glass, has notes it prefers: frequencies at which it vibrates easily and strongly. That preference is called resonance, and it is the handle we use to measure the sphere precisely. A bell’s note tells you about the bell. A sphere’s resonant note tells you about the sphere.
+
+Here’s how we find it. We excite the sphere — we give it a tiny, controlled push, over and over, sweeping the push rate from slower to faster — and we listen to how strongly it responds. Most of the time: barely a shrug. But as we approach the sphere’s preferred note, the response grows, peaks, and then falls away as we sweep past. That peak is the resonance. Watch it draw itself on the graph; the sphere’s wobble in the animation is exaggerated enormously so you can see it. Real motion here would be microscopic.
+
+For our copper spheres, the note we care about is estimated to be around twenty-one kilohertz — twenty-one thousand vibrations per second, up near the top of, or beyond, what many of us can hear. Estimated is the key word. Nobody has built and measured this sphere yet; the exact note is an open question for a future modal survey, which is a careful mapping of all the ways a real sphere can vibrate. The simulator puts the peak where our estimate says, so you can practise finding it.
+
+And why measure a note at all? Because a resonant frequency can be measured extraordinarily precisely — far more precisely than we could measure the sphere’s size with any ruler. If position somehow changed the sphere’s behaviour, a shift in its note is the kind of place that change could show up. Standard physics, remember, expects no shift: both twins, same note, within uncertainty. We are building a very sensitive way to hear “the same.”
+
+Peak found, both twins, logged. Now we measure in earnest.
