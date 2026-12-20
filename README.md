@@ -2,6 +2,10 @@
 
 A Vite + React + TypeScript package for the S.P.H.E.R.E. location-variable metrology laboratory simulator and Spatial Field Explorer.
 
+## Twin platform concept (2026-12-19 correction)
+
+Not a table: two identical enclosed setups (double Faraday-layered, extremely-high-vacuum, thermally stable, seismic/vibration-damped, servo-positioned anywhere programmed) taking synchronized exact-time measurements in a logical sequence, because Earth motion changes position moment to moment. Simulated/planned only — Level 0, pre-results, $0 raised, no instrument connected. Budget: the twin design is written in as the design; it is not constrained by the earlier $10k readiness / $50k staged frame ($0 raised). Re-costing happens after design freeze, and staged funding will be revised accordingly. See `docs/twin-platform-concept.md`.
+
 ## Requirements
 
 - Node.js 24.x (matching `.nvmrc`, `package.json`, and Vercel)

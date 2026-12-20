@@ -116,7 +116,7 @@ function Cutaway({ c }: { c: Ctx }) {
   const s = c.state; const sx = 300, sz = 355;
   const beam = s.facility.power && s.ldv.power && s.ldv.shutter; const leak = s.failures.vacuumLeak;
   return <>
-    <text className="e-s" x="24" y="26">Conceptual atmospheric enclosure. Fixed A/B kinematic mounts are 0.400 m apart; artifacts are 101.6 mm (4 in) OD, 1.5875 mm wall (drawn to A/B scale).</text>
+    <text className="e-s" x="24" y="26">Twin enclosed platforms (simulated/planned): two identical double-Faraday vacuum chambers on seismic damping, servo positioning anywhere programmed, synchronized exact-time sequence. Spheres 101.6 mm (4 in) OD, 1.5875 mm wall. Draft sequence separation 0.400 m pending decision.</text>
     <PartG c={c} id="faraday" box={[150, 62, 700, 440]} tagAnchor="start" tagDy={-432}><rect className="e-cage" x="150" y="62" width="700" height="440" rx="10" /></PartG>
     <PartG c={c} id="chamber" box={[180, 80, 640, 400]} tagDy={-326}><rect className="e-metal" x="180" y="80" width="640" height="400" rx="8" /><rect style={{ fill: 'var(--e-canvas)', stroke: 'var(--e-ink)' }} x="198" y="98" width="604" height="364" rx="4" /><text className="e-d" x="210" y="122">{fmtP(s.chamber.pressure)} · {s.chamber.temperature.toFixed(2)} °C</text></PartG>
     <PartG c={c} id="door" box={[820, 150, 22, 220]} tagDy={14}><rect className="e-metal" x="820" y="150" width="22" height="220" />{leak && <circle cx="820" cy="260" r="7" fill="none" stroke="var(--e-fail)" strokeWidth="3" />}</PartG>
@@ -138,7 +138,7 @@ function Cutaway({ c }: { c: Ctx }) {
 
 const NODES: Record<string, [number, number, number, number, string]> = {
   clock: [40, 230, 150, 90, 'Rubidium clock'], vna: [330, 60, 170, 80, 'Network analyzer'], scope: [330, 240, 170, 80, 'Oscilloscope'], ldv: [330, 420, 170, 80, 'Laser vibrometer'],
-  sphere: [620, 240, 150, 80, 'Copper artifact T'], pc: [830, 240, 150, 80, 'Workstation'], stage: [830, 420, 150, 80, 'Fixed A/B rail'],
+  sphere: [620, 240, 150, 80, 'Copper spheres ×2'], pc: [830, 240, 150, 80, 'Workstation'], stage: [830, 420, 150, 80, 'Twin servo platforms'],
 };
 const PATHS: Record<string, { d: string; mid: [number, number] }> = {
   'ref-vna': { d: 'M190,260 C260,260 260,100 330,100', mid: [262, 170] }, 'ref-scope': { d: 'M190,280 H330', mid: [260, 272] }, 'ref-ldv': { d: 'M190,300 C260,300 260,460 330,460', mid: [262, 390] },

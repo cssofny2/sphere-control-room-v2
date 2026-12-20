@@ -5,6 +5,7 @@ import { VERSION_LABEL, VERSION_TITLE } from './siteInfo';
 import { LabClock } from './features/LabClock';
 import { OperatorChip } from './features/OperatorProfile';
 import type { OperatorProfile } from './features/operator';
+import { TWIN_PLATFORM, twinPlatformStatus } from './simulation/twinPlatform';
 
 type Props = {
   state: any;
@@ -73,6 +74,19 @@ export default function WorkspaceHeader(props: Props) {
         <span role="note" title="Synthetic educational simulator. Pre-results; no real instrument is connected. Frozen geometry: 4 in (101.6 mm) OD hollow copper sphere, 1.5875 mm wall, ~21 kHz breathing-mode estimate, modal survey pending."
           style={{ fontSize: 10, fontWeight: 800, letterSpacing: 0.6, color: '#fbbf24', border: '1px solid rgba(251,191,36,.55)', borderRadius: 6, padding: '3px 7px', whiteSpace: 'nowrap' }}>
           LEVEL 0 · SYNTHETIC EDUCATIONAL · NO REAL INSTRUMENT CONNECTED · PRE-RESULTS
+        </span>
+        <span role="note" aria-label="Twin controlled measurement platform status, simulated and planned"
+          title={`${TWIN_PLATFORM.rationale} ${TWIN_PLATFORM.status}. Sphere: 4 in (101.6 mm) OD, 1.5875 mm wall, near ~21 kHz estimate, exact frequency open.`}
+          style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 4, fontSize: 9, fontWeight: 700, letterSpacing: 0.4 }}>
+          <span style={{ color: '#7dd3fc', border: '1px solid rgba(125,211,252,.55)', borderRadius: 6, padding: '3px 7px', whiteSpace: 'nowrap' }}>
+            TWIN ENCLOSED PLATFORMS ×2 · SIMULATED / PLANNED
+          </span>
+          {twinPlatformStatus(props.state).slice(1).map(item => (
+            <span key={item.id} title={`${item.label}: ${item.value}`}
+              style={{ color: item.ok ? '#86efac' : '#fdba74', border: `1px solid ${item.ok ? 'rgba(134,239,172,.45)' : 'rgba(253,186,116,.55)'}`, borderRadius: 6, padding: '3px 6px', whiteSpace: 'nowrap' }}>
+              {item.label}: {item.ok ? 'OK' : 'CHECK'} (sim)
+            </span>
+          ))}
         </span>
       </div>
       <select className="workspace-view-select" aria-label="Active workspace" value={props.state.ui.active} onChange={e => props.onNavigate(e.target.value)}>

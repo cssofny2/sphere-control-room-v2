@@ -28,7 +28,7 @@ const GLOSSARY = {
   scope: { title: "Teledyne LeCroy WaveSurfer 4104HD", desc: "Four-channel 1 GHz, 12-bit oscilloscope (5 GS/s on 2 ch, 2.5 GS/s on 4 ch) for excitation verification, transient recording, and channel-coherence checks." },
   chamber: { title: "Thermal-Vacuum Chamber", desc: "A custom enclosure isolating the experiment from air mass loading, thermal fluctuations, and acoustic noise." },
   faraday_cage: { title: "Faraday Cage", desc: "A grounded metallic shield surrounding the experiment. It blocks external electromagnetic interference (EMI) and radio frequency (RF) noise." },
-  vibration_platform: { title: "Active Vibration Isolation", desc: "Pneumatic or piezoelectric dampeners that decouple the optical table from floor vibrations (seismic, footsteps, HVAC)." },
+  vibration_platform: { title: "Seismic/Vibration Damping ×2 (planned)", desc: "Each twin controlled measurement platform sits on seismic/vibration damping decoupling it from floor vibrations (seismic, footsteps, HVAC). Simulated/planned only." },
   center_freq: { title: "Center Frequency", desc: "The median frequency of the VNA frequency sweep range. Set near ~21 kHz for primary sphere resonance." },
   sweep_points: { title: "Sweep Points", desc: "The discrete frequency points measured across the VNA frequency span. Higher points increase resolution at the cost of sweep duration." },
   ifbw: { title: "Intermediate Frequency Bandwidth", desc: "Filter bandwidth of the VNA receiver. Narrower IFBW reduces noise floor but slows down sweep time." },

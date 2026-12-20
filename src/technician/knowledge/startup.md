@@ -30,6 +30,6 @@ Power on the VNA, enable RF output and run a sweep to see the S11 resonance near
 Keywords: ldv, laser, vibrometer, shutter, safety, goggles, eye protection, optical quality, alignment
 The Polytec LDV measures surface vibration without contact. Power it on, then open the shutter to emit the laser. Everyone near the beam must wear eye protection; the shutter should stay closed whenever people are working at the chamber. Optical quality drops if the beam is misaligned.
 
-## The XYZ stage
-Keywords: stage, move, home, xyz, position, limit, settle, clamp, backlash
+## Servo positioning (twin platforms, simulated/planned)
+Keywords: servo, stage, move, home, xyz, position, programmed, twin, synchronized, settle, clamp, backlash
 The stage moves the sphere within plus or minus 35 mm on each axis. A move is rejected when the facility is off, the door is open, the clamp is active, or a vent cycle is running. After a move the stage must settle (ring-down) before a record is valid. Homing sends it to 0, 0, 0.

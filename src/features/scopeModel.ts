@@ -1,5 +1,5 @@
 // Oscilloscope signal model. Every channel looks at one real signal inside the lab (RF monitor, LDV decoder output,
-// the 10 MHz clock, a room probe, a table accelerometer, the stage servo). The waveform is computed from the live
+// the 10 MHz clock, a room probe, a platform accelerometer, the stage servo). The waveform is computed from the live
 // simulation state, so switching a pump, the Faraday cage, isolation, the laser or the clock visibly changes the screen.
 // Pure functions only: the reducer's tick calls `acquireScope`, the UI calls `fft`, `measureTrace` and the scenarios.
 
@@ -21,7 +21,7 @@ export const SCOPE_SOURCES: Record<ScopeSource, { label: string; where: string; 
   ldv_output: { label: 'LDV output', where: 'Vibrometer decoder', probe: 'BNC from the LDV decoder analog output', desc: 'The vibrometer’s velocity signal. It carries the sphere’s own vibration at its resonance, and gets noisy when the optical return is weak.' },
   clock_reference: { label: '10 MHz reference', where: 'Rubidium clock output', probe: 'Tee on the 10 MHz distribution cable', desc: 'The shared clock. A clean, steady 10 MHz square wave means every instrument agrees on time; a wobbling one means a bad lock.' },
   environmental_probe: { label: 'Room probe', where: 'Sensor beside the chamber', probe: 'Pickup antenna and pressure/temperature sensor line', desc: 'Picks up what the room is doing: 60 Hz mains hum when shielding is off, pump pulses and turbo whine, slow temperature ripple.' },
-  accelerometer: { label: 'Table accelerometer', where: 'Optical table', probe: 'Piezo accelerometer on the table top', desc: 'Feels vibration of the table. Footsteps, pumps and the stage show up here, and vanish when the isolation platform is floating.' },
+  accelerometer: { label: 'Platform accelerometer', where: 'Damped measurement platform (planned)', probe: 'Piezo accelerometer on the platform deck', desc: 'Feels vibration of the platform. Footsteps, pumps and the stage show up here, and vanish when the isolation platform is floating.' },
   stage_servo: { label: 'Stage servo drive', where: 'XYZ stage controller', probe: 'Monitor output of the stage amplifier', desc: 'The motor drive of the XYZ stage. It bursts when the stage moves and rings down when it settles.' },
 };
 
@@ -264,7 +264,7 @@ export const SCOPE_SCENARIOS: ScopeScenario[] = [
   },
   {
     id: 'floor', title: 'Is the table really floating?', icon: 'floor',
-    goal: 'Use the table accelerometer to see floor vibration and check that the isolation platform removes it.',
+    goal: 'Use the platform accelerometer to see floor vibration and check that the isolation platform removes it.',
     why: 'Footsteps and building vibration shake the sphere and appear as noise in the vibrometer. The isolation platform is the cure.',
     steps: ['Apply the setup (20 ms per division on the accelerometer).', 'Switch vibration isolation OFF on the chamber page.', 'Return and compare, then switch it back ON.'],
     expect: ['Isolation on: small hiss only.', 'Isolation off: slow 8 Hz sway with larger bursts every few seconds (footfalls).'],

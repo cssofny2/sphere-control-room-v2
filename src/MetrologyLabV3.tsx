@@ -115,9 +115,9 @@ const GLOSSARY = {
   ldv: { title: "Polytec PSV-500-3D-HV LDV", desc: "3D Scanning Laser Doppler Vibrometer (up to 25 MHz; current alternative VibroScan QTec Xtra 3D up to 32 MHz). Uses non-contact laser interferometry to measure surface vibration and mode shapes without attached sensor mass." },
   clock: { title: "SRS FS725 Rubidium Clock", desc: "Stanford Research Systems FS725 10 MHz Rubidium frequency reference (<6 min to lock, <7 min to 1e-9) with optional external 1 PPS disciplining. Loss of 1 PPS raises a holdover flag; sharing 10 MHz does not by itself synchronize acquisition timestamps." },
   scope: { title: "Teledyne LeCroy WaveSurfer 4104HD", desc: "Four-channel 1 GHz, 12-bit oscilloscope (5 GS/s on 2 channels, 2.5 GS/s on 4 channels) for excitation verification, transient recording, and channel-coherence checks." },
-  chamber: { title: "Controlled Thermal Enclosure", desc: "The LOC-1 concept uses an atmospheric-pressure, optical-window-compatible thermal enclosure. Vacuum pumping belongs only to a separate legacy training simulation." },
-  faraday_cage: { title: "Faraday Cage", desc: "A grounded metallic shield surrounding the experiment. It blocks external electromagnetic interference (EMI) and radio frequency (RF) noise." },
-  vibration_platform: { title: "Active Vibration Isolation", desc: "Pneumatic or piezoelectric dampeners that decouple the optical table from floor vibrations (seismic, footsteps, HVAC)." },
+  chamber: { title: "Twin Enclosed Vacuum Platforms (planned)", desc: "Two identical setups, each fully enclosed and double Faraday-layered, with an extremely-high-vacuum chamber, thermal stability, seismic/vibration damping and precise servo positioning to any programmed position. Synchronized exact-time measurements in a logical sequence address moment-to-moment Earth-motion position change. Simulated/planned only: pre-results, no instrument connected." },
+  faraday_cage: { title: "Double Faraday Enclosure ×2 (planned)", desc: "Each of the two identical setups is fully enclosed in two grounded Faraday layers blocking external EMI/RF noise. The single simulated shielding switch drives both platform indicators until a dual-state model exists." },
+  vibration_platform: { title: "Seismic/Vibration Damping ×2 (planned)", desc: "Each controlled measurement platform sits on seismic/vibration damping decoupling it from floor vibration (seismic, footsteps, HVAC). This is not a tabletop apparatus. Simulated/planned only." },
   center_freq: { title: "Center Frequency", desc: "The median frequency of the VNA frequency sweep range. Set near ~21 kHz for primary sphere resonance." },
   sweep_points: { title: "Sweep Points", desc: "The discrete frequency points measured across the VNA frequency span. Higher points increase resolution at the cost of sweep duration." },
   ifbw: { title: "Intermediate Frequency Bandwidth", desc: "Filter bandwidth of the VNA receiver. Narrower IFBW reduces noise floor but slows down sweep time." },
@@ -1456,7 +1456,7 @@ export default function MetrologyLab() {
       items: [
         ["overview", "Lab Overview", Layers],
         ["dashboard", "Operator Console", Radio],
-        ["chamber", "Thermal Enclosure & A/B Rail", Wind],
+        ["chamber", "Twin Enclosed Platforms (simulated)", Wind],
         ["copilot", "AI Copilot", BrainCircuit],
         ["protocol", "LOC-1 Protocol", FileSpreadsheet],
         ["overdrive", "Resonance Overdrive", Zap],
@@ -2767,7 +2767,7 @@ function SpectrumPlot({ data }) {
 
 function ChamberSVG({ state, mini = false, cv = null }) {
   const { chamber, ldv, vna } = state;
-  const px = 220, py = 190, referenceX = 380, r = 5;
+  const px = 180, py = 190, referenceX = 420, r = 28;
   const haze = clamp(Math.log10(Math.max(chamber.pressure, 0.01)) / 2.88, 0, 1);
   const dT = chamber.temperature - 20;
   const tint = dT > 0 ? "255,120,40" : "60,140,255";
@@ -2779,7 +2779,7 @@ function ChamberSVG({ state, mini = false, cv = null }) {
   const mono = { fontFamily: "ui-monospace, monospace" };
   return (
     <div className={mini ? "h-full w-full overflow-hidden rounded border border-zinc-800 bg-black" : "h-[380px] w-full overflow-hidden rounded-lg border-2 border-zinc-700 bg-black"}>
-      <svg viewBox="0 0 600 380" className="h-full w-full" role="img" aria-label="Conceptual chamber showing fixed A and B artifact mounts, 0.40 metres apart">
+      <svg viewBox="0 0 600 380" className="h-full w-full" role="img" aria-label="Twin enclosed platforms: two identical double Faraday-layered vacuum chambers, each with a 101.6 millimetre copper sphere on servo positioning, synchronized exact-time sequence, simulated and planned">
         <defs>
           <linearGradient id="ch-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4b5563" /><stop offset=".5" stopColor="#1f2937" /><stop offset="1" stopColor="#374151" /></linearGradient>
           <radialGradient id="ch-sphere" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#ffe1d1" /><stop offset=".35" stopColor="#c97859" /><stop offset="1" stopColor="#54251b" /></radialGradient>
@@ -2804,21 +2804,29 @@ function ChamberSVG({ state, mini = false, cv = null }) {
           {pumping && <path className="flow-line" d={`M${px} ${py} C 220 ${py} 150 190 62 190`} stroke="#7dd3fc" strokeWidth="1.6" strokeDasharray="3 9" fill="none" opacity=".6" />}
           {[100, 180, 260, 340, 420, 500].map(x => <line key={x} x1={x} y1="50" x2={x} y2="330" stroke="#122033" />)}
           {[90, 140, 190, 240, 290].map(y => <line key={y} x1="60" y1={y} x2="540" y2={y} stroke="#122033" />)}
-          <line x1="140" y1="270" x2="460" y2="270" stroke="#94a3b8" strokeWidth="5" />
+          <rect x="70" y="62" width="220" height="256" rx="14" fill="none" stroke={shield} strokeWidth="2.5" />
+          <rect x="82" y="74" width="196" height="232" rx="10" fill="none" stroke={shield} strokeOpacity=".55" strokeDasharray="5 4" />
+          <rect x="310" y="62" width="220" height="256" rx="14" fill="none" stroke={shield} strokeWidth="2.5" />
+          <rect x="322" y="74" width="196" height="232" rx="10" fill="none" stroke={shield} strokeOpacity=".55" strokeDasharray="5 4" />
+          <line x1="290" y1="92" x2="310" y2="92" stroke="#7dd3fc" strokeWidth="2" strokeDasharray="3 3" />
+          <text x="300" y="84" textAnchor="middle" fill="#7dd3fc" fontSize="9" style={mono}>SYNC</text>
+          <line x1="100" y1="270" x2="260" y2="270" stroke="#94a3b8" strokeWidth="5" />
+          <line x1="340" y1="270" x2="500" y2="270" stroke="#94a3b8" strokeWidth="5" />
+          {[110, 160, 210, 350, 400, 450].map(x => <path key={x} d={`M${x} 282 l10 12 l10 -12`} fill="none" stroke="#2dd4bf" strokeWidth="2" />)}
           {rf && <path d={`M540 190 L${px + r} ${py}`} stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="6 4" fill="none" />}
           {Array.from({ length: 16 }).map((_, i) => (
             <circle key={`g${i}`} className="gas-p" cx={80 + ((i * 97) % 440)} cy={70 + ((i * 53) % 230)} r="1.6" fill="#9fc4e8" opacity={haze * 0.75} style={{ animationDelay: `${-i * 0.7}s`, animationDuration: `${5 + (i % 5)}s` }} />
           ))}
-          <g fill="#c97859" stroke="#ffe1d1" strokeWidth="1.5"><circle cx={px} cy="264" r={r}/><circle cx={referenceX} cy="264" r={r}/></g>
-          <text x={px} y="246" textAnchor="middle" fill="#e2e8f0" fontSize="10" style={mono}>A · T</text>
-          <text x={referenceX} y="246" textAnchor="middle" fill="#e2e8f0" fontSize="10" style={mono}>B · R</text>
+          <g fill="#c97859" stroke="#ffe1d1" strokeWidth="1.5"><circle cx={px} cy="232" r={r}/><circle cx={referenceX} cy="232" r={r}/></g>
+          <text x={px} y="196" textAnchor="middle" fill="#e2e8f0" fontSize="10" style={mono}>PLATFORM 1 · SPHERE 1</text>
+          <text x={referenceX} y="196" textAnchor="middle" fill="#e2e8f0" fontSize="10" style={mono}>PLATFORM 2 · SPHERE 2</text>
           <line x1={px} y1="282" x2={referenceX} y2="282" stroke="#7dd3fc" />
           <path d={`M${px} 278v8M${referenceX} 278v8`} stroke="#7dd3fc" />
-          <text x={(px + referenceX) / 2} y="297" textAnchor="middle" fill="#7dd3fc" fontSize="10" style={mono}>0.40 m · static rail</text>
+          <text x={(px + referenceX) / 2} y="312" textAnchor="middle" fill="#7dd3fc" fontSize="10" style={mono}>identical setups · synchronized exact-time sequence (simulated/planned)</text>
           {laser && (
             <g>
-              <line x1={px} y1="50" x2={px} y2="258" stroke="#ff3b5c" strokeWidth="6" opacity=".25" />
-              <line x1={px} y1="50" x2={px} y2="258" stroke="#ff7a90" strokeWidth="1.4" />
+              <line x1={px} y1="50" x2={px} y2="204" stroke="#ff3b5c" strokeWidth="6" opacity=".25" />
+              <line x1={px} y1="50" x2={px} y2="204" stroke="#ff7a90" strokeWidth="1.4" />
             </g>
           )}
         </g>
@@ -2831,11 +2839,11 @@ function ChamberSVG({ state, mini = false, cv = null }) {
         {!mini && (
           <g style={mono} fontSize="10">
             <text x="300" y="54" textAnchor="middle" fill="#7dd3fc">QUARTZ VIEWPORT</text>
-            <text x="72" y="158" fill="#94a3b8">LEGACY VAC TRAINING</text>
+            <text x="72" y="158" fill="#94a3b8">TWIN VACUUM ×2 (SIM)</text>
             <text x="508" y="158" fill="#94a3b8">RF</text>
             <text x="72" y="320" fill="#9fb3c8" fontSize="11">P {fmtPressureShown(chamber.pressure)}  ·  T {fmtTemp(chamber.temperature)}</text>
             <text x="72" y="304" fill={Math.abs(drift) < 0.03 ? "#86efac" : "#fdba74"} fontSize="11">{Math.abs(drift) < 0.03 ? "● stable" : drift > 0 ? "▲ +" + drift.toFixed(3) : "▼ " + drift.toFixed(3)} °C vs setpoint</text>
-            <text x="528" y="320" textAnchor="end" fill="#9fb3c8" fontSize="11">T/R artifact OD ≤ 1 cm (schematic)</text>
+            <text x="528" y="320" textAnchor="end" fill="#9fb3c8" fontSize="11">Ø101.6 mm · 1.5875 mm wall (not to scale)</text>
           </g>
         )}
         {chamber.doorOpen && (
@@ -3136,7 +3144,7 @@ function LivingTelemetryBar({state,validationResult,unresolved}){
   ];
   return <div className="shrink-0 overflow-x-auto border-b border-zinc-800 bg-[#070a0f] px-3 py-1.5" aria-label="Persistent live laboratory telemetry"><div className="flex min-w-max items-stretch gap-1.5">{cells.map(([label,value,sub])=>{const vs=getSubsystemVisualState(state,sub),t=visualToken(vs);return <div key={label} data-visual-state={vs} className={`min-w-[92px] rounded border px-2 py-1 ${t.border} ${t.surface}`}><div className="text-[8px] font-bold uppercase tracking-[.14em] text-zinc-500">{label}</div><div className={`mt-.5 flex items-center gap-1 font-mono text-[10px] ${t.text}`}><span className={`h-1.5 w-1.5 rounded-full ${t.led}`} aria-hidden="true"/>{value}</div></div>})}</div></div>;
 }
-const GRP = { outer: "Outer Faraday enclosure", inner: "Inner Faraday enclosure", table: "Optical table", chamber: "Atmospheric thermal enclosure", sphere: "Copper artifacts (Ø101.6 mm)", ldv: "LDV optical heads", rf: "RF coupling fixture", pumps: "Legacy vacuum fixtures", rack: "Instrument rack", probes: "Environmental probes", room: "Laboratory room (context)" };
+const GRP = { outer: "Outer Faraday enclosure", inner: "Inner Faraday enclosure", table: "Seismic/vibration-damped platform (planned)", chamber: "Twin enclosed vacuum chambers (planned)", sphere: "Copper artifacts (Ø101.6 mm)", ldv: "LDV optical heads", rf: "RF coupling fixture", pumps: "Vacuum system ×2 (simulated/planned)", rack: "Instrument rack", probes: "Environmental probes", room: "Laboratory room (context)" };
 const EXPL = { outer: [0, 0, 1100], inner: [0, 0, 550], table: [0, 0, -250], chamber: [0, 0, 350], sphere: [0, 0, 800], ldv: [0, 0, 900], rf: [450, 0, 550], pumps: [-500, 0, 0], rack: [600, 0, 0], probes: [0, 350, 500], room: [0, 0, 0] };
 const CAM = { iso: { yaw: 0.6, pit: 0.5, dist: 6200, t: [200, 0, 1000] }, front: { yaw: 0, pit: 0.05, dist: 6500, t: [200, 0, 1000] }, top: { yaw: 0, pit: 1.5, dist: 6500, t: [200, 0, 1000] }, interior: { yaw: -0.5, pit: 0.35, dist: 1100, t: [0, 0, 1100] }, optical: { yaw: 1.57, pit: 0.05, dist: 1500, t: [0, 0, 1450] }, rf: { yaw: -1.0, pit: 0.3, dist: 1300, t: [200, 0, 1100] }, vacuum: { yaw: 0.7, pit: 0.3, dist: 1700, t: [-550, 0, 1000] }, rack: { yaw: 1.2, pit: 0.15, dist: 2600, t: [1800, 0, 1000] } };
 const BOXF = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [0, 3, 7, 4], [1, 2, 6, 5]], SHADE = [0.5, 1, 0.8, 0.6, 0.7, 0.9];
@@ -3192,8 +3200,8 @@ function twinParts(st) {
   return [
     { id: "outer", g: "outer", label: "Outer Faraday enclosure", k: "box", c: [0, 0, 1200], s: [3200, 2600, 2400], col: shield ? "#f59e0b" : "#ef4444", wall: "cage", hole: shield ? -1 : 2, note: shield ? "Shielding ON (conceptual shell)." : "Shielding OFF: front panel shown open." },
     { id: "inner", g: "inner", label: "Inner Faraday enclosure", k: "box", c: [0, 0, 950], s: [2200, 1700, 1800], col: shield ? "#fbbf24" : "#ef4444", wall: "cage", hole: shield ? -1 : 2, note: "Nested shield (conceptual)." },
-    { id: "top", g: "table", label: "Optical table top", k: "box", c: [0, 0, 775], s: [1800, 1200, 50], col: "#64748b", a: 0.95, tbl: 1 },
-    ...[[-800, -500], [800, -500], [-800, 500], [800, 500]].map(([x, y], i) => ({ id: "leg" + i, g: "table", label: "Isolation leg " + (i + 1), k: "cyl", ax: "z", c: [x, y, 375], r: 35, len: 750, col: st.chamber.isolation ? "#14b8a6" : "#ef4444", note: st.chamber.isolation ? "Active isolation ON" : "Isolation OFF: table coupled to floor, jitter shown." })),
+    { id: "top", g: "table", label: "Damped measurement platform deck (planned)", k: "box", c: [0, 0, 775], s: [1800, 1200, 50], col: "#64748b", a: 0.95, tbl: 1 },
+    ...[[-800, -500], [800, -500], [-800, 500], [800, 500]].map(([x, y], i) => ({ id: "leg" + i, g: "table", label: "Isolation leg " + (i + 1), k: "cyl", ax: "z", c: [x, y, 375], r: 35, len: 750, col: st.chamber.isolation ? "#14b8a6" : "#ef4444", note: st.chamber.isolation ? "Seismic damping ON (simulated)" : "Damping OFF: platform coupled to floor, jitter shown (simulated)." })),
     { id: "shell", g: "chamber", sub: "Chamber body", label: "Atmospheric thermal enclosure (conceptual)", k: "box", c: [0, 0, 1100], s: [600, 600, 600], col: "#38bdf8", wall: "ch", tbl: 1, note: "LOC-1 baseline assumption: 101.325 kPa atmospheric pressure with optical access." },
     open ? { id: "door", g: "chamber", sub: "Door", label: "Chamber door (open)", k: "box", c: [-275, -530, 1100], s: [30, 440, 500], col: "#f87171", a: 0.6, tbl: 1 } : { id: "door", g: "chamber", sub: "Door", label: "Chamber door (closed)", k: "box", c: [0, -310, 1100], s: [440, 30, 500], col: "#94a3b8", a: 0.5, tbl: 1 },
     { id: "view", g: "chamber", sub: "Quartz viewport", label: "Quartz viewport", k: "cyl", ax: "z", c: [0, 0, 1405], r: 80, len: 20, col: "#bae6fd", a: 0.5, tbl: 1 },
@@ -3201,7 +3209,7 @@ function twinParts(st) {
     { id: "ftse", g: "chamber", sub: "Feedthroughs", label: "Sensor feedthrough", k: "cyl", ax: "x", c: [330, -130, 1100], r: 20, len: 60, col: "#a3e635", tbl: 1 },
     { id: "m1", g: "chamber", sub: "Vacuum manifold", label: "Vacuum manifold (horizontal)", k: "cyl", ax: "x", c: [-680, 0, 1100], r: 35, len: 440, col: pump ? "#7dd3fc" : "#64748b", tbl: 1, conceptual: 1 },
     { id: "m2", g: "chamber", sub: "Vacuum manifold", label: "Vacuum manifold (drop)", k: "cyl", ax: "z", c: [-900, 0, 650], r: 35, len: 900, col: pump ? "#7dd3fc" : "#64748b", conceptual: 1 },
-    { id: "rail", g: "chamber", sub: "Static A/B rail", label: "Fixed A/B positioning rail · 0.400 m", k: "box", c: [0, 0, 826], s: [460, 24, 16], col: "#64748b", tbl: 1 },
+    { id: "rail", g: "chamber", sub: "Twin servo platforms (planned)", label: "Servo positioning · draft separation 0.400 m pending", k: "box", c: [0, 0, 826], s: [460, 24, 16], col: "#64748b", tbl: 1 },
     { id: "nodeA", g: "chamber", sub: "Static A/B rail", label: "Position A nodal mount", k: "cyl", ax: "z", c: [-200, 0, 842], r: 12, len: 16, col: "#cbd5e1", tbl: 1 },
     { id: "nodeB", g: "chamber", sub: "Static A/B rail", label: "Position B nodal mount", k: "cyl", ax: "z", c: [200, 0, 842], r: 12, len: 16, col: "#cbd5e1", tbl: 1 },
     { id: "test", g: "sphere", sub: "Copper artifacts", label: "Test artifact T · Ø101.6 mm (4 in), wall 1.5875 mm", k: "sph", c: [-200, 0, 884.8], r: 50.8, col: "#c97859", tbl: 1, note: "Polished copper; physical appearance and dimensions are approximate." },
@@ -3334,17 +3342,17 @@ function DigitalTwin({ state, dispatch, command = null, hideToolbars = false, on
   const rows = [["A/B spacing", "0.400 m"], ["LOC-1 pressure", "101.325 kPa (assumed)"], ["Faraday", c.faraday ? "● on" : "▲ OFF (panel open)"], ["Isolation", c.isolation ? "● active" : "▲ OFF (jitter)"], ["Legacy roughing", (c.roughingRpm||0)>1 ? `▶ ${(c.roughingRpm||0).toFixed(0)}%` : "○ deferred"], ["Legacy turbo", (c.turboRpm||0)>1 ? `▶ ${(c.turboRpm||0).toFixed(0)}%` : "○ deferred"], ["LDV shutter", state.ldv.shutter ? "▶ open (beam)" : "○ closed"], ["VNA role", "exploratory only"], ["Clock ref", state.clock.locked ? "● locked" : "○ unlocked"]];
   return (
     <div className="space-y-2">
-      <div className="rounded border border-amber-700/60 bg-amber-950/30 px-2 py-1 text-[10px] text-amber-200">▲ Conceptual model only. Fixed A/B nodal mounts are 0.400 m apart; T/R/S/D copper artifacts are Ø101.6 mm (4 in), 1.5875 mm wall. Legacy XYZ and vacuum simulations are not LOC-1 features.</div>
+      <div className="rounded border border-amber-700/60 bg-amber-950/30 px-2 py-1 text-[10px] text-amber-200">▲ Conceptual model only — twin enclosed platforms (simulated/planned), not a table. Identical copper spheres Ø101.6 mm (4 in), 1.5875 mm wall, near ~21 kHz estimate (exact frequency open). Draft sequence separation 0.400 m pending; protocol amendment required before any real run.</div>
       <div className="flex flex-wrap items-center gap-1">
         {!hideToolbars && [["lab", "Laboratory"], ["chamber", "Chamber"], ["instrument", "Instrument"], ["exploded", "Exploded"], ["transparent", "Transparent"], ["chain", "Measurement chain"]].map(([m, l]) => <B key={m} on={mode === m} f={() => setM(m)}>{l}</B>)}
         <button onClick={reset} className="rounded border border-zinc-600 px-2 py-1 text-[10px] text-zinc-200">Reset view</button>
         <B on={showLabels} f={() => setShowLabels(v => !v)}>Part labels</B>
         <button type="button" className="rounded border border-zinc-600 px-2 py-1 text-[10px] text-zinc-200" title="Download the conceptual parts list (not a procurement BOM)" onClick={() => { const rows = [["id","group","label","size_mm","note"], ...parts.map(q => [q.id, GRP[q.g] || q.g, q.label, q.s ? q.s.join("x") : q.k === "sph" ? "dia " + q.r * 2 : "dia " + q.r * 2 + "x" + q.len, q.conceptual ? "conceptual/simplified" : q.note || ""])]; downloadBlob(new Blob([rows.map(r => r.map(csvEscape).join(",")).join("\n")], { type: "text/csv;charset=utf-8" }), "sphere-twin-parts.csv"); }}>Export parts CSV</button>
-        <button onClick={() => { cancelAnimationFrame(raf.current); setHid({}); setSolo(null); setPlatformFocus(true); setCam({ yaw: -0.5, pit: 0.4, dist: 650, t: [0, 0, 884.8] }); }} className="rounded border border-sky-600 px-2 py-1 text-[10px] text-sky-200">Focus A/B platform</button>
+        <button onClick={() => { cancelAnimationFrame(raf.current); setHid({}); setSolo(null); setPlatformFocus(true); setCam({ yaw: -0.5, pit: 0.4, dist: 650, t: [0, 0, 884.8] }); }} className="rounded border border-sky-600 px-2 py-1 text-[10px] text-sky-200">Focus twin platforms</button>
         <label className="ml-2 flex items-center gap-1 text-[10px] text-zinc-400">Quality<select aria-label="Render quality" value={qual} onChange={e => setQual(e.target.value)} className="rounded border border-zinc-700 bg-black px-1 py-0.5 text-[10px]"><option value="perf">Performance</option><option value="bal">Balanced</option><option value="qual">Quality</option></select></label>
       </div>
       {!hideToolbars && <div className="flex flex-wrap items-center gap-1">
-        {[["iso", "Isometric"], ["front", "Front"], ["top", "Top"], ["interior", "Chamber interior"], ["optical", "Optical path"], ["rf", "RF path"], ["vacuum", "Legacy vacuum fixtures"], ["rack", "Instrument rack"], ["stage", "A/B rail"]].map(([n, l]) => <button key={n} onClick={() => goTo(n)} className="rounded border border-zinc-700 px-2 py-1 text-[10px] text-zinc-300 hover:border-sky-500">{l}</button>)}
+        {[["iso", "Isometric"], ["front", "Front"], ["top", "Top"], ["interior", "Chamber interior"], ["optical", "Optical path"], ["rf", "RF path"], ["vacuum", "Vacuum system (simulated)"], ["rack", "Instrument rack"], ["stage", "Twin servo platforms"]].map(([n, l]) => <button key={n} onClick={() => goTo(n)} className="rounded border border-zinc-700 px-2 py-1 text-[10px] text-zinc-300 hover:border-sky-500">{l}</button>)}
       </div>}
       <div className="flex flex-col gap-3">
         <div className="min-w-0 flex-1 overflow-hidden rounded-lg border border-zinc-700 bg-slate-100">
@@ -3629,11 +3637,11 @@ function Chamber({ state, dispatch, HelpInfo }) {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold flex items-center">Legacy Environmental Training View <HelpInfo termKey="chamber" /></h1>
-        <p className="mt-1 text-sm text-zinc-400">Separate legacy training simulation. LOC-1 uses the static A/B rail and atmospheric enclosure model in the Protocol Workspace; XYZ travel and vacuum pumping are not LOC-1 controls.</p>
+        <p className="mt-1 text-sm text-zinc-400">Simulated twin-platform training view. The planned concept is two identical enclosed double-Faraday vacuum platforms with servo positioning and synchronized exact-time sequence; see the Protocol Workspace. No physical facility state is represented.</p>
       </div>
 
       <div className="rounded-lg border border-amber-700/50 bg-amber-950/20 p-3 text-xs text-amber-100">
-        LOC-1 baseline: modeled atmospheric pressure (101.325 kPa) with optical access. Legacy vacuum and XYZ mechanisms are deferred from this protocol view; no physical facility state is represented.
+        Twin-platform baseline (planned): extremely high vacuum, thermal stability, double Faraday layers, seismic damping. Simulated only; no physical facility state is represented.
       </div>
 
       <div className="grid gap-4">

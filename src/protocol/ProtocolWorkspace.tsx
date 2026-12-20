@@ -240,9 +240,9 @@ export default function ProtocolWorkspace({
         </div>
         <div className="grid gap-4 xl:grid-cols-2">
           <section className={card}>
-            <h2 className="text-sm font-bold">Static LOC-1 positioning rail (Section 5.3)</h2>
-            <p className="mt-1 text-[11px] text-zinc-500">Same-enclosure two-position design: 0.40 m center-to-center A/B separation with stationary reference sphere R at a third fixed position. At least 40 placements per position (80 principal placements, 10 blocks of 8), 30 min default settling, and ≥1 Hz environmental logging.</p>
-            <svg viewBox="0 0 620 145" role="img" aria-label="Static rail with positions A and B separated by 0.40 metres" className="mt-3 w-full rounded bg-black/40">
+            <h2 className="text-sm font-bold">Twin synchronized platforms — concept correction (2026-12-19)</h2>
+            <p className="mt-1 text-[11px] text-zinc-500">Not a table: two identical setups (sphere, hardware, enclosure), each fully enclosed, double Faraday-layered, extremely-high-vacuum and thermally stable, on seismic/vibration damping, with precise servo positioning anywhere programmed. Synchronized exact-time measurements in a logical sequence address moment-to-moment Earth-motion position change. Simulated/planned only, pre-results, $0 raised, no instrument connected. The registered 0.40 m A/B separation below is retained only as a draft sequence parameter pending decision; adopting this concept for a real run requires a protocol amendment first. Budget: the twin design is written in as the design; it is not constrained by the earlier $10k readiness / $50k staged frame ($0 raised). Re-costing happens after design freeze, and staged funding will be revised accordingly.</p>
+            <svg viewBox="0 0 620 145" role="img" aria-label="Twin identical enclosed platforms with synchronized exact-time sequence; draft separation 0.40 metres pending decision" className="mt-3 w-full rounded bg-black/40">
               <line x1="88" y1="76" x2="532" y2="76" stroke="#94a3b8" strokeWidth="8" />
               <line x1="112" y1="106" x2="508" y2="106" stroke="#38bdf8" strokeWidth="1.5" />
               <path d="M112 98v16M508 98v16" stroke="#38bdf8" strokeWidth="2" />

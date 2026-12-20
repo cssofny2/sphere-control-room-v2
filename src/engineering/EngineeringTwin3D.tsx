@@ -20,8 +20,8 @@ type SceneApi = {
 };
 type Entry = { part: TwinPart; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>; signature: string; opacity: number };
 const GROUPS: Record<string, string> = {
-  table: 'Optical table', chamber: 'Thermal enclosure and A/B rail', sphere: 'Copper artifacts',
-  ldv: 'LDV heads', rf: 'RF fixture', pumps: 'Legacy vacuum fixtures', rack: 'Instrument rack', probes: 'Environmental probes',
+  table: 'Damped measurement platform (planned)', chamber: 'Twin enclosed vacuum chambers (planned)', sphere: 'Identical copper spheres ×2',
+  ldv: 'LDV heads', rf: 'RF fixture', pumps: 'Vacuum system ×2 (simulated/planned)', rack: 'Instrument rack', probes: 'Environmental probes',
 };
 const EXPLODED: Record<string, number[]> = {
   table: [0, 0, -250], chamber: [0, 0, 350], sphere: [0, 0, 800], ldv: [0, 0, 900],

@@ -8,8 +8,8 @@ import { buildProps } from './labProps';
 import { mergeStaticMeshes, type MergeStats } from './staticMerge';
 import type { DeskState } from '../technician/desk';
 
-// A conceptual thermal enclosure with door and viewports, a fixed A/B artifact rail inside,
-// legacy vacuum training fixtures, a laser vibrometer on a gantry, an
+// A conceptual twin enclosed vacuum platform (single-state visual, simulated/planned) with servo positioning inside,
+// twin vacuum platform fixtures (simulated/planned), a laser vibrometer on a gantry, an
 // instrument rack with live screens, a workstation bench and a whiteboard. Everything is driven
 // by the same simulation state as the rest of the app (see `update`).
 
@@ -138,7 +138,7 @@ export function buildLab(renderer: THREE.WebGLRenderer): Lab {
   add(new THREE.CylinderGeometry(0.09, 0.09, 0.42, 24), M.red, ext, 0, 0.55, 0); add(new THREE.CylinderGeometry(0.03, 0.04, 0.1, 16), M.dark, ext, 0, 0.82, 0);
   for (const [i, y] of [1.9, 2.4].entries()) { add(box(2.0, 0.04, 0.35), M.alu, room, 2.9, y, -2.4, true); for (let k = 0; k < 4; k++) add(box(0.3 + (k % 2) * 0.1, 0.22 + ((k + i) % 3) * 0.04, 0.26), k % 2 ? M.white : M.blue, room, 2.2 + k * 0.45, y + 0.14, -2.4, true); }
 
-  // ── chamber assembly (everything that sits on the isolated table) ──
+  // ── chamber assembly (twin enclosed platform assembly (simulated/planned)) ──
   const bench = new THREE.Group(); scene.add(bench);
   const ch = new THREE.Group(); ch.position.y = CH_Y; bench.add(ch);
   const R = 0.55, L = 1.2;
@@ -162,7 +162,7 @@ export function buildLab(renderer: THREE.WebGLRenderer): Lab {
   const bez = new THREE.Mesh(track(new THREE.TorusGeometry(0.255, 0.022, 14, 48)), M.steel); bez.position.z = 0.04; bez.castShadow = true; door.add(bez);
   add(box(0.05, 0.4, 0.06), M.dark, door, 0.45, 0, 0.07); add(new THREE.CylinderGeometry(0.03, 0.03, 0.08, 20), M.dark, door, 0.45, 0, 0.05).rotation.x = Math.PI / 2;
   for (const y of [0.32, -0.32]) add(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 16), M.dark, doorPivot, 0, y, 0);
-  add(new THREE.PlaneGeometry(0.34, 0.12), track(new THREE.MeshBasicMaterial({ map: canvasTex(256, 90, (c, w, h) => { c.fillStyle = '#e9eef3'; c.fillRect(0, 0, w, h); c.fillStyle = '#1f3a5f'; c.font = '800 34px system-ui'; c.fillText('S.P.H.E.R.E.', 14, 40); c.font = '600 20px system-ui'; c.fillStyle = '#51647a'; c.fillText('ATMOSPHERIC ENCLOSURE', 14, 72); }).tex })), door, -0.3, -0.36, 0.039, false);
+  add(new THREE.PlaneGeometry(0.34, 0.12), track(new THREE.MeshBasicMaterial({ map: canvasTex(256, 90, (c, w, h) => { c.fillStyle = '#e9eef3'; c.fillRect(0, 0, w, h); c.fillStyle = '#1f3a5f'; c.font = '800 34px system-ui'; c.fillText('S.P.H.E.R.E.', 14, 40); c.font = '600 20px system-ui'; c.fillStyle = '#51647a'; c.fillText('TWIN VACUUM PLATFORM', 14, 72); }).tex })), door, -0.3, -0.36, 0.039, false);
   // top port (LDV window) and side ports
   const topPort = add(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 40), M.shell, ch, 0, R + 0.06, 0); topPort.material = M.steel;
   add(new THREE.CylinderGeometry(0.15, 0.15, 0.035, 40), M.steel, ch, 0, R + 0.15, 0); add(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 40), M.glass, ch, 0, R + 0.152, 0, false);
@@ -192,7 +192,7 @@ export function buildLab(renderer: THREE.WebGLRenderer): Lab {
   const isoLeds: THREE.Mesh[] = [];
   for (const [x, z] of [[-0.5, -0.45], [0.5, -0.45], [-0.5, 0.45], [0.5, 0.45]]) { const m = track(new THREE.MeshBasicMaterial({ color: 0x22c55e })); const l = new THREE.Mesh(track(new THREE.SphereGeometry(0.014, 12, 8)), m); l.position.set(x, 0.1, z + (z > 0 ? 0.045 : -0.045)); frame.add(l); isoLeds.push(l); }
 
-  // ── fixed A/B artifact rail (0.40 m separation, inside the chamber) ──
+  // ── servo positioning (draft 0.40 m sequence separation pending, inside the chamber) ──
   const stageRoot = new THREE.Group(); stageRoot.position.y = CH_Y; bench.add(stageRoot);
   add(box(0.44, 0.025, 0.06), M.dark, stageRoot, 0, -0.455, 0);
   for (const x of [-0.2, 0.2]) {
@@ -384,7 +384,7 @@ export function buildLab(renderer: THREE.WebGLRenderer): Lab {
   };
   const detail = buildDetail({ scene, room, bench, ch, rack, stageRoot, M, track, add, box, cuttable, R, L, CH_Y, panels: panels.map(p => ({ name: p.name, y: p.y, h: p.h })), rfCurve, fibreCurve, parts: { chamber: ch, stage: stageRoot, ldv: ldvG, pumps: pumpG }, wsG }, knobs);
   detail.pickables = detail.pickables.map(part => part.name === 'stage'
-    ? { ...part, label: 'Fixed A/B kinematic rail', help: 'ov.stage', view: 'chamber' }
+    ? { ...part, label: 'Twin servo positioning platforms (planned)', help: 'ov.stage', view: 'chamber' }
     : part);
   detail.pickables.push({ name: 'pumps', label: 'Vacuum pumps', help: 'ov.pumps', root: rough, view: 'chamber' });
   setCutaway(true);
