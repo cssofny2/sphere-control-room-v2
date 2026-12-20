@@ -10,7 +10,7 @@ const base = (x, y, z, t) => ({
   stage: { x, y, z, actualX: x, actualY: y, actualZ: z }, chamber: { temperature: 20, pressure: 1e-4, faraday: true },
   model: { location: true, temperature: false, pressure: false, clockDrift: false, fixtureDrift: false, rfNoise: true },
   clock: { locked: true }, failures: {},
-  vna: { center: 230500, span: 8000, startFrequency: 0, stopFrequency: 0, points: 801, ifbw: 100, averagingEnabled: false, averagingCount: 1, traceMath: 'none', reference: [] },
+  vna: { center: 21000, span: 800, startFrequency: 0, stopFrequency: 0, points: 801, ifbw: 100, averagingEnabled: false, averagingCount: 1, traceMath: 'none', reference: [] },
   facility: { seed: 3, simulationTime: t },
 });
 /** Measures the real model through the real fit, like a scan would. */
@@ -26,19 +26,19 @@ const measure = (x, y, z, t = x * 7 + y * 13 + z * 3) => { const m = F.measureTr
   for (const c of f.coefficients) assert.ok(Math.abs(c.hzPerMm - truth[c.axis]) < Math.max(0.05, 4 * c.sigma), `${c.axis}: ${c.hzPerMm} vs ${truth[c.axis]} (sigma ${c.sigma})`);
   assert.ok(f.r2 > 0.9999 && f.rmsResidualHz < 0.5);
   assert.deepEqual(f.unconstrained, []);
-  assert.ok(Math.abs(f.interceptHz - 230500) < 0.5, `intercept ${f.interceptHz}`);
-  console.log('PASS the field fit recovers the model sensitivity (45.2, -12.5, 80.1 Hz/mm) from measured data');
+  assert.ok(Math.abs(f.interceptHz - 21000) < 0.5, `intercept ${f.interceptHz}`);
+  console.log('PASS the field fit recovers the rescaled synthetic model sensitivity (4.12, -1.14, 7.3 Hz/mm) from measured data');
 }
 {
   const line = [-20, -10, 0, 10, 20].map((x, i) => measure(x, 0, 0, i + 1));
   const f = S.fitField(line);
   assert.equal(f.ok, true); assert.deepEqual(f.unconstrained, ['y', 'z']); assert.deepEqual(f.coefficients.map(c => c.axis), ['x']);
-  assert.ok(Math.abs(f.coefficients[0].hzPerMm - 45.2) < 0.1);
+  assert.ok(Math.abs(f.coefficients[0].hzPerMm - 4.12) < 0.05);
   assert.equal(S.fitField(line.slice(0, 2)).ok, false);
   assert.equal(S.fitField([measure(0, 0, 0, 1), measure(0, 0, 0, 2), measure(0, 0, 0, 3), measure(0, 0, 0, 4)]).ok, false, 'no spread means no slope');
   assert.equal(S.fitField([]).ok, false);
   const withBad = [...line, { ...measure(30, 0, 0, 9), resonance: 1e6, fit: { ok: false } }, { ...measure(-30, 0, 0, 8), resonance: 1e6, excluded: true }];
-  assert.ok(Math.abs(S.fitField(withBad).coefficients[0].hzPerMm - 45.2) < 0.1, 'failed fits and excluded records are ignored');
+  assert.ok(Math.abs(S.fitField(withBad).coefficients[0].hzPerMm - 4.12) < 0.05, 'failed fits and excluded records are ignored');
   console.log('PASS unconstrained axes are reported, degenerate and bad data are refused or ignored');
 }
 {

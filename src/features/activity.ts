@@ -14,7 +14,7 @@ type Draft = Omit<Activity, 'id' | 'iso' | 'clock' | 'operator' | 'count'>;
 
 const fmtP = (p: number) => (p >= 10 ? `${p.toFixed(1)} Torr` : `${p.toExponential(1)} Torr`);
 const d = (kind: Draft['kind'], anim: AnimKind, equip: EquipId, title: string, what: string, effects: string[], watch?: string, level: ActivityLevel = 'info', key?: string): Draft => ({ kind, anim, equip, level, title, what, effects, watch, key: key || `${equip}:${anim}:${title}` });
-const SHIFT = { x: 45.2, y: -12.5, z: 80.1 };
+const SHIFT = { x: 4.12, y: -1.14, z: 7.3 }; // synthetic planted effect, rescaled with f0 (see simulation/model.ts)
 
 export function deriveActivities(p: any, n: any): Draft[] {
   const out: Draft[] = [];
@@ -71,7 +71,7 @@ export function deriveActivities(p: any, n: any): Draft[] {
 
   // VNA
   if (v.power !== pv.power) out.push(d('command', 'rf', 'vna', `VNA ${on(v.power)}`, v.power ? 'You switched the network analyzer on.' : 'You switched the network analyzer off.', v.power ? ['It is ready, but transmits nothing until RF output is on.'] : ['No RF signal and no S11 trace.'], v.power ? 'Next: enable RF output and calibrate.' : undefined, 'info'));
-  if (v.rf !== pv.rf) out.push(d('command', 'rf', 'rf', `RF output ${on(v.rf)}`, v.rf ? 'You switched the RF output on.' : 'You switched the RF output off.', v.rf ? ['A test signal now travels through the coupling fixture into the chamber.', 'The S11 trace begins to show the resonance dip.', 'The RF monitor on the scope shows a ~230 kHz tone.'] : ['The RF stops; the trace flattens.'], v.rf ? 'Calibrate the VNA for trustworthy data.' : undefined, 'info'));
+  if (v.rf !== pv.rf) out.push(d('command', 'rf', 'rf', `RF output ${on(v.rf)}`, v.rf ? 'You switched the RF output on.' : 'You switched the RF output off.', v.rf ? ['A test signal now travels through the coupling fixture into the chamber.', 'The S11 trace begins to show the resonance dip.', 'The RF monitor on the scope shows a ~21 kHz tone.'] : ['The RF stops; the trace flattens.'], v.rf ? 'Calibrate the VNA for trustworthy data.' : undefined, 'info'));
   if (v.calibrated !== pv.calibrated) out.push(v.calibrated
     ? d('command', 'calibrate', 'vna', 'VNA calibrated', `Calibration finished (${v.calibrationType}).`, ['Cable and fixture errors are now removed from the trace.', 'The “VNA calibration” rule passes for the next hour.'], undefined, 'info')
     : d('auto', 'calibrate', 'vna', 'Calibration invalidated', 'The VNA calibration is no longer valid (span changed or it expired).', ['Measurements are flagged suspect until you recalibrate.'], 'Run the calibration again.', 'warning'));

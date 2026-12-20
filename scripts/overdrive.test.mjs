@@ -8,18 +8,18 @@ const diff = await loadTypeScript(new URL('../src/features/difficulty.ts', impor
 const hotkeys = await loadTypeScript(new URL('../src/features/hotkeys.ts', import.meta.url));
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 
-// 1. Cavity physical constants (150 mm OFHC Cu thin shell S_00)
+// 1. Cavity constants (frozen 101.6 mm / 4 in OD, 1.5875 mm wall hollow Cu; ~21 kHz estimate)
 {
   const c = od.OFHC_CAVITY_CONSTANTS;
-  assert.equal(c.diameterMm, 150);
-  assert.ok(c.nominalS00Hz > 9000 && c.nominalS00Hz < 500000, 'S00 frequency is finite');
-  assert.ok(c.massKg > 0.8 && c.massKg < 1.5, `hollow Cu sphere mass ~1.2 kg (got ${c.massKg})`);
+  assert.equal(c.diameterMm, 101.6); assert.equal(c.wallThicknessMm, 1.5875);
+  assert.equal(c.nominalS00Hz, 21000, 'breathing-mode estimate is ~21 kHz, modal survey pending');
+  assert.ok(c.massKg > 0.4 && c.massKg < 0.5, `hollow Cu sphere mass ~0.45 kg (got ${c.massKg})`);
   console.log('PASS OFHC copper cavity constants are physically consistent');
 }
 
 // 2. LC impedance matching network
 {
-  const tuned = od.computeLcMatch({ freqHz: 233800, cPiezoNf: 6.0, rLoadOhm: 5.2 });
+  const tuned = od.computeLcMatch({ freqHz: 21000, cPiezoNf: 6.0, rLoadOhm: 5.2 });
   assert.ok(tuned.xCapacitiveOhm < -100, 'capacitive reactance is negative');
   assert.ok(tuned.unmatchedS11Db < 3, 'unmatched PZT-8 has poor return loss');
   assert.ok(tuned.matchedS11Db > 25, `matched return loss > 25 dB (got ${tuned.matchedS11Db})`);
@@ -27,7 +27,7 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
   assert.equal(tuned.isMatched, true);
 
   const detuned = od.computeLcMatch({
-    freqHz: 233800,
+    freqHz: 21000,
     cPiezoNf: 6.0,
     rLoadOhm: 5.2,
     tunedLsUh: tuned.requiredLsUh * 0.4,
@@ -77,7 +77,7 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
     stageXmm: 0,
     stageYmm: 0,
     stageZmm: 0,
-    vnaCenterHz: 233800,
+    vnaCenterHz: 21000,
   };
   const profile = od.PRESET_PROFILES[0];
 
@@ -144,7 +144,7 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
   assert.ok(csv.includes('delta_lambda') && csv.includes('anomaly_mask'));
 
   const scpi = od.generateScpiScript(profile, loc1.controls, lc);
-  assert.ok(scpi.includes('233800.000') && scpi.includes(':CALC1:DATA? SDATA'));
+  assert.ok(scpi.includes('21000.000') && scpi.includes(':CALC1:DATA? SDATA'));
   console.log('PASS multi-regime overdrive physics, gates, HDF5 export, CSV, and dynamic SCPI generator work');
 }
 

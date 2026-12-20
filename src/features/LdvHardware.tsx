@@ -37,7 +37,7 @@ export interface FrontEndPanelProps {
   onGen?: () => void; onTracking?: () => void;
 }
 const RANGES = [1, 2, 5, 10, 20, 50, 100, 200, 500];
-const FILTERS = ['100 kHz', '1 MHz', '10 MHz'];
+const FILTERS = ['10 kHz', '100 kHz', '1 MHz', '10 MHz'];
 const BNCS = ['REF 1', 'REF 2', 'TRIG IN', 'GEN OUT', 'VEL OUT'];
 
 export function FrontEndPanel(p: FrontEndPanelProps) {

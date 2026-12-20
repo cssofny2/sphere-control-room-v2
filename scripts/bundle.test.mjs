@@ -15,7 +15,7 @@ function makeRecord(i) {
     stage: { x: i, y: 0, z: 0, actualX: i, actualY: 0, actualZ: 0 }, chamber: { temperature: 22, pressure: 1e-4, faraday: true },
     model: { location: true, temperature: true, pressure: true, clockDrift: true, fixtureDrift: true, rfNoise: true },
     clock: { locked: true }, failures: {},
-    vna: { center: 230500, span: 5000, startFrequency: 228000, stopFrequency: 233000, points: 401, ifbw: 100, averagingEnabled: false, averagingCount: 1, traceMath: 'none', reference: [] },
+    vna: { center: 21000, span: 500, startFrequency: 20750, stopFrequency: 21250, points: 401, ifbw: 100, averagingEnabled: false, averagingCount: 1, traceMath: 'none', reference: [] },
     facility: { seed: 7, simulationTime: 3.7 * i },
   };
   const m = F.measureTrace(M.buildSweep(s), M.BASE_FREQUENCY);
@@ -24,7 +24,7 @@ function makeRecord(i) {
     resonance: m.resonance, q: m.q, uncertaintyHz: m.uncertaintyHz, fit: m.fit, clockLocked: true,
     contract: { simulationTime: s.facility.simulationTime, position: { x: i, y: 0, z: 0 }, settings: {
       seed: 7, modelEffects: s.model,
-      vna: { centerHz: 230500, spanHz: 5000, points: 401, ifBandwidthHz: 100, averagingEnabled: false, averagingCount: 1 },
+      vna: { centerHz: 21000, spanHz: 500, points: 401, ifBandwidthHz: 100, averagingEnabled: false, averagingCount: 1 },
       environment: { temperatureC: 22, pressureTorr: 1e-4, faradayEnabled: true, isolationEnabled: true } } },
   };
 }

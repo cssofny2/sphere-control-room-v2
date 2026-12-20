@@ -8,11 +8,11 @@ const Twin = await loadTypeScript(new URL('../src/engineering/twinScene.ts', imp
 const rec = (i, o = {}) => ({ id: `r${i}`, x: i, y: -i, z: 2 * i, resonance: 230500 + i, valid: true, fit: { ok: true }, ...o });
 
 {
-  const a = Twin.positionOf([-200, 0, 854.6]), b = Twin.positionOf([200, 0, 854.6]);
+  const a = Twin.positionOf([-200, 0, 884.8]), b = Twin.positionOf([200, 0, 884.8]);
   assert.ok(Math.abs(a.distanceTo(b) - 0.4) < 1e-12, 'A/B positions are exactly 0.4 m apart');
-  const sphere = Twin.geometryFor({ id: 'test', g: 'sphere', label: 'T', k: 'sph', c: [-200, 0, 854.6], r: 4.6, col: '#c97859' });
+  const sphere = Twin.geometryFor({ id: 'test', g: 'sphere', label: 'T', k: 'sph', c: [-200, 0, 884.8], r: 50.8, col: '#c97859' });
   sphere.computeBoundingSphere();
-  assert.ok(Math.abs(sphere.boundingSphere.radius - 0.0046) < 1e-7, 'artifact radius is 4.6 mm');
+  assert.ok(Math.abs(sphere.boundingSphere.radius - 0.0508) < 1e-7, 'artifact radius is 50.8 mm (101.6 mm OD)');
   sphere.dispose();
   assert.equal(Twin.platformTargets().length, 27);
   console.log('PASS engineering geometry preserves the A/B spacing and artifact scale');

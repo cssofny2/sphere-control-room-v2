@@ -53,7 +53,7 @@ const A = await loadTypeScript(new URL('../src/technician/answer.ts', import.met
   assert.ok(new Set(Array.from({ length: 8 }, (_, i) => M.lookUpLead(() => i))).size >= 6);
   assert.ok(new Set(Array.from({ length: 6 }, (_, i) => M.unsureLead(() => i))).size >= 5);
   const answers = new Set(); for (let i = 0; i < 40; i++) answers.add(A.knowledgeAnswer('what is the capital of france').text); assert.ok(answers.size >= 5, 'unknown answers vary');
-  assert.match(A.knowledgeAnswer('what is the VNA').text, /^Power on the VNA.*230\.5 kHz/, 'answers start at the beginning of the sentence, decimals intact');
+  assert.match(A.knowledgeAnswer('what is the VNA').text, /^Power on the VNA.*~21 kHz/, 'answers start at the beginning of the sentence, decimals intact');
   console.log('PASS uncertainty: varied, honest phrases; no immediate repeats'); }
 
 // 2. names
@@ -91,7 +91,7 @@ const A = await loadTypeScript(new URL('../src/technician/answer.ts', import.met
   await X.call.submit('My name is Rae'); await flush(); await X.call.submit('how does the turbo pump work'); await flush(); assert.equal(snap.operatorName, 'Rae'); console.log('PASS the AI snapshot carries operatorName'); }
 
 // 5. speech shaping
-{ assert.equal(SS.pronounce('The VNA reads 230 kHz at 1e-3 Torr, 20 °C.'), 'The V N A reads 230 kilohertz at 1 times ten to the minus 3 Torr, 20 degrees Celsius.');
+{ assert.equal(SS.pronounce('The VNA reads 21 kHz at 1e-3 Torr, 20 °C.'), 'The V N A reads 21 kilohertz at 1 times ten to the minus 3 Torr, 20 degrees Celsius.');
   assert.match(SS.pronounce('Ask Dr. Wire at spheredesci.org about S.P.H.E.R.E.'), /Doctor Wire at sphere D E sci dot org about sphere/); assert.equal(SS.pronounce('See https://example.com/x now'), 'See now');
   assert.match(SS.pronounce('It is 3:15 PM'), /3:15 P M/); assert.match(SS.pronounce('Requisition PR-1001 is in'), /P R 1001/);
   const seg = SS.shapeSpeech("Hmm, I don't know that one. Do you want me to look it up? Okay!"); assert.ok(seg.length >= 4); assert.equal(seg[0].text, 'Hmm,'); assert.ok(seg[0].rate < seg[1].rate, 'filler is slower');

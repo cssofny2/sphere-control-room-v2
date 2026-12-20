@@ -203,7 +203,7 @@ export const SphereView = memo(function SphereView({
 
 /** Flat latitude/longitude map of the same data, with palette selection and interactive cell hover readout. */
 export function HeatMap({
-  field, n, revealed = 1, scanRow, fieldKind = 'velocity', palette = 'diverge', peakVel = 1, unit = 'vel', f0 = 230500,
+  field, n, revealed = 1, scanRow, fieldKind = 'velocity', palette = 'diverge', peakVel = 1, unit = 'vel', f0 = 21000,
 }: {
   field: number[]; n: number; revealed?: number; scanRow?: number; fieldKind?: LdvFieldKind; palette?: LdvPalette; peakVel?: number; unit?: LdvUnit; f0?: number;
 }) {

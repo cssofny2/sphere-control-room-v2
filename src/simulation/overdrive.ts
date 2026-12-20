@@ -79,18 +79,20 @@ export interface CavityConstants {
   volumeM3: number;
 }
 
-/** 150 mm OFHC Copper Hollow Sphere (UNS C10100, 99.99% Cu) reference cavity constants from Protocol LOC-1. */
+/** Frozen geometry (2026-12-19): 4 in (101.6 mm) OD thin hollow copper sphere, 1/16 in (1.5875 mm) wall. Synthetic Level 0 defaults; no real instrument is connected. */
 export const OFHC_CAVITY_CONSTANTS: CavityConstants = (() => {
-  const diameterMm = 150;
-  const wallThicknessMm = 2.0;
-  const radiusM = (diameterMm / 2 - wallThicknessMm / 2) / 1000; // 0.074 m mid-wall radius
+  const diameterMm = 101.6;
+  const wallThicknessMm = 1.5875;
+  const radiusM = (diameterMm / 2 - wallThicknessMm / 2) / 1000; // ~0.0500 m mid-wall radius
   const youngsModulusPa = 117e9;
   const densityKgM3 = 8940;
   const poissonRatio = 0.34;
-  const volumeM3 = (4 / 3) * Math.PI * (Math.pow(0.075, 3) - Math.pow(0.073, 3));
+  const volumeM3 = (4 / 3) * Math.PI * (Math.pow(diameterMm / 2000, 3) - Math.pow((diameterMm / 2 - wallThicknessMm) / 1000, 3));
   const massKg = densityKgM3 * volumeM3;
-  // Thin-shell radial breathing mode (S_00): f = (1 / 2piR) * sqrt(E / (rho * (1 - nu)))
-  const nominalS00Hz = (1 / (2 * Math.PI * radiusM)) * Math.sqrt(youngsModulusPa / (densityKgM3 * (1 - poissonRatio)));
+  // Expected breathing mode ~21 kHz: ESTIMATE for the frozen geometry, modal
+  // survey (FEA + measured mode shapes) pending. Not derived from a thin-shell
+  // formula and not a measurement.
+  const nominalS00Hz = 21000;
   return {
     diameterMm,
     wallThicknessMm,
@@ -204,19 +206,19 @@ function deterministicNoise(step: number, salt: number): number {
 export const PRESET_PROFILES: FrequencyProfile[] = [
   {
     id: 'preset-loc1-s00',
-    name: 'Protocol LOC-1 S00 Breathing Mode (150 mm Cu)',
+    name: 'Protocol LOC-1 S00 Breathing Mode (101.6 mm / 4 in Cu, synthetic)',
     sourceType: 'preset',
     capturedAt: 'Protocol LOC-1 Reference',
     positionLabel: 'LOC-1 Cavity Origin (0, 0, 0 mm)',
     xyzMm: [0, 0, 0],
-    baselineFreqHz: 233800.0,
+    baselineFreqHz: 21000.0,
     baseQ: 85400,
-    notes: '150 mm 99.99% OFHC Cu hollow sphere fundamental radial breathing eigenfrequency (S00 = 233.800 kHz) with coupled harmonic sidebands.',
+    notes: 'Synthetic preset: 101.6 mm (4 in) OD, 1.5875 mm wall hollow copper sphere; breathing mode ~21 kHz estimate (modal survey pending) with illustrative coupled sidebands rescaled from the previous preset. Not measured data.',
     lines: [
-      { id: 's00-f1', label: 'S00 Radial Breathing', freqHz: 233800.0, weight: 1.0, phaseDeg: 0, qFactor: 85400, enabled: true, source: 'preset', uncertaintyHz: 0.008 },
-      { id: 's00-f2', label: 'S20 Quadrupole Coupling', freqHz: 230500.0, weight: 0.62, phaseDeg: 90, qFactor: 62000, enabled: true, source: 'preset', uncertaintyHz: 0.012 },
-      { id: 's00-f3', label: 'S00 Upper Sideband', freqHz: 233842.15, weight: 0.45, phaseDeg: 180, qFactor: 71000, enabled: true, source: 'preset', uncertaintyHz: 0.015 },
-      { id: 's00-f4', label: '2nd Acoustic Harmonic', freqHz: 467600.0, weight: 0.28, phaseDeg: 270, qFactor: 48000, enabled: true, source: 'preset', uncertaintyHz: 0.025 },
+      { id: 's00-f1', label: 'S00 Radial Breathing', freqHz: 21000.0, weight: 1.0, phaseDeg: 0, qFactor: 85400, enabled: true, source: 'preset', uncertaintyHz: 0.008 },
+      { id: 's00-f2', label: 'S20 Quadrupole Coupling', freqHz: 20703.0, weight: 0.62, phaseDeg: 90, qFactor: 62000, enabled: true, source: 'preset', uncertaintyHz: 0.012 },
+      { id: 's00-f3', label: 'S00 Upper Sideband', freqHz: 21003.8, weight: 0.45, phaseDeg: 180, qFactor: 71000, enabled: true, source: 'preset', uncertaintyHz: 0.015 },
+      { id: 's00-f4', label: '2nd Acoustic Harmonic', freqHz: 42000.0, weight: 0.28, phaseDeg: 270, qFactor: 48000, enabled: true, source: 'preset', uncertaintyHz: 0.025 },
     ],
   },
   {
@@ -226,14 +228,14 @@ export const PRESET_PROFILES: FrequencyProfile[] = [
     capturedAt: 'Protocol LOC-1 Synthetic B-Frame',
     positionLabel: 'Position B (+200, 0, +150 mm)',
     xyzMm: [20, 0, 15],
-    baselineFreqHz: 230500.0,
+    baselineFreqHz: 21000.0,
     baseQ: 88200,
     notes: 'Synthetic Position B vibrational signature offset from Position A baseline to test target-frame spectral overwhelm and locational state observation.',
     lines: [
-      { id: 'posb-f1', label: 'Position B Primary Mode', freqHz: 232605.5, weight: 1.0, phaseDeg: 0, qFactor: 88200, enabled: true, source: 'preset', uncertaintyHz: 0.009 },
-      { id: 'posb-f2', label: 'Position B Breathing Lock', freqHz: 233818.42, weight: 0.78, phaseDeg: 90, qFactor: 81500, enabled: true, source: 'preset', uncertaintyHz: 0.011 },
-      { id: 'posb-f3', label: 'Differential Beat Carrier', freqHz: 231552.75, weight: 0.52, phaseDeg: 180, qFactor: 54000, enabled: true, source: 'preset', uncertaintyHz: 0.018 },
-      { id: 'posb-f4', label: 'Quadrupole Phase Lock', freqHz: 301955.0, weight: 0.34, phaseDeg: 270, qFactor: 42000, enabled: true, source: 'preset', uncertaintyHz: 0.03 },
+      { id: 'posb-f1', label: 'Position B Primary Mode', freqHz: 20892.7, weight: 1.0, phaseDeg: 0, qFactor: 88200, enabled: true, source: 'preset', uncertaintyHz: 0.009 },
+      { id: 'posb-f2', label: 'Position B Breathing Lock', freqHz: 21001.7, weight: 0.78, phaseDeg: 90, qFactor: 81500, enabled: true, source: 'preset', uncertaintyHz: 0.011 },
+      { id: 'posb-f3', label: 'Differential Beat Carrier', freqHz: 20798.1, weight: 0.52, phaseDeg: 180, qFactor: 54000, enabled: true, source: 'preset', uncertaintyHz: 0.018 },
+      { id: 'posb-f4', label: 'Quadrupole Phase Lock', freqHz: 27121.9, weight: 0.34, phaseDeg: 270, qFactor: 42000, enabled: true, source: 'preset', uncertaintyHz: 0.03 },
     ],
   },
   {
@@ -243,22 +245,22 @@ export const PRESET_PROFILES: FrequencyProfile[] = [
     capturedAt: 'DDS Multi-Tone Reference',
     positionLabel: 'Target Vector (+30, -10, +20 mm)',
     xyzMm: [30, -10, 20],
-    baselineFreqHz: 230500.0,
+    baselineFreqHz: 21000.0,
     baseQ: 92000,
     notes: 'Coherent 5-frequency harmonic stack phase-locked to 10 MHz SRS FS725 Rubidium reference for maximum spectral saturation.',
     lines: [
-      { id: 'mm-f1', label: 'Primary Breathing S00', freqHz: 233800.0, weight: 1.0, phaseDeg: 0, qFactor: 92000, enabled: true, source: 'preset', uncertaintyHz: 0.005 },
-      { id: 'mm-f2', label: 'Target Coordinate Resonance', freqHz: 233583.0, weight: 0.92, phaseDeg: 72, qFactor: 86000, enabled: true, source: 'preset', uncertaintyHz: 0.006 },
-      { id: 'mm-f3', label: 'l=2, m=0 Equatorial Mode', freqHz: 230500.0, weight: 0.65, phaseDeg: 144, qFactor: 68000, enabled: true, source: 'preset', uncertaintyHz: 0.01 },
-      { id: 'mm-f4', label: 'l=3, m=0 Tri-Band Overtone', freqHz: 302205.5, weight: 0.42, phaseDeg: 216, qFactor: 52000, enabled: true, source: 'preset', uncertaintyHz: 0.014 },
-      { id: 'mm-f5', label: '2nd Harmonic Phase Anchor', freqHz: 467600.0, weight: 0.3, phaseDeg: 288, qFactor: 45000, enabled: true, source: 'preset', uncertaintyHz: 0.02 },
+      { id: 'mm-f1', label: 'Primary Breathing S00', freqHz: 21000.0, weight: 1.0, phaseDeg: 0, qFactor: 92000, enabled: true, source: 'preset', uncertaintyHz: 0.005 },
+      { id: 'mm-f2', label: 'Target Coordinate Resonance', freqHz: 20980.5, weight: 0.92, phaseDeg: 72, qFactor: 86000, enabled: true, source: 'preset', uncertaintyHz: 0.006 },
+      { id: 'mm-f3', label: 'l=2, m=0 Equatorial Mode', freqHz: 20703.0, weight: 0.65, phaseDeg: 144, qFactor: 68000, enabled: true, source: 'preset', uncertaintyHz: 0.01 },
+      { id: 'mm-f4', label: 'l=3, m=0 Tri-Band Overtone', freqHz: 27144.4, weight: 0.42, phaseDeg: 216, qFactor: 52000, enabled: true, source: 'preset', uncertaintyHz: 0.014 },
+      { id: 'mm-f5', label: '2nd Harmonic Phase Anchor', freqHz: 42000.0, weight: 0.3, phaseDeg: 288, qFactor: 45000, enabled: true, source: 'preset', uncertaintyHz: 0.02 },
     ],
   },
 ];
 
 /** Compute exact L-type LC impedance matching parameters and live match efficiency at a target frequency. */
 export function computeLcMatch(input: LcNetworkInput): LcMatchResult {
-  const freqHz = clamp(Number.isFinite(input.freqHz) ? input.freqHz : 230000, 10000, 5000000);
+  const freqHz = clamp(Number.isFinite(input.freqHz) ? input.freqHz : 21000, 1000, 5000000);
   const cPiezoNf = clamp(Number.isFinite(input.cPiezoNf) ? input.cPiezoNf : 6.0, 0.5, 50.0);
   const rLoadOhm = clamp(Number.isFinite(input.rLoadOhm) ? input.rLoadOhm : 5.2, 0.5, 49.5);
   const z0Ohm = clamp(Number.isFinite(input.z0Ohm ?? 50) ? (input.z0Ohm ?? 50) : 50, 10, 200);
@@ -336,7 +338,7 @@ export function extractLiveVnaProfile(
   pressureTorr: number,
   label = 'Live VNA Measured Resonance'
 ): FrequencyProfile {
-  const safeF0 = Number.isFinite(f0Hz) && f0Hz > 1000 ? f0Hz : 230500;
+  const safeF0 = Number.isFinite(f0Hz) && f0Hz > 1000 ? f0Hz : 21000;
   const baseQ = pressureTorr < 1e-3 ? 85000 : pressureTorr < 1 ? 24000 : 1200;
   return {
     id: `live-vna-${Math.round(safeF0 * 100)}`,
@@ -447,7 +449,7 @@ export function extractLdvProfiles(scanHistory: readonly Record<string, any>[]):
     });
 }
 
-export function createInitialControlState(primaryFreqHz = 233800): OverdriveControlState {
+export function createInitialControlState(primaryFreqHz = 21000): OverdriveControlState {
   const initialMatch = computeLcMatch({ freqHz: primaryFreqHz, cPiezoNf: 6.0, rLoadOhm: 5.2 });
   return {
     armed: false,
@@ -523,7 +525,7 @@ export function stepOverdriveSimulation(
   const stepDt = clamp(dt, 0.02, 1.0);
   const enabledLines = profile.lines.filter(l => l.enabled && l.weight > 0);
   const primaryLine = enabledLines[0] || profile.lines[0];
-  const primaryFreqHz = primaryLine?.freqHz || profile.baselineFreqHz || 233800;
+  const primaryFreqHz = primaryLine?.freqHz || profile.baselineFreqHz || 21000;
 
   const lc = computeLcMatch({
     freqHz: primaryFreqHz,
@@ -972,7 +974,7 @@ export function generateScpiScript(
   lc: LcMatchResult
 ): string {
   const activeLines = profile.lines.filter(l => l.enabled);
-  const centerHz = activeLines[0]?.freqHz ?? profile.baselineFreqHz ?? 233800;
+  const centerHz = activeLines[0]?.freqHz ?? profile.baselineFreqHz ?? 21000;
   const tonesBlock = activeLines
     .map(l => `    ("${l.label}", ${l.freqHz.toFixed(3)}, ${l.weight.toFixed(2)}, ${l.phaseDeg.toFixed(1)}),`)
     .join('\n');

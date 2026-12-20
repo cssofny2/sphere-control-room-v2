@@ -99,7 +99,7 @@ export const Insights = memo(function Insights({ records, events, operator }: { 
 
       <Card title="Conformity to a specification" note="Pass only if the whole expanded interval is inside the limits; fail only if it is wholly outside; otherwise indeterminate (guard-banded decision rule).">
         <div className="mb-2 flex flex-wrap items-end gap-3 text-xs">
-          <label>Target (Hz)<input aria-label="Target frequency in hertz" inputMode="decimal" value={target} onChange={e => setTarget(e.target.value)} className="mt-1 block w-40 rounded border border-zinc-700 bg-black p-1.5 font-mono text-sky-200" placeholder={budget.rows[0] ? String(Math.round(budget.rows[0].meanHz)) : '230500'} /></label>
+          <label>Target (Hz)<input aria-label="Target frequency in hertz" inputMode="decimal" value={target} onChange={e => setTarget(e.target.value)} className="mt-1 block w-40 rounded border border-zinc-700 bg-black p-1.5 font-mono text-sky-200" placeholder={budget.rows[0] ? String(Math.round(budget.rows[0].meanHz)) : '21000'} /></label>
           <label>± Tolerance (Hz)<input aria-label="Tolerance in hertz" inputMode="decimal" value={tol} onChange={e => setTol(e.target.value)} className="mt-1 block w-28 rounded border border-zinc-700 bg-black p-1.5 font-mono text-sky-200" /></label>
           {conform && <span role="status">✓ {conform.counts.pass} pass · ✗ {conform.counts.fail} fail · ? {conform.counts.indeterminate} indeterminate</span>}
         </div>

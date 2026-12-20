@@ -88,7 +88,7 @@ const LOC_STATE_META: Record<LocationalStateId, { label: string; tone: string; d
 };
 
 const BOM_ITEMS: { cat: Exclude<BomCategory, 'ALL'>; subsystem: string; desc: string; vendor: string; lead: string; cost: string }[] = [
-  { cat: 'TARGET', subsystem: 'Target Matrix', desc: '150 mm OFHC Cu Hollow Sphere (99.99%, 2 mm wall, Qty 2)', vendor: 'Electroforms Inc. · Custom', lead: '6–8 Wks', cost: '$12,500.00' },
+  { cat: 'TARGET', subsystem: 'Target Matrix', desc: '101.6 mm (4 in) OD OFHC Cu hollow sphere (99.99%, 1.5875 mm / 1/16 in wall, Qty 2)', vendor: 'Electroforms Inc. · Custom', lead: '6–8 Wks', cost: '$12,500.00' },
   { cat: 'TARGET', subsystem: 'Actuators & Mount', desc: '12× PZT-8 Discs, Invar-36 Gimbals & 50 µm Fused Silica Fibers', vendor: 'APC / Thorlabs / Swiss Jewel', lead: '2–3 Wks', cost: '$4,000.00' },
   { cat: 'TVAC', subsystem: 'TVAC Chamber', desc: '30 L SS316L TVAC, 300 L/s Turbo Station & Dual Mu-Metal Shield', vendor: 'Kurt J. Lesker / Pfeiffer', lead: '8–10 Wks', cost: '$70,700.00' },
   { cat: 'TVAC', subsystem: 'Ports & Windows', desc: '2× NW40 CF 4-Pin MHV Feedthroughs & 3× AR-Coated 1550 nm Windows', vendor: 'Lesker FT1MH41003 / Accu-Glass', lead: '2–3 Wks', cost: '$6,130.00' },
@@ -125,7 +125,7 @@ export default function OverdriveWorkspace({ state, dispatch, f0 }: Props) {
   });
   const [sim, setSim] = useState<OverdriveSimulationState>(() => createInitialSimulationState(PRESET_PROFILES[0].baseQ));
   const [bomFilter, setBomFilter] = useState<BomCategory>('ALL');
-  const [customFreqInput, setCustomFreqInput] = useState('233812.500');
+  const [customFreqInput, setCustomFreqInput] = useState('21000.000');
   const [customLabelInput, setCustomLabelInput] = useState('Custom Target Harmonic');
 
   const ledgerProfiles = useMemo(() => extractLedgerProfiles(state.experiment?.records || []), [state.experiment?.records]);
@@ -146,11 +146,11 @@ export default function OverdriveWorkspace({ state, dispatch, f0 }: Props) {
     stageXmm: Number(state.stage?.actualX ?? state.stage?.x ?? 0),
     stageYmm: Number(state.stage?.actualY ?? state.stage?.y ?? 0),
     stageZmm: Number(state.stage?.actualZ ?? state.stage?.z ?? 0),
-    vnaCenterHz: Number(f0 || state.vna?.center || 230500),
+    vnaCenterHz: Number(f0 || state.vna?.center || 21000),
   }), [state.facility?.power, state.chamber?.pressure, state.chamber?.temperature, state.chamber?.targetTemp, state.chamber?.faraday, state.chamber?.isolation, state.clock?.locked, state.clock?.holdover, state.ldv?.power, state.ldv?.shutter, state.ldv?.opticalQuality, state.stage?.actualX, state.stage?.x, state.stage?.actualY, state.stage?.y, state.stage?.actualZ, state.stage?.z, f0, state.vna?.center]);
 
   const activeLines = useMemo(() => profile.lines.filter(l => l.enabled), [profile.lines]);
-  const primaryFreqHz = activeLines[0]?.freqHz ?? profile.baselineFreqHz ?? 233800;
+  const primaryFreqHz = activeLines[0]?.freqHz ?? profile.baselineFreqHz ?? 21000;
 
   const lcMatch = useMemo(() => computeLcMatch({
     freqHz: primaryFreqHz,
@@ -439,7 +439,7 @@ export default function OverdriveWorkspace({ state, dispatch, f0 }: Props) {
               </span>
             </div>
             <p className="mt-1 max-w-4xl text-xs leading-relaxed text-zinc-400">
-              Import measured ultra-precise vibrational frequencies from the VNA, 3D SLDV, or Experiment Runs ledger, match the capacitive PZT-8 transducer load to 50 Ω via the L-type LC network, overwhelm the 150 mm OFHC copper sphere with coherent multi-tone energy &amp; orthogonal EM coupling, and observe its simulated locational state (<span className="font-mono text-cyan-300">δΛ</span>), tri-axial 3D SLDV displacement, cavity Q, and thermal response.
+              Import measured ultra-precise vibrational frequencies from the VNA, 3D SLDV, or Experiment Runs ledger, match the capacitive PZT-8 transducer load to 50 Ω via the L-type LC network, overwhelm the 101.6 mm (4 in) OFHC copper sphere with coherent multi-tone energy &amp; orthogonal EM coupling, and observe its simulated locational state (<span className="font-mono text-cyan-300">δΛ</span>), tri-axial 3D SLDV displacement, cavity Q, and thermal response.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1317,7 +1317,7 @@ export default function OverdriveWorkspace({ state, dispatch, f0 }: Props) {
               <div className="flex items-center justify-between font-mono text-[11px] font-bold text-amber-400">
                 <span>TARGET MATRIX</span><Disc className="h-4 w-4" />
               </div>
-              <h3 className="text-sm font-bold text-white">150 mm OFHC Copper Sphere</h3>
+              <h3 className="text-sm font-bold text-white">101.6 mm (4 in) OD OFHC Copper Sphere · 1.5875 mm wall</h3>
               <ul className="space-y-1 font-mono text-[11px] text-zinc-300">
                 <li>• 99.99% Cu (UNS C10100)</li>
                 <li>• Wall: {OFHC_CAVITY_CONSTANTS.wallThicknessMm.toFixed(2)} mm (±5 µm)</li>
