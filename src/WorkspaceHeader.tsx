@@ -5,7 +5,7 @@ import { VERSION_LABEL, VERSION_TITLE } from './siteInfo';
 import { LabClock } from './features/LabClock';
 import { OperatorChip } from './features/OperatorProfile';
 import type { OperatorProfile } from './features/operator';
-import { TWIN_PLATFORM, twinPlatformStatus } from './simulation/twinPlatform';
+import { FROZEN_ITEMS, QUALIFICATION_GATED_ITEMS, TWIN_PLATFORM, twinPlatformStatus } from './simulation/twinPlatform';
 
 type Props = {
   state: any;
@@ -76,7 +76,7 @@ export default function WorkspaceHeader(props: Props) {
           LEVEL 0 · SYNTHETIC EDUCATIONAL · NO REAL INSTRUMENT CONNECTED · PRE-RESULTS
         </span>
         <span role="note" aria-label="Twin controlled measurement platform status, simulated and planned"
-          title={`${TWIN_PLATFORM.rationale} ${TWIN_PLATFORM.status}. Sphere: 4 in (101.6 mm) OD, 1.5875 mm wall, near ~21 kHz estimate, exact frequency open.`}
+          title={`${TWIN_PLATFORM.rationale} ${TWIN_PLATFORM.status}. Frozen: ${FROZEN_ITEMS.join('; ')}. Qualification-gated: ${QUALIFICATION_GATED_ITEMS.join('; ')}. All planned/simulated, not measured.`}
           style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 4, fontSize: 9, fontWeight: 700, letterSpacing: 0.4 }}>
           <span style={{ color: '#7dd3fc', border: '1px solid rgba(125,211,252,.55)', borderRadius: 6, padding: '3px 7px', whiteSpace: 'nowrap' }}>
             TWIN ENCLOSED PLATFORMS ×2 · SIMULATED / PLANNED

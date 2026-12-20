@@ -801,8 +801,8 @@ function tick(state, dt) {
   else {
     const roughFactor = Math.pow(1-.12*(chamber.roughingRpm/100),speed*dt);
     const turboFactor = Math.pow(1-.28*(chamber.turboRpm/100),speed*dt);
-    if(chamber.roughingRpm>1) chamber.pressure=Math.max(chamber.turboRpm>5?1e-6:Math.min(.01,chamber.pressure),chamber.pressure*roughFactor);
-    if(chamber.turboRpm>5 && chamber.pressure<55) chamber.pressure=Math.max(1e-6,chamber.pressure*turboFactor);
+    if(chamber.roughingRpm>1) chamber.pressure=Math.max(chamber.turboRpm>5?7.50061683e-8:Math.min(.01,chamber.pressure),chamber.pressure*roughFactor); // floor = planned 1e-7 mbar target in Torr (simulated, not measured)
+    if(chamber.turboRpm>5 && chamber.pressure<55) chamber.pressure=Math.max(7.50061683e-8,chamber.pressure*turboFactor); // planned 1e-7 mbar target (simulated)
     if(chamber.roughingRpm<=1&&chamber.turboRpm<=1) chamber.pressure=Math.min(760,chamber.pressure*Math.pow(1.02,speed*dt));
   }
   chamber.pressureRate=(chamber.pressure-previousPressure)/Math.max(dt,.001);

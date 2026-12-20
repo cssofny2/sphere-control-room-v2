@@ -12,6 +12,7 @@ import {
   WHITEPAPER_VERSION,
 } from './loc1';
 import { simulatePositionRun, type PositionScenario, type PositionSimulationRun } from './positionSimulation';
+import { FROZEN_ITEMS, PLANNED_SIMULATOR_DEFAULTS, QUALIFICATION_GATED_ITEMS } from '../simulation/twinPlatform';
 
 type Props = {
   state: any;
@@ -60,7 +61,7 @@ export default function ProtocolWorkspace({
   const [delta, setDelta] = useState(5);
   const [contrast, setContrast] = useState(1.2);
   const [placementSe, setPlacementSe] = useState(1.2);
-  const [sampleRate, setSampleRate] = useState(32000);
+  const [sampleRate, setSampleRate] = useState<number>(PLANNED_SIMULATOR_DEFAULTS.daqSampleRateSps); // planned DAQ default 250 kS/s (simulated)
   const [drive, setDrive] = useState(0.4);
   const [rotation90, setRotation90] = useState(false);
   const [rotation180, setRotation180] = useState(false);
@@ -235,21 +236,37 @@ export default function ProtocolWorkspace({
         <div className="grid gap-3 md:grid-cols-4">
           <Metric name="Study status" value="PROPOSAL · SIMULATED" />
           <Metric name="Frozen geometry" value="101.6" unit="mm OD (4 in) · 1.5875 mm wall" />
-          <Metric name="A ↔ B spacing (Sec. 5.3)" value="0.400" unit="m center-to-center" />
+          <Metric name="A ↔ B pilot spacing (planned/simulated)" value={Number(state.protocol?.separationM ?? PLANNED_SIMULATOR_DEFAULTS.abSeparationM).toFixed(3)} unit="m center-to-center · options 0.2 / 0.4 / 0.8 m" />
           <Metric name="Confirmatory design" value="80" unit="placements (10×8, α=0.01)" />
         </div>
         <div className="grid gap-4 xl:grid-cols-2">
           <section className={card}>
             <h2 className="text-sm font-bold">Twin synchronized platforms — concept correction (2026-12-19)</h2>
-            <p className="mt-1 text-[11px] text-zinc-500">Not a table: two identical setups (sphere, hardware, enclosure), each fully enclosed, double Faraday-layered, extremely-high-vacuum and thermally stable, on seismic/vibration damping, with precise servo positioning anywhere programmed. Synchronized exact-time measurements in a logical sequence address moment-to-moment Earth-motion position change. Simulated/planned only, pre-results, $0 raised, no instrument connected. The registered 0.40 m A/B separation below is retained only as a draft sequence parameter pending decision; adopting this concept for a real run requires a protocol amendment first. Budget: the twin design is written in as the design; it is not constrained by the earlier $10k readiness / $50k staged frame ($0 raised). Re-costing happens after design freeze, and staged funding will be revised accordingly.</p>
-            <svg viewBox="0 0 620 145" role="img" aria-label="Twin identical enclosed platforms with synchronized exact-time sequence; draft separation 0.40 metres pending decision" className="mt-3 w-full rounded bg-black/40">
+            <p className="mt-1 text-[11px] text-zinc-500">Not a table: two identical setups (sphere, hardware, enclosure), each fully enclosed, double Faraday-layered, extremely-high-vacuum and thermally stable, on seismic/vibration damping, with precise servo positioning anywhere programmed. Synchronized exact-time measurements in a logical sequence address moment-to-moment Earth-motion position change. Simulated/planned only, pre-results, $0 raised, no instrument connected. A/B pilot default is 0.40 m with 0.2 / 0.8 m pilot options (planned/simulated); adopting this concept for a real run requires a protocol amendment first. Budget: the twin design is written in as the design; it is not constrained by the earlier $10k readiness / $50k staged frame ($0 raised). Re-costing happens after design freeze, and staged funding will be revised accordingly.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Metric name="Vacuum target ×2 (planned)" value="1×10⁻⁷" unit="mbar · simulated, not measured" />
+              <Metric name="Drive (planned)" value="Electrostatic" unit="simulated" />
+              <Metric name="Piezo servo (planned)" value="≤1" unit="µm repeatability target · qualification-gated" />
+              <Metric name="DAQ (planned)" value="250" unit="kS/s · common clock, GPSDO-disciplined" />
+              <Metric name="Sequence (planned)" value="ABBA" unit="synchronized exact-time · simulated" />
+              <Metric name="Thermal gradient" value="HALT" unit="on limit · limit unset, qualification-gated" />
+              <Metric name="SESOI δ" value="UNSET" unit="gated · no confirmatory claim until set" />
+              <Metric name="Budget" value="RE-COST" unit="after design freeze · $0 raised" />
+            </div>
+            <label className="mt-3 block text-[11px] text-zinc-400">A/B pilot separation (planned/simulated; default 0.40 m)
+              <select className={input} aria-label="A/B pilot separation in metres" value={Number(state.protocol?.separationM ?? PLANNED_SIMULATOR_DEFAULTS.abSeparationM)} onChange={event => dispatch({ type: 'PATCH', domain: 'protocol', patch: { separationM: Number(event.target.value) } })}>
+                {PLANNED_SIMULATOR_DEFAULTS.abPilotOptionsM.map(option => <option key={option} value={option}>{option.toFixed(2)} m{option === PLANNED_SIMULATOR_DEFAULTS.abSeparationM ? ' (pilot default)' : ''}</option>)}
+              </select>
+            </label>
+            <p className="mt-2 text-[10px] leading-relaxed text-zinc-500"><strong className="text-sky-200">Frozen:</strong> {FROZEN_ITEMS.join('; ')}. <strong className="text-amber-200">Qualification-gated:</strong> {QUALIFICATION_GATED_ITEMS.join('; ')}. All planned/simulated, not measured; pre-results, $0 raised, no instrument connected.</p>
+            <svg viewBox="0 0 620 145" role="img" aria-label="Twin identical enclosed platforms with synchronized exact-time ABBA sequence; pilot separation selectable 0.2, 0.4 or 0.8 metres, default 0.40" className="mt-3 w-full rounded bg-black/40">
               <line x1="88" y1="76" x2="532" y2="76" stroke="#94a3b8" strokeWidth="8" />
               <line x1="112" y1="106" x2="508" y2="106" stroke="#38bdf8" strokeWidth="1.5" />
               <path d="M112 98v16M508 98v16" stroke="#38bdf8" strokeWidth="2" />
               <g fill="#c47a54" stroke="#f3b79c" strokeWidth="2"><circle cx="112" cy="68" r="8"/><circle cx="508" cy="68" r="8"/></g>
               <text x="112" y="38" fill="#e2e8f0" fontSize="16" textAnchor="middle">A · T / R</text>
               <text x="508" y="38" fill="#e2e8f0" fontSize="16" textAnchor="middle">B · T / R</text>
-              <text x="310" y="100" fill="#7dd3fc" fontSize="14" textAnchor="middle">0.400 m</text>
+              <text x="310" y="100" fill="#7dd3fc" fontSize="14" textAnchor="middle">{Number(state.protocol?.separationM ?? PLANNED_SIMULATOR_DEFAULTS.abSeparationM).toFixed(3)} m (planned)</text>
             </svg>
           </section>
           <section className={card}>
@@ -426,8 +443,8 @@ export default function ProtocolWorkspace({
           </section>
           <section className={card}>
             <h2 className="text-sm font-bold">TOST / SESOI contrast chart (Section 5.3)</h2>
-            <p className="mt-1 text-[10px] text-zinc-500">Confirmatory analysis: two-sided primary test at α = 0.01 plus equivalence testing against ±SESOI. SESOI is frozen only after calibration demonstrates ≥90% power (Section 5.2).</p>
-            <div className="mt-3 grid grid-cols-2 gap-3"><Field title="Contrast Δloc (ppb)" value={contrast} step="0.1" onChange={setContrast} /><Field title="SESOI δ (ppb)" value={delta} min={0.1} step="0.1" disabled={strict} onChange={setDelta} /><Field title="Standard error (ppb)" value={placementSe} min={0.1} step="0.1" onChange={setPlacementSe} /></div>
+            <p className="mt-1 text-[10px] text-zinc-500">Confirmatory δ is UNSET and gated — the δ value below is a hypothetical teaching input only, not a set SESOI. δ is set only after qualification/calibration demonstrates ≥90% power (Section 5.2); no confirmatory claim until then.</p>
+            <div className="mt-3 grid grid-cols-2 gap-3"><Field title="Contrast Δloc (ppb)" value={contrast} step="0.1" onChange={setContrast} /><Field title="Hypothetical δ for teaching chart only — confirmatory δ unset/gated (ppb)" value={delta} min={0.1} step="0.1" disabled={strict} onChange={setDelta} /><Field title="Standard error (ppb)" value={placementSe} min={0.1} step="0.1" onChange={setPlacementSe} /></div>
             <svg viewBox="0 0 500 92" className="mt-3 w-full" role="img" aria-label={`Contrast confidence interval from ${tostLo.toFixed(2)} to ${tostHi.toFixed(2)} ppb and SESOI bounds plus or minus ${delta} ppb`}>
               <rect x="30" y="32" width="440" height="18" fill="#be123c" opacity=".22" /><rect x={Math.max(30, 250 - delta * 22)} y="32" width={Math.min(440, delta * 44)} height="18" fill="#059669" opacity=".45" />
               <line x1="250" y1="16" x2="250" y2="64" stroke="#cbd5e1" /><line x1={Math.max(30, Math.min(470, 250 + contrast * 22 - 1.96 * placementSe * 22))} y1="41" x2={Math.max(30, Math.min(470, 250 + contrast * 22 + 1.96 * placementSe * 22))} y2="41" stroke="#7dd3fc" strokeWidth="5" /><circle cx={Math.max(30, Math.min(470, 250 + contrast * 22))} cy="41" r="5" fill="#e0f2fe" />
@@ -456,10 +473,10 @@ export default function ProtocolWorkspace({
           <section className={card}>
             <h2 className="text-sm font-bold">Nyquist / aliasing fault injector</h2>
             <label className="mt-3 block text-xs text-zinc-300">ADC sample rate
-              <select className={input} value={sampleRate} onChange={event => setSampleRate(Number(event.target.value))}><option value={32000}>32 kS/s</option><option value={96000}>96 kS/s</option><option value={192000}>192 kS/s</option><option value={1000000}>1 MS/s (comparison)</option></select>
+              <select className={input} value={sampleRate} onChange={event => setSampleRate(Number(event.target.value))}><option value={32000}>32 kS/s (aliasing example)</option><option value={96000}>96 kS/s</option><option value={192000}>192 kS/s</option><option value={250000}>250 kS/s (planned DAQ default, common-clock GPSDO)</option><option value={1000000}>1 MS/s (comparison)</option></select>
             </label>
             <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="Signal" value="~21" unit="kHz estimate" /><Metric name="Nyquist" value={(sampleRate / 2000).toFixed(1)} unit="kHz" /><Metric name="Folded alias" value={(aliasedFrequency / 1000).toFixed(1)} unit="kHz" /><Metric name="Failure" value={21000 > sampleRate / 2 ? 'ALIASED' : 'PASS'} /></div>
-            <p className="mt-2 text-[10px] text-amber-200">A 32 kS/s ADC cannot directly resolve a ~21 kHz signal (Nyquist 16 kHz); 96 kS/s and above can. Illustration only.</p>
+            <p className="mt-2 text-[10px] text-amber-200">Planned DAQ default: 250 kS/s on a common GPSDO-disciplined clock (simulated, not measured). A 32 kS/s ADC cannot directly resolve a ~21 kHz signal (Nyquist 16 kHz); select it to see aliasing. Illustration only.</p>
           </section>
           <section className={card}>
             <h2 className="text-sm font-bold">Thermal drift &amp; non-contact excitation (Sections 2.3, 2.6)</h2>
@@ -550,7 +567,7 @@ export default function ProtocolWorkspace({
           </section>
           <section className={card}>
             <h2 className="text-sm font-bold">Automated SESOI power validator (Section 5.2)</h2>
-            <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="SESOI δ" value={delta.toFixed(2)} unit="ppb" /><Metric name="Required ≥ 3.3 × SE" value={(3.3 * placementSe).toFixed(2)} unit="ppb" /></div>
+            <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="Hypothetical δ (teaching only; confirmatory δ unset/gated)" value={delta.toFixed(2)} unit="ppb" /><Metric name="Required ≥ 3.3 × SE" value={(3.3 * placementSe).toFixed(2)} unit="ppb" /></div>
             <p className={`mt-2 text-xs ${powerPass ? 'text-emerald-300' : 'text-amber-300'}`}>{powerPass ? 'Simulation threshold satisfied.' : 'Increase δ or reduce placement SE before simulated run.'} SESOI must be frozen only after calibration demonstrates ≥90% power.</p>
           </section>
         </div>

@@ -33,6 +33,35 @@ Thin hollow copper sphere, **4 in (101.6 mm) OD, 1.5875 mm (1/16 in) wall**,
 expected breathing mode **near ~21 kHz — an estimate; the exact frequency is
 still open** pending modal survey (FEA + measured mode shapes).
 
+## Planned simulator defaults (Mike-approved, 2026-12-19)
+
+All values below are **planned/simulated, not measured**. Pre-results, $0
+raised, no instrument exists or is connected.
+
+| Item | Planned default |
+|---|---|
+| A/B separation | **0.40 m pilot default**; pilot options **0.2 / 0.4 / 0.8 m** |
+| Vacuum (each platform) | **1×10⁻⁷ mbar target** |
+| Drive | **Electrostatic** |
+| Positioning | **Piezo servo, ≤1 µm repeatability target** |
+| DAQ / clock | **250 kS/s, common clock, GPSDO-disciplined** |
+| Sequence | **ABBA**, synchronized exact-time |
+| Thermal | **Halt on thermal-gradient limit** (limit unset) |
+| SESOI δ | **Unset — gated**; no confirmatory claim until set after qualification/power analysis |
+| Budget | **Re-cost after design freeze** (see below) |
+
+### Frozen vs qualification-gated
+
+- **Frozen:** twin identical enclosed platforms (not a table); 4 in
+  (101.6 mm) OD, 1.5875 mm wall thin hollow copper spheres at ~21 kHz
+  estimate; A/B pilot default 0.40 m (0.2 / 0.4 / 0.8 m options); ABBA
+  sequence, electrostatic drive and 250 kS/s common-clock GPSDO DAQ as
+  planned defaults.
+- **Qualification-gated:** exact resonance frequency (modal survey
+  pending); 1×10⁻⁷ mbar vacuum attainment; piezo servo ≤1 µm
+  repeatability; thermal-gradient halt limit; δ (SESOI) — unset; budget
+  re-cost after design freeze. None of these is measured or claimed.
+
 ## Simulator representation
 
 The simulator still has one underlying chamber/stage state; the twin-platform
@@ -40,9 +69,9 @@ indicators (vacuum, double Faraday, damping, thermal, sync clock, sequence)
 are derived from that state and labelled **simulated/planned**. A true
 dual-state model (independent per-platform state, synchronized acquisition
 timestamps, sequence scheduler) is future work and must not be implied by the
-current UI. The LOC-1 protocol workspace retains the registered 0.400 m A/B
-separation as a draft sequence parameter pending decision; adopting the twin
-platform for a real run requires a protocol amendment before any data taking.
+current UI. The LOC-1 protocol workspace defaults to the 0.40 m A/B pilot separation
+(0.2 / 0.4 / 0.8 m options, planned/simulated); adopting the twin platform
+for a real run requires a protocol amendment before any data taking.
 
 ## Budget — re-costing after design freeze
 
