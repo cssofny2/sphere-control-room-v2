@@ -1,0 +1,9 @@
+A good lab day ends the way it began: in order, on the checklist, without drama.
+
+We stop the excitation first — no more pushing the spheres — and let everything come to rest. Stages park in their home positions, so tomorrow starts from a known place, not wherever things happened to stop. The chambers, notice, stay sealed and under vacuum. Opening them “just to peek” would undo the cleanliness and soak we spent chapters earning, and would make the next run start from a different history than its twin. In a real lab, the decision to open a chamber is a planned event with a paper trail, not curiosity with a wrench.
+
+Then the data: raw files archived, checksums — digital fingerprints — recorded, run summary written while memory is fresh. What went well, what looked odd, what we’d change. Future-us, reading that summary before analysing, will be grateful. Present-us, tempted to skip it because it’s late, is exactly who the checklist is for.
+
+Finally, standby: monitors keep watching the room overnight, because a lab’s history doesn’t pause when we leave. A temperature excursion at 3 a.m. is part of tomorrow’s data whether we witnessed it or not — so the loggers witness it for us.
+
+Lab asleep, data safe, twins matched and waiting. One chapter left, and it’s the one I most want you to remember.

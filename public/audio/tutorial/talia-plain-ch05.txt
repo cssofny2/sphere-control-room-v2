@@ -1,0 +1,9 @@
+This is my favourite chapter, because the correct action is: almost nothing, for quite a while, on purpose.
+
+Everything expands when it warms and shrinks when it cools — including copper spheres, chamber walls, cradles, and sensors. A sphere that is still warming up is, very slightly, a sphere that is still changing size. And a changing sphere will change its ringing note, for the most ordinary reason in the world. If we measured during warm-up, we might “discover” nothing more mysterious than the heating system.
+
+So we soak. That’s the real term: thermal soak. We hold the lab at a steady temperature and we wait until every sensor — both chambers, both platforms, the room itself — agrees that things have stopped drifting. Watch the traces: at first they wander like they’re looking for their keys; then, slowly, they flatten and lie on top of each other. Flattening is our signal. Not the clock — the data. A real run would wait however long the traces demand, and the tutorial is time-lapsing again: minutes here, potentially hours there.
+
+Notice we care about differences as much as values. It is not enough that the lab is, say, comfortable. The twins must be at the same temperature as each other, and each chamber must be even from top to bottom, because a warm side and a cool side can bend and stress things unevenly. Twins, matched, settled: that’s the whole game, repeated at every chapter.
+
+When the stability checklist finally ticks itself green, we haven’t measured anything about the big question yet. We’ve done something more important: we’ve removed a dozen boring explanations in advance, so that whatever we see later has fewer places to hide.

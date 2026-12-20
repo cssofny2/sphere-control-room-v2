@@ -1,0 +1,9 @@
+Every good experiment starts boring, and boring is beautiful. Before we touch a sphere, we wake the lab up in the same order, every single time, and we check that it’s telling us the truth about itself.
+
+Watch the checklist on the left. First, power and self-check: the simulator pretends to ask every subsystem, “Are you awake, and are you sane?” Pumps, temperature sensors, position motors, the measurement electronics — each one answers. If anything answered “no” or “maybe,” in a real lab we would stop right there. Here, of course, the software is very well behaved. Real hardware will be less polite, which is exactly why the checklist exists.
+
+Next, sensors. See those numbers settle? Temperature, pressure, vibration, magnetic field. We’re not measuring the spheres yet. We’re measuring the room, the building, the world around the experiment — because later, if the spheres seem to do something odd, the first suspect is always the environment, not new physics. A door slamming, a truck outside, the heating kicking on: boring things, powerful effects.
+
+Then interlocks — the lab’s safety reflexes. Think of them as rules the machine enforces even if a tired human forgets: you can’t open a chamber that’s under vacuum; you can’t run certain equipment in the wrong order. In the simulator these are just logic. In a built lab they would be hard, physical protections.
+
+Finally, the data logger and the clocks. Both platforms must agree on what time it is, down to tiny fractions of a second, because the whole point is comparing the twins fairly. If their clocks disagreed, a real difference and a timing mistake would look exactly alike. So we sync, we log the sync, and only then does that green word appear: READY. Simulated ready, remember — but the habit we’re practising is real.

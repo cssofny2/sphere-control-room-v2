@@ -1,0 +1,9 @@
+Now, position — which is fitting, because position is the whole question.
+
+Each chamber sits on its own platform, and each platform can be moved with extreme precision by motorised stages — servos, the same family of technology that positions things in factories and telescopes, just asked to be very, very careful. In the simulator, watch the crosshairs: we nudge, we measure, we nudge again, until each sphere is exactly where the plan says it should be, and we log those coordinates. “Roughly there” is not a position. A position is numbers, with a record.
+
+Underneath, see those layered platforms? The planned design stacks vibration damping between the building and the chambers, because the ground is never truly still: footsteps, traffic, machinery, even distant weather all shake the world a little. We cannot stop the Earth from trembling, but we can refuse to pass most of that trembling to the spheres — and, again, refuse equally for both twins.
+
+Around each chamber, the planned shielding: layers that block stray electric and magnetic fields — a double Faraday arrangement, in the design language. Think of it as soundproofing, but for electrical noise. Your phone, the building wiring, a passing tram: the electrical world is loud, and our measurement is a whisper. Shielding keeps the whisper audible and, just as important, keeps the two chambers’ electrical environments alike.
+
+A word of honesty about distances. How far apart the twins should sit, and how position should be varied in a real test, is a design decision still being worked through. The simulator shows you a separation so you can learn the controls; do not take that number home as a final design. What is final is the principle: position is set deliberately, measured, logged, and changed only according to plan — never fiddled with mid-run because a graph looked interesting. That discipline is what makes a later “difference” mean anything at all.

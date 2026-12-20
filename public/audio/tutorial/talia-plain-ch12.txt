@@ -1,0 +1,11 @@
+Let’s finish where we started: with the truth, in three piles.
+
+Pile one: what is real now. A question, carefully stated. A design direction: twin identical platforms, damped, shielded, under extremely high vacuum, with precise positioning and synchronised measurement. A frozen sphere geometry — ten-point-six? No: one hundred and one point six millimetres across, one point five eight seven five millimetre walls, thin hollow copper. A simulator — this one — that rehearses procedure, controls, and analysis. And a commitment: standard physics expects no shift, a null result will be published, and planted effects in here are teaching tools, never evidence.
+
+Pile two: what is planned, not built. The physical lab. The chambers, pumps, stages, shielding, sensors — all of it. The modal survey that would tell us the spheres’ true notes, instead of our estimate around twenty-one kilohertz. Qualification testing that would set real vacuum, temperature, and stability targets. None of that exists today, and anyone who tells you otherwise is selling something.
+
+Pile three: what we are not claiming. We are not claiming a discovery. We are not claiming the spheres do anything unusual. We are not claiming sensitivity, precision, or readiness numbers that only hardware could earn. And a word on safety: this simulator can’t hurt anyone, which is one of its charms. A real version would involve vacuum vessels, electrical systems, and stored energy, and would need proper engineering review, procedures, and training before operation. We will not improvise that, and this tour is not a safety manual.
+
+So why spend twenty-nine minutes in a pretend lab? Because the cheapest place to make mistakes is in simulation, the best time to design controls is before data exist, and the most trustworthy experiment is the one whose boring answer would still be published. If we build this for real, you now know exactly what a run should look like — and you’ll be able to hold us to it.
+
+Thank you for coming in. The lab is yours: free-explore, replay any chapter, press “More detail” anywhere, or scrub back to your favourite part. Mine’s the thermal soak. Almost nothing, on purpose, beautifully.

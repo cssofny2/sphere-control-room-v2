@@ -7,5 +7,5 @@ if (/\.workspace-instrument > \.lx-root \{[^}]*flex: 1 1 0%/.test(css)) fail('lx
 if (/workspace-instrument:has\(\.lx-root\) \{[^}]*overflow: hidden/.test(css)) fail('workspace overflow hidden traps Phase 2 tools');
 if (!/\.workspace-instrument > \.lx-root \{[^}]*min-height: 640px/.test(css)) fail('lx-root has no min-height');
 if (!app.includes('active === "ldv"') || !app.includes('<Ldv ') || !app.includes('Phase2SectionTools section="ldv"')) fail('LDV route must render scanner plus Phase 2 tools');
-for (const s of ['chamber','runs','protocol','overdrive']) if (!app.includes(`Phase2SectionTools section="${s === 'chamber' ? 'realistic' : s}"`)) fail(`missing Phase2 tools for ${s}`);
+for (const s of ['chamber','runs','protocol','overdrive']) if (!app.includes(`Phase2SectionTools section="${s === 'chamber' ? 'calculator' : s}"`)) fail(`missing Phase2 tools for ${s}`);
 console.log('ldv-layout ok');

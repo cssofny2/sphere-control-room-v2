@@ -1,0 +1,9 @@
+Air is wonderful stuff, unless you’re trying to listen to a whisper. Air pushes on the sphere, carries sound to it, carries heat to it, and lets every vibration in the room reach it. So we pump the air out of both chambers, and we keep pumping until there’s almost nothing left.
+
+Watch the pressure gauge. It doesn’t fall smoothly like a lift; it falls in steps of ten — scientists call those decades, and the gauge is counting them down. Each decade means ten times less air than before. The animated dots are the air molecules thinning out. Lovely, isn’t it? Also completely made up: real molecules are invisible, and this pump-down that took us seconds would take a real chamber far longer. See the two clocks? Tutorial time, and simulated lab time. We’re time-lapsing, and we’ll always tell you when we do.
+
+Why go to such extremes? Three reasons. First, quiet: with almost no air, sound and vibration have a much harder time reaching the sphere. Second, cleanliness: fewer molecules means fewer things landing on the copper surface and changing it mid-measurement. Third, fairness: both chambers must reach the same emptiness. If one sphere sits in thicker air than its twin, any difference we see might just be weather, indoors, in miniature.
+
+And here’s the honest bit: the exact vacuum a real version of this experiment needs is not settled by this simulator. The planned design calls for extremely high vacuum chambers — that’s the plan, not a built fact — and the real target would be set by testing real hardware. What the simulator teaches is the shape of the process: pump in stages, watch both twins, wait for the curves to flatten, and don’t rush. In vacuum work, patience isn’t a virtue. It’s the method.
+
+Curves flat, chambers quiet. Now we wait for something even less dramatic: temperature.
