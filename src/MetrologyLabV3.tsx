@@ -85,6 +85,8 @@ const Phase2EngineeringTwin = lazy(() => import('./features/Phase2EngineeringTwi
 const Phase2TwinVisual = lazy(() => import('./features/Phase2EngineeringTwin').then(m => ({ default: m.Phase2TwinVisual })));
 const Phase2Fallback = () => <div role="status" className="p-4 text-xs text-zinc-400 min-h-24">Loading Phase 2 tools…</div>;
 import './features/features.css';
+import TourController from './tour/TourController';
+import { TOURS, type ChamberSection, type TourId } from './tour/tourScripts';
 import { ChamberControls, GuardedNumber, PresetBar, clampFinite } from './features/Phase1Panels';
 import { ScopePowerArt, StartupChecklist } from './features/StartupChecklist';
 import { CAM_PRESETS, ChamberViewControls, VIEW_MODES, type CamPreset, type ChamberViewId, type ViewMode } from './features/ChamberViewControls';
@@ -949,6 +951,10 @@ export default function MetrologyLab() {
   // The shell still needs the whole picture (header, alarms, validation); instrument panels subscribe to their own slice.
   const state: any = useLab(s => s);
   const [launchOpen, setLaunchOpen] = useState(() => !savedDifficulty());
+  const [chamberSection, setChamberSection] = useState<ChamberSection>('twin');
+  const [tourCam, setTourCam] = useState<{ cam: string; n: number }>({ cam: 'overview', n: 0 });
+  const [activeTour, setActiveTour] = useState<TourId | null>(null);
+  const [tourResume, setTourResume] = useState<{ tourId: TourId; step: number } | null>(null);
   useEffect(() => { const level = savedDifficulty(); if (level) dispatch({ type: 'SET_UI', patch: { difficulty: level } }); }, []);
   useEffect(() => () => resetLabStores(), []);
   useEffect(() => { try { if (new URLSearchParams(window.location.search).has('labdebug')) (window as any).__dispatch = dispatch; } catch { /* ignore */ } }, [dispatch]);
@@ -1508,6 +1514,25 @@ export default function MetrologyLab() {
   const visibleNavGroups = navGroups.map(group => ({ ...group, items: group.items.filter(([id]) => availableAt(difficulty, id)) })).filter(group => group.items.length);
   const collapsed = navCompact && !navDrawerOpen;
   const navigate = (id: string) => { set("ui", { active: id }); setNavDrawerOpen(false); };
+  const startTour = (id: TourId) => {
+    // Tours visit the chamber, which Beginner cannot open: use Novice explicitly for the tour.
+    if (difficulty === 'Beginner') chooseDifficulty('Novice');
+    try { localStorage.setItem('sphere.labSound', '1'); } catch { /* ignore */ }
+    setLaunchOpen(false); setTourResume(null); setChamberSection(id === 'demo30' ? 'realistic' : 'twin');
+    set("ui", { active: 'chamber' }); setActiveTour(id);
+  };
+  const tourHost = {
+    goToStep: (step: any) => {
+      set("ui", { active: 'chamber' }); setChamberSection(step.section);
+      setTourCam(c => ({ cam: step.cam, n: c.n + 1 }));
+    },
+    snapshot: () => {
+      const before = JSON.parse(JSON.stringify({ model: state.model, facility: { power: state.facility.power } }));
+      return () => { dispatch({ type: 'PATCH', domain: 'model', patch: { ...before.model, hiddenTruth: false } }); };
+    },
+    clearPlanted: () => dispatch({ type: 'PATCH', domain: 'model', patch: { hiddenTruth: false } }),
+    reducedMotion: !!(fx.reduced || fx.hide),
+  };
   const toggleJournal = () => {
     if (focusMode) { setFocusMode(false); setJournalOpen(true); }
     else setJournalOpen(v => !v);
@@ -1529,7 +1554,11 @@ export default function MetrologyLab() {
           <div className="launch-options" role="radiogroup" aria-label="Simulation level">
             {DIFFICULTIES.map(level => <label key={level}><input type="radio" name="launch-difficulty" checked={difficulty === level} autoFocus={level === difficulty} onChange={() => chooseDifficulty(level)} /><span><strong>{level}</strong><small>{difficultyHelp[level]}</small></span></label>)}
           </div>
-          <button type="button" className="chrome-button" onClick={() => { chooseDifficulty(difficulty); setLaunchOpen(false); }}>Start simulation</button>
+          <p><strong>New here?</strong> Take an automatic guided tour with sound and captions. Synthetic simulator, pre-results, nothing built yet.</p>
+          <div className="tour-launch-grid" style={{ marginBottom: 12 }}>
+            {TOURS.map(t => <button key={t.id} type="button" className="tour-launch-card" data-launch-tour={t.id} onClick={() => startTour(t.id)}><strong>{t.label}</strong><span>{t.duration} · automatic walkthrough with audio explanations{t.id === 'brief' || t.id === 'detailed' ? ' in plain English' : ''}</span></button>)}
+          </div>
+          <button type="button" className="chrome-button" onClick={() => { chooseDifficulty(difficulty); setLaunchOpen(false); }}>Start simulation — explore myself</button>
         </div>
       </div>}
       <aside
@@ -1540,6 +1569,8 @@ export default function MetrologyLab() {
       >
         Conceptual rendering of a proposed S.P.H.E.R.E. facility. Not a photograph of existing equipment. Instrument appearance is approximate, and equipment selections are provisional. Copper artifact not to scale.
       </aside>
+      {activeTour && <TourController tourId={activeTour} host={tourHost} onClose={(resume) => { setActiveTour(null); setTourResume(resume && resume.step > 0 ? resume : null); }} />}
+      {!activeTour && tourResume && <button type="button" className="tour-resume" onClick={() => startTour(tourResume.tourId)}>Resume tour</button>}
       {shortcutsOpen && <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />}
       <WorkspaceHeader state={state} navOptions={visibleNavGroups.flatMap(group => group.items.map(([id, label]) => ({ id, label })))} focus={focusMode} fullscreen={fullscreen} journalOpen={journalOpen && !focusMode} alarms={unresolved}
         onNavigate={navigate} onNavigation={toggleNavigation} onJournal={toggleJournal} onFocus={() => { setFocusMode(v => !v); setNavDrawerOpen(false); }} onFullscreen={toggleFullscreen}
@@ -1713,7 +1744,7 @@ export default function MetrologyLab() {
           {!availableAt(difficulty, active) ? <div role="status" className="rounded border border-amber-700 p-3 text-sm">This workspace is not available at the {difficulty} level. Choose a higher level or return to the console.</div> : <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading workspace…</div>}>
           {active === "dashboard" && (difficulty === "Beginner" ? <div className="space-y-4"><div className="beginner-card"><h1>Welcome to the simulator</h1><p>This is a simulation, not physical laboratory equipment. Use the Power button above to start, then open a guided learning path or ask the Copilot for help.</p><div><button className="chrome-button" onClick={() => navigate("learn")}>Open learning paths</button> <button className="chrome-button" onClick={() => navigate("copilot")}>Open Copilot</button></div><p>Change the simulation level above when you are ready for more instruments.</p></div><LatestChangesCard onOpenChangelog={() => navigate("changelog")} /></div> : <><PageAlert k="facility" name="Facility" onGo={navigate} /><Dashboard state={state} dispatch={dispatch} f0={f0} validationResult={validationResult} sweep={performSweep} HelpInfo={HelpInfo} onSaveOperator={saveProfile} onOpenChangelog={() => navigate("changelog")} /></>)}
           {active === "overview" && <LabOverview state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS, resolveHelp }} />}
-          {active === "chamber" && <><PageAlert k={["chamber", "pumps", "stage"]} name="Chamber & stage" onGo={navigate} /><Chamber state={state} dispatch={dispatch} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2TwinVisual /><Phase2SectionTools section="realistic" /><Phase2EngineeringTwin /></Suspense></>}
+          {active === "chamber" && <><PageAlert k={["chamber", "pumps", "stage"]} name="Chamber & stage" onGo={navigate} /><Chamber state={state} dispatch={dispatch} HelpInfo={HelpInfo} section={chamberSection} setSection={setChamberSection} tourCam={tourCam} startTour={startTour} /></>}
           {active === "spatial" && <><PageAlert k="spatial" name="Data quality" onGo={navigate} /><SpatialField state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
           {active === "vna" && <><PageAlert k="vna" name="VNA" onGo={navigate} /><Vna sweep={stableSweep} HelpInfo={HelpInfo} /></>}
           {active === "ldv" && <><Ldv state={state} dispatch={dispatch} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="ldv" /></Suspense></>}
@@ -3596,7 +3627,7 @@ function DetachedTwin({ children, origin }: { children: React.ReactNode; origin:
     </> : children}
   </>;
 }
-function Chamber({ state, dispatch, HelpInfo }) {
+function Chamber({ state, dispatch, HelpInfo, section = 'twin', setSection, tourCam, startTour }: any) {
   const scene3dReady = useAfterFirstPaint();
   // Engineering model is the default; the realistic lab is a fun, lifelike view of the same live data.
   const [sceneView, setSceneView] = useState<ChamberViewId>("engineering");
@@ -3615,6 +3646,17 @@ function Chamber({ state, dispatch, HelpInfo }) {
   };
   const resetEngineering = () => setVs(v => ({ ...v, engineering: { cam: "overview", mode: "standard", cmd: {}, n: v.engineering.n } }));
   const command = { ...cur.cmd, n: cur.n };
+  useEffect(() => {
+    const view = section === 'realistic' ? 'lab' : section === 'schematic' ? 'schematic' : 'engineering';
+    if (view !== sceneView) switchView(view as ChamberViewId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section]);
+  useEffect(() => {
+    if (!tourCam?.n) return;
+    const preset = CAM_PRESETS.find(x => x.id === tourCam.cam);
+    if (preset) chooseCam(preset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourCam?.n]);
   useEffect(() => { installLabSelectionSync(); }, []);
   const labStateRef = useRef(state); labStateRef.current = state;
   const set = (domain, patch) => dispatch({ type: "PATCH", domain, patch });
@@ -3636,15 +3678,34 @@ function Chamber({ state, dispatch, HelpInfo }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold flex items-center">Legacy Environmental Training View <HelpInfo termKey="chamber" /></h1>
-        <p className="mt-1 text-sm text-zinc-400">Simulated twin-platform training view. The planned concept is two identical enclosed double-Faraday vacuum platforms with servo positioning and synchronized exact-time sequence; see the Protocol Workspace. No physical facility state is represented.</p>
+        <h1 className="text-xl font-bold flex items-center">Twin Enclosed Platforms (simulated) <HelpInfo termKey="chamber" /></h1>
+        <p className="mt-1 text-sm text-zinc-400">Planned twin identical enclosed double-Faraday vacuum platforms with servo positioning and synchronized measurements. Synthetic simulator, pre-results; no physical facility is represented. Pick a section — only that workspace loads.</p>
       </div>
 
       <div className="rounded-lg border border-amber-700/50 bg-amber-950/20 p-3 text-xs text-amber-100">
         Twin-platform baseline (planned): extremely high vacuum, thermal stability, double Faraday layers, seismic damping. Simulated only; no physical facility state is represented.
       </div>
 
-      <div className="grid gap-4">
+      <div className="chamber-sections" role="tablist" aria-label="Chamber sections" data-chamber-sections>
+        {([['twin','Twin workstation'],['realistic','Realistic lab'],['schematic','Schematic'],['controls','Controls & status'],['calculator','Calculator & analysis'],['tours','Tours']] as [ChamberSection,string][]).map(([id,label]) =>
+          <button key={id} type="button" role="tab" aria-selected={section === id} data-chamber-section={id} onClick={() => setSection?.(id)}>{label}</button>)}
+      </div>
+
+      {section === 'tours' && (
+        <div className="space-y-3" data-chamber-tours>
+          <p className="text-sm text-zinc-300">Automatic guided tours with audio explanations and captions. Plain-English versions assume no science background; the scientific version goes start to finish with the full method. Fun, honest, and synthetic throughout.</p>
+          <div className="tour-launch-grid">
+            {TOURS.map(t => <button key={t.id} type="button" className="tour-launch-card" data-start-tour={t.id} onClick={() => startTour?.(t.id)}><strong>{t.label}</strong><span>{t.duration} · {t.steps.length} steps · automatic walkthrough, pause/skip/exit any time</span></button>)}
+          </div>
+        </div>
+      )}
+
+      {section === 'calculator' && (
+        <Suspense fallback={<Phase2Fallback />}><Phase2TwinVisual /><Phase2SectionTools section="realistic" /><Phase2EngineeringTwin /></Suspense>
+      )}
+
+      {(section === 'twin' || section === 'realistic' || section === 'schematic') && (
+      <div className="grid gap-4 chamber-workstation">
         <div className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 p-3 shadow-2xl">
           <div className="text-xs font-bold uppercase text-zinc-300 border-b border-zinc-800 pb-2 mb-3 flex items-center justify-between">
             <span className="flex items-center">Conceptual Thermal Enclosure (Legacy View) <HelpInfo termKey="chamber" /></span>
@@ -3653,7 +3714,7 @@ function Chamber({ state, dispatch, HelpInfo }) {
 
           <div className="mb-2 flex flex-wrap items-center gap-2" role="group" aria-label="Chamber view">
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">View</span>
-            {([["engineering", "Engineering model", ""], ["schematic", "Engineering schematic", ""], ["lab", "Realistic lab", "FUN"]] as [ChamberViewId, string, string][]).map(([k, l, tag]) => <button key={k} type="button" aria-label={l} aria-pressed={sceneView === k} onClick={() => switchView(k)} className={`rounded border px-3 py-1.5 text-xs font-semibold ${sceneView === k ? "border-sky-500 bg-sky-950/40 text-sky-100" : "border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"}`}>{l}{tag && <span className="cv-fun" aria-hidden="true">{tag}</span>}</button>)}
+            {([["engineering", "Engineering model", ""], ["schematic", "Engineering schematic", ""], ["lab", "Realistic lab", "FUN"]] as [ChamberViewId, string, string][]).map(([k, l, tag]) => <button key={k} type="button" aria-label={l} aria-pressed={sceneView === k} onClick={() => { switchView(k); setSection?.(k === 'lab' ? 'realistic' : k === 'schematic' ? 'schematic' : 'twin'); }} className={`rounded border px-3 py-1.5 text-xs font-semibold ${sceneView === k ? "border-sky-500 bg-sky-950/40 text-sky-100" : "border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"}`}>{l}{tag && <span className="cv-fun" aria-hidden="true">{tag}</span>}</button>)}
           </div>
           <p className="cv-view-note" data-view-note>
             {sceneView === "engineering" && <><b>Engineering model</b> (default): the working 3D model of the lab. Click any part to inspect it, hide or isolate assemblies, and follow the measurement chain. Drawn live from the simulator; sizes are plausible approximations.</>}
@@ -3670,7 +3731,7 @@ function Chamber({ state, dispatch, HelpInfo }) {
           ))}
           {sceneView === "schematic" && (
             <Suspense fallback={<div className="grid h-[320px] place-items-center rounded-lg border border-zinc-800 bg-zinc-950 text-xs text-zinc-400">Loading the engineering schematic…</div>}>
-              <Schematic state={state} dispatch={dispatch} reduced={FX.reduced || FX.hide} onHelp={(k) => dispatch({ type: "PATCH", domain: "ui", patch: { helpModal: resolveHelp(k) } })} onShowInLab={() => switchView("lab")} />
+              <Schematic state={state} dispatch={dispatch} reduced={FX.reduced || FX.hide} onHelp={(k) => dispatch({ type: "PATCH", domain: "ui", patch: { helpModal: resolveHelp(k) } })} onShowInLab={() => { switchView("lab"); setSection?.('realistic'); }} />
             </Suspense>
           )}
           {sceneView === "engineering" && (
@@ -3690,7 +3751,11 @@ function Chamber({ state, dispatch, HelpInfo }) {
           </div>
         </div>
 
-        <div className="space-y-4">
+      </div>
+      )}
+
+      {section === 'controls' && (
+        <div className="space-y-4" data-chamber-controls>
           <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 shadow-2xl space-y-3">
             <div className="text-xs font-bold uppercase text-zinc-300 border-b border-zinc-800 pb-2 flex items-center justify-between">
               <span>Thermal Enclosure Training Model</span> <HelpInfo termKey="thermostat" />
@@ -3708,7 +3773,7 @@ function Chamber({ state, dispatch, HelpInfo }) {
           <PumpLifecyclePanel state={state} />
           <StageMotionPanel state={state} />
         </div>
-      </div>
+      )}
     </div>
   );
 }

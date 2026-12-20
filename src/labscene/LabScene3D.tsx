@@ -26,7 +26,7 @@ import { toast } from '../features/toast';
 
 type Say = { text: string; focus: Focus; mood: Mood; kind: string };
 
-type Props = { stateRef: React.MutableRefObject<any>; origin?: 'SYNTHETIC' | 'IMPORTED' | 'LIVE QUALIFIED'; reduced?: boolean; onHelp?: (key: string) => void; dispatch?: (action: any) => void; helpersRef?: React.MutableRefObject<Ctx['helpers'] | undefined>; command?: { cam?: string; mode?: string; n: number } };
+type Props = { stateRef: React.MutableRefObject<any>; origin?: 'SYNTHETIC' | 'IMPORTED' | 'LIVE QUALIFIED'; reduced?: boolean; onHelp?: (key: string) => void; dispatch?: (action: any) => void; helpersRef?: React.MutableRefObject<Ctx['helpers'] | undefined>; command?: { cam?: string; mode?: string; n: number }; initialSound?: boolean };
 type CamPreset = { pos: [number, number, number]; target: [number, number, number]; fov?: number };
 const PRESETS: Record<string, CamPreset> = {
   overview: { pos: [3.3, 3.1, 4.4], target: [-0.1, 0.95, -0.2] },
@@ -79,7 +79,7 @@ function loadSettings(): Settings {
 }
 const urlParam = (k: string) => { try { return new URLSearchParams(window.location.search).get(k); } catch { return null; } };
 
-function LabScene3D({ stateRef, origin = 'SYNTHETIC', reduced = false, onHelp, dispatch, helpersRef, command }: Props) {
+function LabScene3D({ stateRef, origin = 'SYNTHETIC', reduced = false, onHelp, dispatch, helpersRef, command, initialSound }: Props) {
   const dispatchRef = useRef(dispatch); dispatchRef.current = dispatch;
   const helpersRefLocal = useRef<Ctx['helpers'] | undefined>(undefined); const helpers = helpersRef || helpersRefLocal;
   const wrap = useRef<HTMLDivElement>(null);
@@ -92,7 +92,8 @@ function LabScene3D({ stateRef, origin = 'SYNTHETIC', reduced = false, onHelp, d
   const [cutaway, setCutaway] = useState(true);
   const [showSci, setShowSci] = useState(true);
   const [follow, setFollow] = useState(false);
-  const [sound, setSound] = useState(false);
+  const [sound, setSound] = useState(() => { if (initialSound !== undefined) return initialSound; try { return localStorage.getItem('sphere.labSound') !== '0'; } catch { return true; } });
+  const [soundBlocked, setSoundBlocked] = useState(false);
   const [photo, setPhoto] = useState(false);
   const [qualitySel, setQualitySel] = useState<QualitySel>(() => { const f = urlParam('labq'); return f === 'high' || f === 'low' ? f : 'auto'; });
   const [effQuality, setEffQuality] = useState<Quality>('high');
@@ -290,6 +291,13 @@ function LabScene3D({ stateRef, origin = 'SYNTHETIC', reduced = false, onHelp, d
     tick(); const id = window.setInterval(tick, 1000); return () => window.clearInterval(id);
   }, [camView]);
   const soundRef = useRef(false); soundRef.current = sound;
+  useEffect(() => {
+    try { localStorage.setItem('sphere.labSound', sound ? '1' : '0'); } catch { /* ignore */ }
+    if (!sound) { setSoundBlocked(false); return; }
+    const f = api.current.foley; f?.unlock();
+    const t = window.setTimeout(() => setSoundBlocked(!!f && f.context?.state !== 'running'), 350);
+    return () => window.clearTimeout(t);
+  }, [sound, sysReady]);
 
   useEffect(() => { api.current.lab?.setCutaway(cutaway); }, [cutaway]);
   // Camera preset / viewing mode chosen in the Chamber page's view controls.
@@ -370,6 +378,11 @@ function LabScene3D({ stateRef, origin = 'SYNTHETIC', reduced = false, onHelp, d
           </div>
         )}
         {camView !== null && <CctvOverlay view={camView} clock={clockTxt} labels={api.current.lab?.cameras ?? []} onExit={() => api.current.setCamView?.(null)} />}
+        {!photo && sound && soundBlocked && (
+          <button type="button" className="ls-start-sound" data-start-sound onClick={() => { api.current.foley?.unlock(); window.setTimeout(() => setSoundBlocked(api.current.foley?.context?.state !== 'running'), 200); }}>
+            🔊 Start with sound
+          </button>
+        )}
         {!photo && consentOpen && <CallConsent onStart={startCall} onCancel={() => setConsentOpen(false)} />}
         {!photo && sysReady && <TaskChip sys={sysReady} />}
         {!photo && sysReady && <IncomingCall sys={sysReady} />}
