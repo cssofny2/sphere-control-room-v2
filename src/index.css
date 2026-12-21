@@ -357,7 +357,7 @@ html.disp-high-contrast .latest-changes-row { border-color: #a1a1aa; }
 .workspace-brand { min-width: 0; flex: 1 1 auto; overflow: hidden; }
 .workspace-actions { flex: 0 0 auto; }
 .header-truth-pill { display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; visibility: visible; }
-.header-twin-chips { min-width: 0; overflow: hidden; max-height: 44px; }
+.header-twin-chips { min-width: 0; flex-wrap: nowrap !important; overflow: visible; } .header-twin-chips > span { flex-shrink: 0; } .workspace-view-select { flex-shrink: 1; }
 .workspace-nav button > span { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 @media (max-width: 1599px) { .header-twin-chips { display: none !important; } }
 @media (max-width: 1279px) { .workspace-logo span { display: none; } }

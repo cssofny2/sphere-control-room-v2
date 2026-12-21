@@ -77,14 +77,14 @@ export default function WorkspaceHeader(props: Props) {
         </span>
         <span role="note" aria-label="Twin controlled measurement platform status, simulated and planned"
           title={`${TWIN_PLATFORM.rationale} ${TWIN_PLATFORM.status}. Frozen: ${FROZEN_ITEMS.join('; ')}. Qualification-gated: ${QUALIFICATION_GATED_ITEMS.join('; ')}. All planned/simulated, not measured.`}
-          className="header-twin-chips" style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 4, fontSize: 9, fontWeight: 700, letterSpacing: 0.4 }}>
+          className="header-twin-chips" style={{ display: 'inline-flex', flexWrap: 'nowrap', gap: 4, fontSize: 9, fontWeight: 700, letterSpacing: 0.4 }}>
           <span style={{ color: '#7dd3fc', border: '1px solid rgba(125,211,252,.55)', borderRadius: 6, padding: '3px 7px', whiteSpace: 'nowrap' }}>
-            TWIN ENCLOSED PLATFORMS ×2 · SIMULATED / PLANNED
+            TWIN ×2 · SIM/PLANNED
           </span>
           {twinPlatformStatus(props.state).slice(1).map(item => (
             <span key={item.id} title={`${item.label}: ${item.value}`}
               style={{ color: item.ok ? '#86efac' : '#fdba74', border: `1px solid ${item.ok ? 'rgba(134,239,172,.45)' : 'rgba(253,186,116,.55)'}`, borderRadius: 6, padding: '3px 6px', whiteSpace: 'nowrap' }}>
-              {item.label}: {item.ok ? 'OK' : 'CHECK'} (sim)
+              {item.label.replace(' ×2','').replace('Double ','').replace('Seismic ','').replace(' clock','')}: {item.ok ? 'OK' : 'CHECK'}
             </span>
           ))}
         </span>
