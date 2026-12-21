@@ -2,6 +2,12 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## [Unreleased]
+
+### Added
+
+- Simplified mobile view (<768 px): workstation notice, plain-English summary, twin-platform status, run/pause + scenario, simplified frequency/Δ ppb readout; full simulator on demand. Desktop unchanged.
+
 ## [2.6.3] - 2026-12-20
 
 - **2026-12-20** — Whitepaper identity updated to v2.3.1 (DOI 10.5281/zenodo.25469288) in exports, UI, citation metadata and Dr. Wire knowledge; export schema is now SPHERE-WP-v2.3.1-export.
