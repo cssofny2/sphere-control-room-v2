@@ -5,7 +5,12 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 ## [2.6.1] - 2026-12-20
 
 ### Fixed
-- **2026-12-20** — Browser-matrix bugs B1-B7: header chips collapse before overflow, nav labels wrap; twin 3D dark scene with environment lighting, auto-framed, two enclosed platforms; readiness gating disables sweep/run with reasons, fault-clear acknowledges linked alarms, Start-fresh scope labelled; invalid routes redirect with notice, command palette lists all workspaces with Esc/arrow/Enter; thermal settling rate/labels, analytics >1 kHz outlier warning, sweep-time label; oscilloscope brand unified, clock/LDV off-state displays blanked; Problems-only contrast, muted text raised. Synthetic simulator, pre-results, planned not built.
+- **2026-12-20** — B1 header overflow: twin-status chips collapse below 1600px, truth pill truncates/hides, nav labels wrap instead of clipping.
+- **2026-12-20** — B2 twin 3D: dark scene background, environment lighting for metals, auto-framed iso/stage cameras, two enclosed platforms with damped bases.
+- **2026-12-20** — B3 gating: sweep/run disabled until validation passes with blocker reasons; fault-clear acknowledges linked alarms; Start-fresh scope labelled.
+- **2026-12-20** — B4 routing/search: invalid hash redirects to Overview with notice; command palette lists all 21 workspaces, Esc closes, arrows/Enter select.
+- **2026-12-20** — B5 data plausibility: thermal settling rate and drift labels corrected; analytics warns on >1 kHz mean differences; sweep-time label honest about acceleration.
+- **2026-12-20** — B6/B7 identity/contrast: oscilloscope brand unified to Teledyne LeCroy; clock/LDV off-state displays blanked; Problems-only dimming keeps text readable, muted text raised. Synthetic simulator, pre-results, planned not built.
 
 ## [2.6.0] - 2026-12-20
 
