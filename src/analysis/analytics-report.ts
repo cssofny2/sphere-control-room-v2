@@ -42,7 +42,7 @@ export function makeAnalyticsReport(datasets: readonly Dataset[], telemetry: rea
   const base = summaries[0];
   if (base?.meanHz !== null && base?.meanHz !== undefined) {
     for (const s of summaries.slice(1)) {
-      if (s.meanHz !== null) lines.push(`${s.id} versus ${base.id}: mean difference ${(s.meanHz - base.meanHz).toFixed(3)} Hz. This is descriptive, not a significance test.`);
+      if (s.meanHz !== null) { const d = s.meanHz - base.meanHz; lines.push(`${s.id} versus ${base.id}: mean difference ${d.toFixed(3)} Hz. This is descriptive, not a significance test.${Math.abs(d) > 1000 ? " WARNING: difference exceeds 1 kHz — likely different mode/band or outlier/contaminated dataset; do not compare directly." : ""}`); }
     }
   }
   const temps = telemetry.map(s => s.temperatureC).filter(Number.isFinite);

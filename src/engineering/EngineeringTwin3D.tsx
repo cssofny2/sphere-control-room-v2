@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { pointMarkers, type MarkerRecord } from '../features/pointMarkers';
 import { findObstructions, geometryFor, PLATFORM_IDS, platformTargets, positionOf, type TwinPart } from './twinScene';
 
@@ -20,19 +21,19 @@ type SceneApi = {
 };
 type Entry = { part: TwinPart; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>; signature: string; opacity: number };
 const GROUPS: Record<string, string> = {
-  table: 'Damped measurement platform (planned)', chamber: 'Twin enclosed vacuum chambers (planned)', sphere: 'Identical copper spheres ×2',
-  ldv: 'LDV heads', rf: 'RF fixture', pumps: 'Vacuum system ×2 (simulated/planned)', rack: 'Instrument rack', probes: 'Environmental probes',
+  table: 'Twin damped platforms (planned)', chamber: 'Twin enclosed vacuum chambers (planned)', sphere: 'Copper artifacts ×4 (T/R + spare/dummy)',
+  ldv: 'LDV heads', rf: 'RF fixture', pumps: 'Vacuum pumps — roughing + turbo (simulated/planned)', rack: 'Instrument rack', probes: 'Environmental probes',
 };
 const EXPLODED: Record<string, number[]> = {
   table: [0, 0, -250], chamber: [0, 0, 350], sphere: [0, 0, 800], ldv: [0, 0, 900],
   rf: [450, 0, 550], pumps: [-500, 0, 0], rack: [600, 0, 0], probes: [0, 350, 500],
 };
 const PRESETS: Record<string, { position: number[]; target: number[] }> = {
-  iso: { position: [4.1, 3.2, 4.8], target: [0.2, 1, 0] },
+  iso: { position: [2.7, 2.1, 3.1], target: [0, 0.95, 0] },
   front: { position: [0, 1.4, 6], target: [0, 1, 0] },
   top: { position: [0.01, 6, 0.1], target: [0, 0.9, 0] },
   interior: { position: [0.7, 1.25, 1], target: [0, 0.95, 0] },
-  stage: { position: [0.65, 1.25, 0.8], target: [0, 0.8546, 0] },
+  stage: { position: [0.48, 1.08, 0.58], target: [0, 0.88, 0] },
   optical: { position: [1.2, 2.2, 1.2], target: [0, 1.3, 0] },
   rf: { position: [1.5, 1.5, 1.4], target: [0.25, 1.1, 0] },
   vacuum: { position: [-2, 1.6, 1.6], target: [-0.6, 0.9, 0] },
@@ -43,9 +44,9 @@ function makeMaterial(part: TwinPart) {
   const copper = part.g === 'sphere' && part.k === 'sph';
   return new THREE.MeshStandardMaterial({
     color: copper ? '#c97859' : part.col,
-    metalness: copper ? 0.95 : part.mt === 'rubber' ? 0 : 0.55,
-    roughness: copper ? 0.22 : part.mt === 'rubber' ? 0.85 : 0.45,
-    side: THREE.DoubleSide,
+    metalness: copper ? 0.9 : part.mt === 'rubber' || part.mt === 'glass' || part.mt === 'emit' ? 0 : part.mt === 'steel' ? 0.85 : 0.2,
+    roughness: copper ? 0.28 : part.mt === 'rubber' ? 0.85 : part.mt === 'glass' ? 0.08 : 0.5,
+    side: part.wall === 'ch' ? THREE.DoubleSide : THREE.FrontSide,
   });
 }
 
@@ -82,12 +83,16 @@ export default function EngineeringTwin3D({ parts, records, command, dispatch, o
     canvas.setAttribute('aria-label', 'Conceptual engineering model. Drag to orbit, scroll to zoom, use arrow keys to pan, and click a component to inspect it.');
     host.appendChild(canvas);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#edf3f7');
+    scene.background = new THREE.Color('#0b1622');
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex; scene.environmentIntensity = 0.75;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     scene.add(new THREE.HemisphereLight(0xffffff, 0x8898a6, 2.1));
     const light = new THREE.DirectionalLight(0xffffff, 2.5);
     light.position.set(3, 6, 4);
     scene.add(light);
-    const grid = new THREE.GridHelper(8, 32, 0x9caebd, 0xc3d0db);
+    const grid = new THREE.GridHelper(8, 32, 0x2c4a63, 0x1a2f42);
     grid.position.y = -0.015;
     scene.add(grid);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 50);
@@ -103,8 +108,8 @@ export default function EngineeringTwin3D({ parts, records, command, dispatch, o
     let focusedView = false;
     let down: { x: number; y: number } | null = null;
     const markerGeometry = new THREE.SphereGeometry(0.009, 10, 8);
-    const goodMaterial = new THREE.MeshBasicMaterial({ color: '#059669' });
-    const badMaterial = new THREE.MeshBasicMaterial({ color: '#d97706' });
+    const goodMaterial = new THREE.MeshBasicMaterial({ color: '#34d399' });
+    const badMaterial = new THREE.MeshBasicMaterial({ color: '#fbbf24' });
     const good = new THREE.InstancedMesh(markerGeometry, goodMaterial, 200);
     const bad = new THREE.InstancedMesh(markerGeometry, badMaterial, 200);
     good.count = bad.count = 0;
@@ -236,7 +241,7 @@ export default function EngineeringTwin3D({ parts, records, command, dispatch, o
       grid.geometry.dispose();
       const gridMaterial = grid.material;
       (Array.isArray(gridMaterial) ? gridMaterial : [gridMaterial]).forEach(material => material.dispose());
-      renderer.dispose();
+      envTex.dispose(); pmrem.dispose(); renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
       apiRef.current = null;

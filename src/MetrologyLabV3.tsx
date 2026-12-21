@@ -32,7 +32,7 @@ import { fromTorr, fmtTemperature, getUnits } from './features/units';
 import { useUnits } from './features/useUnits';
 import { TemplatePicker } from './simulation/TemplatePicker';
 import { installDisplaySettings } from './features/displaySettings';
-import { hashForPage, isEmbed, pageFromHash, shareUrl } from './features/route';
+import { hashForPage, isEmbed, pageFromHash, shareUrl, PAGE_IDS, PAGE_LABELS } from './features/route';
 import { installModalA11y } from './features/modalA11y';
 import { Announcer } from './features/Announcer';
 import { coverage as spatialCoverage } from './spatial/field';
@@ -323,7 +323,7 @@ function getMeasurementValidation(state) {
     {
       rule: "Thermal stability",
       status: tempPass ? "Pass" : tempDiff < 0.1 ? "Warning" : "Fail",
-      details: tempPass ? "Setpoint drift < 0.03°C" : `Drift is ${(tempDiff * 5).toFixed(2)} °C/min`
+      details: tempPass ? "Within 0.03°C of setpoint" : `${tempDiff.toFixed(3)} °C from setpoint (settling)`
     },
     {
       rule: "Faraday shielding",
@@ -742,9 +742,9 @@ function reducer(state, action) {
       const next = { ...state, failures: { ...state.failures, [action.key]: action.value } };
       if (action.silent) return next;
       const withEv = addEvent(next, `Fault ${action.value ? "INJECTED" : "CLEARED"}: ${label}`, action.value ? "warning" : "info", "FAULT");
-      return action.value ? addAlarm(withEv, `Fault simulator: ${label} active.`, "warning") : withEv;
+      return action.value ? addAlarm(withEv, `Fault simulator: ${label} active.`, "warning") : { ...withEv, alarms: withEv.alarms.map(a => a.text === `Fault simulator: ${label} active.` ? { ...a, acknowledged: true } : a) };
     }
-    case "CLEAR_FAILURES": return addEvent({ ...state, failures: { ...initialState.failures }, faultDrill: initialState.faultDrill }, "All simulated faults cleared.", "info", "FAULT");
+    case "CLEAR_FAILURES": return addEvent({ ...state, failures: { ...initialState.failures }, faultDrill: initialState.faultDrill, alarms: state.alarms.map(a => /fault simulator/i.test(a.text||"") ? { ...a, acknowledged: true } : a) }, "All simulated faults cleared; linked fault alarms acknowledged.", "info", "FAULT");
     case "START_FAULT_DRILL": {
       const keys = Object.keys(FAULT_CATALOG);
       const hiddenKey = keys[Math.floor(Math.random() * keys.length)];
@@ -792,7 +792,7 @@ function tick(state, dt) {
   const speed = state.facility.speed;
   const elapsed = state.facility.simulationTime + dt * speed;
   const chamber = { ...state.chamber };
-  chamber.temperature += (chamber.thermostat ? chamber.targetTemp - chamber.temperature : AMBIENT_C - chamber.temperature) * (chamber.thermostat ? .10 : .035) * speed * dt;
+  chamber.temperature += (chamber.thermostat ? chamber.targetTemp - chamber.temperature : AMBIENT_C - chamber.temperature) * (chamber.thermostat ? .012 : .004) * speed * dt;
   const previousPressure = chamber.pressure, pumpDt = Math.min(.1,dt) * Math.min(6,Math.max(1,Math.sqrt(speed)));
   const roughTarget = chamber.roughing && !chamber.vent && !chamber.doorOpen ? 100 : 0;
   const turboAllowed = chamber.turbo && !chamber.vent && !chamber.doorOpen && chamber.pressure <= 50;
@@ -1126,7 +1126,7 @@ export default function MetrologyLab() {
   // Deep links: the address bar follows the page (#/vna), and opening or editing a #/page link switches to it.
   const activePage = state.ui.active;
   useEffect(() => {
-    const apply = () => { const p = pageFromHash(window.location.hash); if (p) dispatch({ type: "SET_UI", patch: { active: p } }); };
+    const apply = () => { const p = pageFromHash(window.location.hash); if (p) dispatch({ type: "SET_UI", patch: { active: p } }); else if (window.location.hash && window.location.hash !== "#/" ) { toast(`Unknown page "${window.location.hash}" — showing Lab Overview.`, "warn"); dispatch({ type: "SET_UI", patch: { active: "overview" } }); } };
     apply();
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
@@ -2211,6 +2211,7 @@ function VnaCalibrationModal({ state, dispatch, close }) {
 
 function CommandPalette({ state, dispatch, close, performSweep, exportCsv, exportJson }) {
   const [query, setQuery] = useState("");
+  const [sel, setSel] = useState(0);
   const [actionsMod, setActionsMod] = useState<typeof import('./technician/actions') | null>(null);
   const inputRef = useRef(null);
 
@@ -2233,7 +2234,8 @@ function CommandPalette({ state, dispatch, close, performSweep, exportCsv, expor
     },
   })) : [];
 
-  const filtered = commands.filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
+  const gotoCommands = PAGE_IDS.map(id => ({ label: `Go to ${PAGE_LABELS[id]}`, category: 'Workspace', disabled: false, reason: '', action: () => dispatch({ type: "SET_UI", patch: { active: id } }) }));
+  const filtered = [...gotoCommands, ...commands].filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-20 p-4">
@@ -2243,11 +2245,13 @@ function CommandPalette({ state, dispatch, close, performSweep, exportCsv, expor
           <input
             ref={inputRef}
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onChange={e => { setQuery(e.target.value); setSel(0); }}
+            onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowDown') { e.preventDefault(); setSel(v => Math.min(filtered.length - 1, v + 1)); } else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(v => Math.max(0, v - 1)); } else if (e.key === 'Enter') { const c = filtered[sel]; if (c && !c.disabled) { c.action(); close(); } } }}
+            aria-label="Search commands and workspaces"
             placeholder="Type a command or search workspace (e.g., 'sweep', 'vacuum', 'vna')..."
             className="w-full bg-transparent text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none font-mono"
           />
-          <button onClick={close} className="text-zinc-500 hover:text-white px-2 py-1 text-xs">Esc</button>
+          <button onClick={close} aria-label="Close search" className="text-zinc-300 hover:text-white px-2 py-1 text-xs">Esc</button>
         </div>
 
         <div className="max-h-[380px] overflow-y-auto p-2 space-y-1">
@@ -2261,7 +2265,7 @@ function CommandPalette({ state, dispatch, close, performSweep, exportCsv, expor
                   close();
                 }
               }}
-              className={`w-full text-left px-3 py-2 rounded flex justify-between items-center text-xs transition ${c.disabled ? "opacity-40 cursor-not-allowed bg-zinc-950 text-zinc-500" : "hover:bg-sky-500/10 hover:text-sky-300 text-zinc-300"}`}
+              className={`w-full text-left px-3 py-2 rounded flex justify-between items-center text-xs transition ${i === sel ? "bg-sky-500/20 text-sky-200 " : ""}${c.disabled ? "opacity-40 cursor-not-allowed bg-zinc-950 text-zinc-500" : "hover:bg-sky-500/10 hover:text-sky-300 text-zinc-300"}`}
             >
               <span className="font-medium">{c.label}</span>
               <span className="text-[10px] font-mono bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800 text-zinc-500">{c.category}</span>
@@ -3288,9 +3292,11 @@ function twinParts(st) {
   return [
     { id: "outer", g: "outer", label: "Outer Faraday enclosure", k: "box", c: [0, 0, 1200], s: [3200, 2600, 2400], col: shield ? "#f59e0b" : "#ef4444", wall: "cage", hole: shield ? -1 : 2, note: shield ? "Shielding ON (conceptual shell)." : "Shielding OFF: front panel shown open." },
     { id: "inner", g: "inner", label: "Inner Faraday enclosure", k: "box", c: [0, 0, 950], s: [2200, 1700, 1800], col: shield ? "#fbbf24" : "#ef4444", wall: "cage", hole: shield ? -1 : 2, note: "Nested shield (conceptual)." },
-    { id: "top", g: "table", label: "Damped measurement platform deck (planned)", k: "box", c: [0, 0, 775], s: [1800, 1200, 50], col: "#64748b", a: 0.95, tbl: 1 },
+    { id: "topA", g: "table", label: "Platform A damped base (planned)", k: "box", c: [-200, 0, 775], s: [420, 520, 50], col: "#64748b", a: 0.95, tbl: 1 },
+    { id: "topB", g: "table", label: "Platform B damped base (planned)", k: "box", c: [200, 0, 775], s: [420, 520, 50], col: "#64748b", a: 0.95, tbl: 1 },
     ...[[-800, -500], [800, -500], [-800, 500], [800, 500]].map(([x, y], i) => ({ id: "leg" + i, g: "table", label: "Isolation leg " + (i + 1), k: "cyl", ax: "z", c: [x, y, 375], r: 35, len: 750, col: st.chamber.isolation ? "#14b8a6" : "#ef4444", note: st.chamber.isolation ? "Seismic damping ON (simulated)" : "Damping OFF: platform coupled to floor, jitter shown (simulated)." })),
-    { id: "shell", g: "chamber", sub: "Chamber body", label: "Twin sealed vacuum/Faraday platform (planned concept)", k: "box", c: [0, 0, 1100], s: [600, 600, 600], col: "#38bdf8", wall: "ch", tbl: 1, note: "LOC-1A planned twin sealed platforms: 1e-7 mbar-class vacuum target, double Faraday, optical access (simulated)." },
+    { id: "shellA", g: "chamber", sub: "Chamber body", label: "Platform A sealed vacuum/Faraday chamber (planned)", k: "box", c: [-200, 0, 1100], s: [360, 520, 600], col: "#38bdf8", wall: "ch", tbl: 1, note: "LOC-1A planned twin sealed platforms: 1e-7 mbar-class vacuum target, double Faraday, optical access (simulated)." },
+    { id: "shellB", g: "chamber", sub: "Chamber body", label: "Platform B sealed vacuum/Faraday chamber (planned)", k: "box", c: [200, 0, 1100], s: [360, 520, 600], col: "#38bdf8", wall: "ch", tbl: 1, note: "Identical to Platform A (planned, simulated)." },
     open ? { id: "door", g: "chamber", sub: "Door", label: "Chamber door (open)", k: "box", c: [-275, -530, 1100], s: [30, 440, 500], col: "#f87171", a: 0.6, tbl: 1 } : { id: "door", g: "chamber", sub: "Door", label: "Chamber door (closed)", k: "box", c: [0, -310, 1100], s: [440, 30, 500], col: "#94a3b8", a: 0.5, tbl: 1 },
     { id: "view", g: "chamber", sub: "Quartz viewport", label: "Quartz viewport", k: "cyl", ax: "z", c: [0, 0, 1405], r: 80, len: 20, col: "#bae6fd", a: 0.5, tbl: 1 },
     { id: "ftrf", g: "chamber", sub: "Feedthroughs", label: "RF feedthrough", k: "cyl", ax: "x", c: [330, 0, 1100], r: 25, len: 60, col: "#fbbf24", tbl: 1 },
@@ -3304,9 +3310,9 @@ function twinParts(st) {
     { id: "ref", g: "sphere", sub: "Copper artifacts", label: "Reference artifact R · Ø101.6 mm (4 in), wall 1.5875 mm", k: "sph", c: [200, 0, 884.8], r: 50.8, col: "#c97859", tbl: 1, note: "Polished copper; physical appearance and dimensions are approximate." },
     { id: "spare", g: "sphere", sub: "Copper artifacts", label: "Spare artifact S · Ø101.6 mm (4 in), wall 1.5875 mm", k: "sph", c: [-70, 260, 884.8], r: 50.8, col: "#c97859", tbl: 1 },
     { id: "dummy", g: "sphere", sub: "Copper artifacts", label: "Dummy artifact D · Ø101.6 mm (4 in), wall 1.5875 mm", k: "sph", c: [70, 260, 884.8], r: 50.8, col: "#c97859", tbl: 1 },
-    { id: "ldvA", g: "ldv", label: "LDV head A (top, conceptual)", k: "box", c: [0, 0, 1720], s: [220, 220, 320], col: "#a855f7", note: st.ldv.shutter ? "Shutter open" : "Shutter closed" },
-    { id: "ldvB", g: "ldv", label: "LDV head B (secondary, not beam-routed)", k: "box", c: [650, -650, 1550], s: [180, 180, 260], col: "#7e22ce", conceptual: 1 },
-    { id: "fix", g: "rf", label: "RF coupling fixture (conceptual)", k: "box", c: [70, 40, 1100], s: [40, 22, 22], col: "#e879f9", tbl: 1, conceptual: 1 },
+    { id: "ldvA", g: "ldv", label: "LDV head A (top, conceptual)", k: "box", c: [0, 0, 1720], s: [220, 220, 320], col: "#2dd4bf", note: st.ldv.shutter ? "Shutter open" : "Shutter closed" },
+    { id: "ldvB", g: "ldv", label: "LDV head B (secondary, not beam-routed)", k: "box", c: [650, -650, 1550], s: [180, 180, 260], col: "#64748b", conceptual: 1 },
+    { id: "fix", g: "rf", label: "RF coupling fixture (conceptual)", k: "box", c: [70, 40, 1100], s: [40, 22, 22], col: "#38bdf8", tbl: 1, conceptual: 1 },
     { id: "rough", g: "pumps", label: "Roughing pump", k: "box", c: [-900, -250, 200], s: [400, 300, 400], col: c.roughing ? "#38bdf8" : "#64748b", note: c.roughing ? "Running" : "Off" },
     { id: "turbo", g: "pumps", label: "Turbomolecular pump", k: "cyl", ax: "x", c: [-380, 0, 1100], r: 70, len: 160, col: c.turbo ? "#38bdf8" : "#64748b", tbl: 1, note: c.turbo ? "Running" : "Off" },
     { id: "rack", g: "rack", label: "Instrument rack frame", k: "box", c: [1900, 0, 900], s: [600, 800, 1800], col: "#475569", a: 0.3 },
@@ -3507,7 +3513,7 @@ function Dashboard({ state, dispatch, f0, validationResult, sweep, HelpInfo, onS
           <button onClick={() => set("ui", { wizardOpen: true })} className="rounded border border-emerald-500 bg-emerald-950 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-900 flex items-center gap-1">
             <Wrench size={14} /> Startup Wizard
           </button>
-          <button onClick={sweep} disabled={!state.vna.power || state.vna.sweeping} className="rounded border border-sky-500 bg-sky-700 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-600 disabled:opacity-40 flex items-center gap-1">
+          <button onClick={sweep} disabled={!valid || !state.vna.power || !state.vna.rf || state.vna.sweeping} title={!valid ? `Blocked: ${validationResult.rules.filter(r=>r.status!=="Pass").map(r=>r.rule).join("; ")}` : "Run one sweep"} className="rounded border border-sky-500 bg-sky-700 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-600 disabled:opacity-40 flex items-center gap-1">
             <Play size={14} /> Single Sweep
           </button>
           {state.experiment.active ? (
@@ -3515,7 +3521,7 @@ function Dashboard({ state, dispatch, f0, validationResult, sweep, HelpInfo, onS
               <Square size={14} /> Stop Run
             </button>
           ) : (
-            <button onClick={() => dispatch({ type: "START_RUN" })} className="rounded border border-emerald-700 bg-emerald-900 px-3 py-2 text-xs font-semibold text-white flex items-center gap-1">
+            <button onClick={() => dispatch({ type: "START_RUN" })} disabled={!valid} title={!valid ? `Blocked: ${validationResult.rules.filter(r=>r.status!=="Pass").map(r=>r.rule).join("; ")}` : "Start standard run"} className="rounded border border-emerald-700 disabled:opacity-40 bg-emerald-900 px-3 py-2 text-xs font-semibold text-white flex items-center gap-1">
               <FlaskConical size={14} /> Start Standard Run
             </button>
           )}
@@ -3562,7 +3568,7 @@ function Dashboard({ state, dispatch, f0, validationResult, sweep, HelpInfo, onS
         <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
           <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 flex items-center">Thermal Stability <HelpInfo termKey="thermostat" /></div>
           <div className="mt-2 text-lg font-bold text-orange-300">{state.chamber.temperature.toFixed(3)} °C</div>
-          <div className="mt-1 text-[11px] text-zinc-500">Drift rate: 0.01 °C/min</div>
+          <div className="mt-1 text-[11px] text-zinc-500">Settling toward setpoint (simulated rate)</div>
           <div className="mt-2 flex items-center gap-3"><div><div className="text-[9px] uppercase text-zinc-500">Temperature</div><Sparkline values={trend.map(s => s.temperatureC)} label="Temperature" color="#fdba74" /></div><div><div className="text-[9px] uppercase text-zinc-500">Pressure</div><Sparkline values={trend.map(s => s.pressureTorr)} log label="Pressure" color="#7dd3fc" /></div></div>
         </div>
         <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
@@ -3909,7 +3915,7 @@ function SpatialField({ state, dispatch, HelpInfo }) {
   );
 }
 
-function LDVScopePanel({state}){return <div className="rounded-lg border border-zinc-700 p-3"><div className="grid md:grid-cols-2 gap-3"><div><div className="text-xs font-bold uppercase">LDV Optical Path</div><div className="mt-2 h-2 rounded bg-zinc-900"><div className="h-full bg-yellow-400" style={{width:`${state.ldv.opticalQuality||0}%`}}/></div><div className="mt-1 text-[11px]">Optical Quality: {(state.ldv.opticalQuality||0).toFixed(0)}% · Return {(100*(state.ldv.laserReturn||0)).toFixed(0)}%</div><div className="mt-2 relative h-8 bg-black rounded overflow-hidden"><div className="absolute left-0 top-1/2 h-0.5 w-full bg-yellow-700"/><div className="absolute top-1/2 h-1 w-1 rounded-full bg-yellow-300" style={{left:`${(state.ldv.scanPhase||0)*100}%`}}/></div></div><div><div className="text-xs font-bold uppercase">Oscilloscope</div><div className="mt-1 text-[11px]">Trigger: {state.scope.triggerState} · {state.scope.acqCount||0} captures</div><div className="mt-2 h-2 rounded bg-zinc-900"><div className="h-full bg-cyan-400" style={{width:`${state.scope.power?100*(state.scope.bootProgress||0):0}%`}}/></div></div></div></div>}
+function LDVScopePanel({state}){return <div className="rounded-lg border border-zinc-700 p-3"><div className="grid md:grid-cols-2 gap-3"><div><div className="text-xs font-bold uppercase">LDV Optical Path</div><div className="mt-2 h-2 rounded bg-zinc-900"><div className="h-full bg-yellow-400" style={{width:`${state.ldv.power&&state.ldv.shutter?(state.ldv.opticalQuality||0):0}%`}}/></div><div className="mt-1 text-[11px]">Optical Quality: {state.ldv.power&&state.ldv.shutter?(state.ldv.opticalQuality||0).toFixed(0):0}%{state.ldv.power&&!state.ldv.shutter?" (shutter closed)":!state.ldv.power?" (LDV off)":""} · Return {(100*(state.ldv.laserReturn||0)).toFixed(0)}%</div><div className="mt-2 relative h-8 bg-black rounded overflow-hidden"><div className="absolute left-0 top-1/2 h-0.5 w-full bg-yellow-700"/><div className="absolute top-1/2 h-1 w-1 rounded-full bg-yellow-300" style={{left:`${(state.ldv.scanPhase||0)*100}%`}}/></div></div><div><div className="text-xs font-bold uppercase">Oscilloscope</div><div className="mt-1 text-[11px]">Trigger: {state.scope.triggerState} · {state.scope.acqCount||0} captures</div><div className="mt-2 h-2 rounded bg-zinc-900"><div className="h-full bg-cyan-400" style={{width:`${state.scope.power?100*(state.scope.bootProgress||0):0}%`}}/></div></div></div></div>}
 function ScanAutomationPanel({state,dispatch}){
   const e=state.experiment,pts=e.records||[],plan=e.scanPath?.length?e.scanPath:createSerpentineScanPlan();
   const qualityByPoint=e.qualityResults||{},rescan=e.rescanCounts||{};
@@ -4064,7 +4070,7 @@ const Vna = memo(function Vna({ sweep, HelpInfo }: { sweep: () => void; HelpInfo
                 <button type="button" disabled={!vna.power || !vna.rf || vna.sweeping} title={!vna.power || !vna.rf ? "Power the VNA and enable RF output first" : "Fire one simulated external TTL trigger edge"} onClick={startSweep}>Fire TTL trigger</button>
                 <span className="phase1-note">External TTL: continuous sweep is paused; each fire runs one sweep.</span>
               </div>)}
-            <p className="phase1-note">Resolution {(vna.span / Math.max(1, vna.points - 1)).toFixed(2)} Hz/pt · est. sweep {(vna.points / Math.max(1, vna.ifbw) * 10).toFixed(1)} s (simulated) · averaging {vna.averagingEnabled ? `on ×${vna.averagingCount}` : "off"} · source {vna.sourcePowerDbm} dBm. Frequency edits commit on blur/Enter and only then invalidate calibration.</p>
+            <p className="phase1-note">Resolution {(vna.span / Math.max(1, vna.points - 1)).toFixed(2)} Hz/pt · simulated sweep runs accelerated (~1.7 s wall time; not the physical IFBW sweep time) · averaging {vna.averagingEnabled ? `on ×${vna.averagingCount}` : "off"} · source {vna.sourcePowerDbm} dBm. Frequency edits commit on blur/Enter and only then invalidate calibration.</p>
             <div className="phase1-row">
               <button type="button" onClick={() => set("vna", { center: BASE_FREQUENCY, span: 500, ifbw: 100, points: 401, sourcePowerDbm: -10, averagingEnabled: false, averagingCount: 4, triggerMode: "internal", sweepMode: "continuous", traceMath: "live" })}>Reset VNA defaults</button>
             </div>
@@ -4129,7 +4135,7 @@ function Clock({ state, dispatch, HelpInfo }) {
           </div>
           <div className="rounded bg-black p-4 border border-zinc-700">
             <div className="text-[10px] tracking-[.4em] text-zinc-500">ATOMIC REFERENCE OUTPUT</div>
-            <div className="font-mono text-3xl text-emerald-300 mt-1">10.000 000 000 MHz</div>
+            <div className={`font-mono text-3xl mt-1 ${state.clock.power && state.clock.locked ? "text-emerald-300" : "text-zinc-500"}`}>{!state.clock.power ? "— OFF —" : state.clock.locked ? "10.000 000 000 MHz" : "Warming up…"}</div>
           </div>
           <div className="grid grid-cols-4 gap-3 pt-2">
             <Lamp label="Power" on={state.clock.power}/>

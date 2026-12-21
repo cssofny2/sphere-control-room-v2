@@ -69,7 +69,7 @@
 .ov-card { --c: #64748b; --lift: 0px; position: absolute; transform: translateY(var(--lift)); transition: transform .22s ease-out, opacity .25s, filter .25s; color: var(--ov-text); }
 .ov-card:hover { --lift: -3px; }
 .ov-card.is-selected { --lift: -4px; }
-.ov-card.is-dim { opacity: .3; filter: saturate(.35); }
+.ov-card.is-dim { opacity: .82; filter: saturate(.55); } .ov-card.is-dim * { color: #c9d6e2 !important; }
 .ov-card-body { position: relative; display: flex; flex-direction: column; gap: calc(var(--u) * 5); width: 100%; height: 100%; padding: calc(var(--u) * 9) calc(var(--u) * 11) calc(var(--u) * 10); border: 1px solid color-mix(in srgb, var(--c) 55%, #1a2635); border-radius: calc(var(--u) * 10); background: linear-gradient(155deg, color-mix(in srgb, var(--c) 19%, #0e1823) 0%, #0a121b 48%, #070b11 100%); box-shadow: inset 0 1px 0 #ffffff1c, inset calc(var(--u) * 3) 0 0 var(--c), 1px 1px 0 color-mix(in srgb, var(--c) 30%, #05080d), 2px 2px 0 color-mix(in srgb, var(--c) 24%, #05080d), 3px 3px 0 color-mix(in srgb, var(--c) 18%, #05080d), 4px 4px 0 color-mix(in srgb, var(--c) 12%, #05080d), 5px 5px 0 #05080d, 6px 6px 0 #04070b; overflow: hidden; }
 .ov-card-body::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, #ffffff10, transparent 34%); }
 .ov-card.is-selected .ov-card-body { box-shadow: inset 0 1px 0 #ffffff26, inset calc(var(--u) * 3) 0 0 var(--c), 0 0 0 2px #7dd3fc, 1px 1px 0 #0c2a3c, 2px 2px 0 #0a2433, 3px 3px 0 #081c2a, 4px 4px 0 #061621, 5px 5px 0 #05080d, 0 0 26px #38bdf855; }

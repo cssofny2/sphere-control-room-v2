@@ -28,10 +28,10 @@ export function SessionRestore({ dispatch, onResolved }: { dispatch: Dispatch; o
     <div role="alertdialog" aria-label="Resume saved session" className="mx-3 mt-2 flex flex-wrap items-center gap-3 rounded-lg border border-sky-500/40 bg-sky-950/60 p-3 text-xs text-sky-100">
       <div className="flex-1 min-w-[220px]">
         <div className="font-bold">Resume your last session?</div>
-        <div className="text-sky-200/80">Saved {when(snap.savedAt)} in this browser: {snap.records.length} measurements, {snap.notebook.length} notebook entries.</div>
+        <div className="text-sky-200/80">Saved {when(snap.savedAt)} in this browser: {snap.records.length} measurements, {snap.notebook.length} notebook entries. Start fresh skips restoring these; saved runs in the Run Library and learning progress are kept.</div>
       </div>
       <button onClick={() => answer(true)} className="rounded border border-sky-400 bg-sky-700 px-3 py-1.5 font-bold text-white hover:bg-sky-600">Resume</button>
-      <button onClick={() => answer(false)} className="rounded border border-zinc-600 px-3 py-1.5 text-zinc-200 hover:bg-zinc-800">Start fresh</button>
+      <button onClick={() => answer(false)} className="rounded border border-zinc-600 px-3 py-1.5 text-zinc-200 hover:bg-zinc-800">Start fresh (saved runs &amp; learning progress kept)</button>
     </div>
   );
 }
