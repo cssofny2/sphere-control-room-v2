@@ -73,7 +73,7 @@ export default function WorkspaceHeader(props: Props) {
         </button>
         <span role="note" title="Synthetic educational simulator. Pre-results; no real instrument is connected. Frozen geometry: 4 in (101.6 mm) OD hollow copper sphere, 1.5875 mm wall, ~21 kHz breathing-mode estimate, modal survey pending."
           className="header-truth-pill" style={{ fontSize: 10, fontWeight: 800, letterSpacing: 0.6, color: '#fbbf24', border: '1px solid rgba(251,191,36,.55)', borderRadius: 6, padding: '3px 7px', whiteSpace: 'nowrap' }}>
-          LEVEL 0 · SYNTHETIC EDUCATIONAL · NO REAL INSTRUMENT CONNECTED · PRE-RESULTS
+          LEVEL 0 · SYNTHETIC · PRE-RESULTS
         </span>
         <span role="note" aria-label="Twin controlled measurement platform status, simulated and planned"
           title={`${TWIN_PLATFORM.rationale} ${TWIN_PLATFORM.status}. Frozen: ${FROZEN_ITEMS.join('; ')}. Qualification-gated: ${QUALIFICATION_GATED_ITEMS.join('; ')}. All planned/simulated, not measured.`}

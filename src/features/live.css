@@ -41,7 +41,9 @@
 .lw-hist button.lv-warning { border-left-color: #fbbf24; } .lw-hist button.lv-critical { border-left-color: #fb7185; }
 .lw-hist time { flex: none; color: #647a90; font-family: ui-monospace, monospace; }
 .lw-hist span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 899px) { .lw { right: 8px; bottom: 42px; } .lw-card { grid-template-columns: minmax(0, 1fr); } .lw-scene { max-width: 200px; } }
+@media (max-width: 1023px) { .lw { left: 8px; right: 8px; bottom: 48px; width: auto; max-height: 45vh; } .lw.is-min { left: auto; width: min(392px, calc(100vw - 16px)); } .lw-body { overflow-y: auto; } }
+@media (max-width: 899px) { .lw-card { grid-template-columns: minmax(0, 1fr); } .lw-scene { max-width: 200px; } }
+.as-caption { margin: 4px 0 0; padding: 0 8px 6px; color: #cbd5e1; font-size: 11px; line-height: 1.375; text-align: center; }
 @media (max-height: 640px) { .lw { max-height: calc(100dvh - 90px); } }
 
 /* ───── live schematic ───── */

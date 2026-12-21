@@ -1619,7 +1619,7 @@ export default function MetrologyLab() {
             <button type="button" className="tour-launch-card" data-launch-tutorial onClick={startTutorial}><strong>Guided macro tutorial (recommended)</strong><span>12 chapters · Talia narration, plain English + scientific detail · drives the simulated lab, scrub/pause any time</span></button>
             {TOURS.map(t => <button key={t.id} type="button" className="tour-launch-card" data-launch-tour={t.id} onClick={() => startTour(t.id)}><strong>{t.label}</strong><span>{t.duration} · automatic walkthrough with audio explanations{t.id === 'brief' || t.id === 'detailed' ? ' in plain English' : ''}</span></button>)}
           </div>
-          <button type="button" className="chrome-button" onClick={() => { chooseDifficulty(difficulty); setLaunchOpen(false); }}>Start simulation — explore myself</button>
+          <button type="button" className="chrome-button launch-exit" onClick={() => { chooseDifficulty(difficulty); setLaunchOpen(false); }}>Start simulation — explore myself</button>
         </div>
       </div>}
       <aside
@@ -3981,13 +3981,13 @@ const Vna = memo(function Vna({ sweep, HelpInfo }: { sweep: () => void; HelpInfo
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.55fr_.8fr]">
-        <div data-status={status} className="rounded-xl border-4 border-zinc-700 bg-gradient-to-b from-zinc-800 to-zinc-950 p-4 shadow-2xl"><div className="absolute right-4 top-1 z-10 bg-black/70 px-1 rounded"><StatusLED status={status} /></div>
-          <div className="flex justify-between items-center mb-3 border-b border-zinc-700 pb-2">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_2px_rgba(16,185,129,0.7)]" />
+        <div data-status={status} className="relative rounded-xl border-4 border-zinc-700 bg-gradient-to-b from-zinc-800 to-zinc-950 p-4 shadow-2xl">
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-3 border-b border-zinc-700 pb-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-3 h-3 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_2px_rgba(16,185,129,0.7)]" />
               <span className="font-bold text-xs tracking-wider text-zinc-200 flex items-center">EXPLORATORY ELECTROMAGNETIC DIAGNOSTIC · VNA MODEL <HelpInfo termKey="vna" /></span>
             </div>
-            <span className="text-[10px] font-mono text-zinc-400">9 kHz - 4.5 GHz</span>
+            <span className="flex flex-wrap items-center gap-2"><span className="text-[10px] font-mono text-zinc-400">9 kHz - 4.5 GHz</span><span className="shrink-0"><StatusLED status={status} /></span></span>
           </div>
 
           <div className="rounded border-2 border-zinc-600 bg-black p-3 shadow-inner">
