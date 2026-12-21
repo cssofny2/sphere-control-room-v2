@@ -2,6 +2,14 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## [2.6.2] - 2026-12-20
+
+- **2026-12-20** — Validation now fails on facility power off, door/vent open, VNA/RF off, LDV shutter/return/misalign, scope stopped/booting, clock cable fault/holdover/distribution amp, and active EMI/backlash faults — VALID is impossible in a dark or faulted lab.
+- **2026-12-20** — Records with a failed Lorentzian fit are no longer stored as valid.
+- **2026-12-20** — Equipment list gates every instrument on facility power; open door no longer reads as active equipment.
+- **2026-12-20** — Readiness rules name each blocker in plain language.
+- **2026-12-20** — Synthetic simulator, pre-results, planned not built.
+
 ## [2.6.1] - 2026-12-20
 
 ### Fixed
