@@ -6,6 +6,11 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 
 ### Changed
 - **2026-12-20** — Aligned virtual lab to Whitepaper v2.3 (DOI 10.5281/zenodo.25469062) and staged LOC-1A: twin sealed platforms, whole-platform rail swap, 0.2/0.4/0.8 m pilot, 1e-7 mbar-class vacuum, ABBA log-ppb estimator, -2e-4/K thermal planning coefficient, $105k-$123k floor excluding quote-only. OSF project 5b6mj / preregistration pd3st public visibility unverified; LOC-1A not yet filed. Synthetic, pre-results, planned not built.
+- **2026-12-20** — Whitepaper identity updated to v2.3 DOI 10.5281/zenodo.25469062 in UI, exports, citation and Dr. Wire knowledge.
+- **2026-12-20** — OSF wording corrected: project 5b6mj, preregistration pd3st public visibility unverified, LOC-1A staged not filed.
+- **2026-12-20** — Position simulation now uses ABBA sequence and log-ppb estimand lambda = 1e9 ln(rB/rA).
+- **2026-12-20** — Thermal planning coefficient unified to -2e-4/K (~-4.2 Hz/K at 21 kHz).
+- **2026-12-20** — Budget framing updated to $105k-$123k floor excluding quote-only; twin sealed rail-swap labels replace atmospheric/table legacy.
 
 ## [2.5.1] - 2026-12-20
 
