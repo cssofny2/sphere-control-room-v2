@@ -32,7 +32,7 @@ notice wherever the lab is described, in UI copy, docs and metadata.
   historical if they must be mentioned.
 - No Bashar, channeling or teleportation references in public copy.
 - Mike's canonical title, identical everywhere: "Fractional CTO & AI Systems
-  Architect". Public business phone: 585-868-9996. Never publish his private
+  Architect". Public business phone: 585-748-0966. Never publish his private
   cell number. Fields Of Green: website-creator credit only, no ownership or
   affiliation claims.
 - **No spend, purchases, outreach, message sends, filings or publication**
