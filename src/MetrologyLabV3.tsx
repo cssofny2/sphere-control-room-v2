@@ -1373,7 +1373,7 @@ export default function MetrologyLab() {
           dataOrigin: state.protocol.dataOrigin,
           files: [{ path: rawPath, bytes: new TextEncoder().encode(rawCsv).length, algorithm: "SHA-256", sha256: await sha256Hex(rawCsv) }],
           rawFiles: [{ path: rawPath, content: rawCsv }],
-          notice: "Synthetic educational data aligned with Project S.P.H.E.R.E. Whitepaper v1.0. Not experimental evidence."
+          notice: "Synthetic educational data aligned with Project S.P.H.E.R.E. Whitepaper v2.3. Not experimental evidence."
         };
         downloadBlob(new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" }), `${runId}-provenance-manifest.json`);
       } catch (error) {
@@ -1395,7 +1395,7 @@ export default function MetrologyLab() {
           whitepaper: { version: WHITEPAPER_SCHEMA_VERSION, doi: WHITEPAPER_DOI, url: WHITEPAPER_URL },
           schema: { id: "SPHERE-LOC1-provisional", version: "0.1", fields: LOC1_FIELDS },
           records: rows,
-          notice: "Synthetic educational data. Legacy 25-field LOC-1 compatibility export; see Whitepaper v1.0 Section 3.4 export for the 21-field schema."
+          notice: "Synthetic educational data. Legacy 25-field LOC-1 compatibility export; see Whitepaper v2.3 Section 3.4 export for the 21-field schema."
         };
         downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${state.experiment.id || "sphere-run"}-loc1.json`);
       } catch (error) {
@@ -1421,9 +1421,9 @@ export default function MetrologyLab() {
           whitepaper: { version: WHITEPAPER_SCHEMA_VERSION, doi: WHITEPAPER_DOI, url: WHITEPAPER_URL },
           schema: { id: WHITEPAPER_SCHEMA_ID, version: WHITEPAPER_SCHEMA_VERSION, fields: WHITEPAPER_EXPORT_FIELDS },
           records: rows,
-          notice: "Synthetic educational data formatted to Whitepaper v1.0 Section 3.4 minimum export schema. Not experimental evidence."
+          notice: "Synthetic educational data formatted to Whitepaper v2.3 Section 3.4 minimum export schema. Not experimental evidence."
         };
-        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${state.experiment.id || "sphere-run"}-wp-v1.json`);
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${state.experiment.id || "sphere-run"}-wp-v2.3.json`);
       } catch (error) {
         toast(`Whitepaper JSON export failed: ${error instanceof Error ? error.message : "unknown error"}`, "warn");
       }
@@ -1433,7 +1433,7 @@ export default function MetrologyLab() {
     void (async () => {
       try {
         const rows = await buildWhitepaperRows();
-        downloadBlob(new Blob([toWhitepaperCsv(rows)], { type: "text/csv;charset=utf-8" }), `${state.experiment.id || "sphere-run"}-wp-v1.csv`);
+        downloadBlob(new Blob([toWhitepaperCsv(rows)], { type: "text/csv;charset=utf-8" }), `${state.experiment.id || "sphere-run"}-wp-v2.3.csv`);
       } catch (error) {
         toast(`Whitepaper CSV export failed: ${error instanceof Error ? error.message : "unknown error"}`, "warn");
       }
@@ -1467,7 +1467,7 @@ export default function MetrologyLab() {
         ["dashboard", "Operator Console", Radio],
         ["chamber", "Twin Enclosed Platforms (simulated)", Wind],
         ["copilot", "AI Copilot", BrainCircuit],
-        ["protocol", "LOC-1 Protocol", FileSpreadsheet],
+        ["protocol", "LOC-1A Protocol", FileSpreadsheet],
         ["overdrive", "Resonance Overdrive", Zap],
         ["timeline", "Live Timeline", Activity],
       ]
@@ -3290,7 +3290,7 @@ function twinParts(st) {
     { id: "inner", g: "inner", label: "Inner Faraday enclosure", k: "box", c: [0, 0, 950], s: [2200, 1700, 1800], col: shield ? "#fbbf24" : "#ef4444", wall: "cage", hole: shield ? -1 : 2, note: "Nested shield (conceptual)." },
     { id: "top", g: "table", label: "Damped measurement platform deck (planned)", k: "box", c: [0, 0, 775], s: [1800, 1200, 50], col: "#64748b", a: 0.95, tbl: 1 },
     ...[[-800, -500], [800, -500], [-800, 500], [800, 500]].map(([x, y], i) => ({ id: "leg" + i, g: "table", label: "Isolation leg " + (i + 1), k: "cyl", ax: "z", c: [x, y, 375], r: 35, len: 750, col: st.chamber.isolation ? "#14b8a6" : "#ef4444", note: st.chamber.isolation ? "Seismic damping ON (simulated)" : "Damping OFF: platform coupled to floor, jitter shown (simulated)." })),
-    { id: "shell", g: "chamber", sub: "Chamber body", label: "Atmospheric thermal enclosure (conceptual)", k: "box", c: [0, 0, 1100], s: [600, 600, 600], col: "#38bdf8", wall: "ch", tbl: 1, note: "LOC-1 baseline assumption: 101.325 kPa atmospheric pressure with optical access." },
+    { id: "shell", g: "chamber", sub: "Chamber body", label: "Twin sealed vacuum/Faraday platform (planned concept)", k: "box", c: [0, 0, 1100], s: [600, 600, 600], col: "#38bdf8", wall: "ch", tbl: 1, note: "LOC-1A planned twin sealed platforms: 1e-7 mbar-class vacuum target, double Faraday, optical access (simulated)." },
     open ? { id: "door", g: "chamber", sub: "Door", label: "Chamber door (open)", k: "box", c: [-275, -530, 1100], s: [30, 440, 500], col: "#f87171", a: 0.6, tbl: 1 } : { id: "door", g: "chamber", sub: "Door", label: "Chamber door (closed)", k: "box", c: [0, -310, 1100], s: [440, 30, 500], col: "#94a3b8", a: 0.5, tbl: 1 },
     { id: "view", g: "chamber", sub: "Quartz viewport", label: "Quartz viewport", k: "cyl", ax: "z", c: [0, 0, 1405], r: 80, len: 20, col: "#bae6fd", a: 0.5, tbl: 1 },
     { id: "ftrf", g: "chamber", sub: "Feedthroughs", label: "RF feedthrough", k: "cyl", ax: "x", c: [330, 0, 1100], r: 25, len: 60, col: "#fbbf24", tbl: 1 },
@@ -3427,7 +3427,7 @@ function DigitalTwin({ state, dispatch, command = null, hideToolbars = false, on
   const sp0 = parts.find(q => q.id === sel);
   const key = e2 => { const q = camRef.current; if (e2.key === "ArrowLeft") setCam({ ...q, yaw: q.yaw - 0.1 }); else if (e2.key === "ArrowRight") setCam({ ...q, yaw: q.yaw + 0.1 }); else if (e2.key === "ArrowUp") setCam({ ...q, pit: Math.min(1.5, q.pit + 0.08) }); else if (e2.key === "ArrowDown") setCam({ ...q, pit: Math.max(-0.2, q.pit - 0.08) }); else if (e2.key === "+" || e2.key === "=") setCam({ ...q, dist: q.dist * 0.85 }); else if (e2.key === "-") setCam({ ...q, dist: q.dist / 0.85 }); else if (e2.key === "Escape") setSel(null); };
   const B = ({ on = false, f, children }) => <button aria-pressed={on} onClick={f} className={`rounded border px-2 py-1 text-[10px] ${on ? "border-sky-500 text-sky-200" : "border-zinc-700 text-zinc-300"}`}>{children}</button>;
-  const rows = [["A/B spacing", "0.400 m"], ["LOC-1 pressure", "101.325 kPa (assumed)"], ["Faraday", c.faraday ? "● on" : "▲ OFF (panel open)"], ["Isolation", c.isolation ? "● active" : "▲ OFF (jitter)"], ["Legacy roughing", (c.roughingRpm||0)>1 ? `▶ ${(c.roughingRpm||0).toFixed(0)}%` : "○ deferred"], ["Legacy turbo", (c.turboRpm||0)>1 ? `▶ ${(c.turboRpm||0).toFixed(0)}%` : "○ deferred"], ["LDV shutter", state.ldv.shutter ? "▶ open (beam)" : "○ closed"], ["VNA role", "exploratory only"], ["Clock ref", state.clock.locked ? "● locked" : "○ unlocked"]];
+  const rows = [["A/B spacing", "0.400 m"], ["LOC-1A vacuum target", "1e-7 mbar class (planned)"], ["Faraday", c.faraday ? "● on" : "▲ OFF (panel open)"], ["Isolation", c.isolation ? "● active" : "▲ OFF (jitter)"], ["Legacy roughing", (c.roughingRpm||0)>1 ? `▶ ${(c.roughingRpm||0).toFixed(0)}%` : "○ deferred"], ["Legacy turbo", (c.turboRpm||0)>1 ? `▶ ${(c.turboRpm||0).toFixed(0)}%` : "○ deferred"], ["LDV shutter", state.ldv.shutter ? "▶ open (beam)" : "○ closed"], ["VNA role", "exploratory only"], ["Clock ref", state.clock.locked ? "● locked" : "○ unlocked"]];
   return (
     <div className="space-y-2">
       <div className="rounded border border-amber-700/60 bg-amber-950/30 px-2 py-1 text-[10px] text-amber-200">▲ Conceptual model only — twin enclosed platforms (simulated/planned), not a table. Identical copper spheres Ø101.6 mm (4 in), 1.5875 mm wall, near ~21 kHz estimate (exact frequency open). Draft sequence separation 0.400 m pending; protocol amendment required before any real run.</div>
@@ -3568,7 +3568,7 @@ function Dashboard({ state, dispatch, f0, validationResult, sweep, HelpInfo, onS
         <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
           <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 flex items-center">Artifact Rail <HelpInfo termKey="location_variable" /></div>
           <div className="mt-2 text-lg font-bold text-violet-300">A ↔ B · 0.400 m</div>
-          <div className="mt-1 text-[11px] text-zinc-500">Static nodal mounts · T/R/S/D ≤ 1 cm OD</div>
+          <div className="mt-1 text-[11px] text-zinc-500">Twin sealed platforms · 101.6 mm OD spheres · whole-platform rail swap (planned)</div>
         </div>
       </div>
 
@@ -3829,7 +3829,7 @@ function Chamber({ state, dispatch, HelpInfo, section = 'twin', setSection, tour
             </div>
             <GuardedNumber label="Target setpoint" unit="°C" value={state.chamber.targetTemp} min={-10} max={60} step={0.1} disabled={!state.chamber.thermostat} onCommit={v => set("chamber", { targetTemp: v })} />
             <div className="text-xs">Current Temp: <span className="font-mono text-orange-300">{state.chamber.temperature.toFixed(3)} °C</span></div>
-            <div className="text-xs">LOC-1 pressure assumption: <span className="font-mono text-sky-300">101.325 kPa · atmospheric</span></div>
+            <div className="text-xs">LOC-1A vacuum target assumption: <span className="font-mono text-sky-300">1e-7 mbar class · planned/simulated</span></div>
             <p className="rounded border border-zinc-800 bg-black/20 p-2 text-[10px] text-zinc-500">Vacuum controls are deferred in the LOC-1 protocol. The panel below operates only the separate legacy training simulation, which validation still checks (pressure, Faraday, isolation, stage).</p>
           </div>
           <ChamberControls state={state} dispatch={dispatch} />
@@ -4118,7 +4118,7 @@ function Clock({ state, dispatch, HelpInfo }) {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold flex items-center">SRS FS725 Rubidium Frequency Standard <HelpInfo termKey="clock" /></h1>
-        <p className="mt-1 text-sm text-zinc-400">10 MHz Rubidium reference (manufacturer spec: &lt;6 min to lock, &lt;7 min to 1×10⁻⁹; optional external 1 PPS disciplining). Loss of 1 PPS raises a holdover flag; sharing 10 MHz does not by itself synchronize acquisition timestamps (Whitepaper v1.0 Sec. 2.5).</p>
+        <p className="mt-1 text-sm text-zinc-400">10 MHz Rubidium reference (manufacturer spec: &lt;6 min to lock, &lt;7 min to 1×10⁻⁹; optional external 1 PPS disciplining). Loss of 1 PPS raises a holdover flag; sharing 10 MHz does not by itself synchronize acquisition timestamps (Whitepaper v2.3 Sec. 2.5).</p>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.1fr_.9fr]">
@@ -4167,7 +4167,7 @@ function Clock({ state, dispatch, HelpInfo }) {
           <PresetBar id="clock" label="Clock"
             capture={() => ({ externalRef: state.clock.externalRef, distributionAmplifier: state.clock.distributionAmplifier, cableFault: state.clock.cableFault })}
             apply={p => set("clock", p)} />
-          <p className="text-[10px] text-zinc-500 pt-1">Data recorded during holdover are explicitly flagged in Whitepaper v1.0 exports (`external_reference_status: HOLDOVER_1PPS_LOST`) and are never silently represented as externally disciplined.</p>
+          <p className="text-[10px] text-zinc-500 pt-1">Data recorded during holdover are explicitly flagged in Whitepaper v2.3 exports (`external_reference_status: HOLDOVER_1PPS_LOST`) and are never silently represented as externally disciplined.</p>
         </div>
       </div>
     </div>

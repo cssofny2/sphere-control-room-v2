@@ -43,7 +43,7 @@ const base = () => ({
   assert.equal(d.daqSampleRateSps, 250000); assert.match(d.daq, /common clock, GPSDO/);
   assert.match(d.sequence, /^ABBA/); assert.match(d.thermalGradientHalt, /halt.*limit unset, qualification-gated/i);
   assert.equal(d.sesoiDelta, null, 'delta unset'); assert.match(d.sesoiStatus, /δ unset — gated/);
-  assert.match(d.budget, /re-cost after design freeze/);
+  assert.match(d.budget, /105,000-\$123,000 public-price floor/);
   assert.ok(twin.FROZEN_ITEMS.some(i => /0\.40 m/.test(i)) && twin.QUALIFICATION_GATED_ITEMS.some(i => /δ.*unset/.test(i)));
   const s = base(); s.chamber.pressure = 1e-5; // above 1e-7 mbar target
   assert.equal(twin.twinPlatformStatus(s).find(i => i.id === 'vacuum').ok, false, 'vacuum ok only at/below 1e-7 mbar target');

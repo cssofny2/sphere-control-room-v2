@@ -1,6 +1,6 @@
 ## What is S.P.H.E.R.E.
 Keywords: sphere, project, purpose, goal, hypothesis, location variable, what is this, whitepaper, doi
-S.P.H.E.R.E. stands for Spatial Positioning Harmonic Empirical Resonance Experiment. It is an open experimental metrology program (proposal stage, no measurement results yet) testing whether identical controlled hollow copper spheres in two identical enclosed setups exhibit a reproducible location-associated resonance change under synchronized exact-time measurement. The Version 1.0 whitepaper (October 22, 2026) is published at spheredesci.org/whitepaper and archived under Zenodo DOI 10.5281/zenodo.23583932, alongside the live OSF Protocol LOC-1 preregistration.
+S.P.H.E.R.E. stands for Spatial Positioning Harmonic Empirical Resonance Experiment. It is an open experimental metrology program (proposal stage, no measurement results yet) testing whether identical controlled hollow copper spheres in two identical enclosed setups exhibit a reproducible location-associated resonance change under synchronized exact-time measurement. The Version 2.3 whitepaper (December 20, 2026) is published at spheredesci.org/whitepaper and archived under Zenodo DOI 10.5281/zenodo.25469062, alongside the OSF project 5b6mj with preregistration pd3st (public visibility unverified) and LOC-1A staged, not yet filed.
 
 ## The location-variable hypothesis
 Keywords: location variable, hypothesis, position, resonance shift, coordinates, why move the stage
@@ -8,7 +8,7 @@ The core hypothesis, treated strictly as a speculative testable question rather 
 
 ## What equipment is in the lab
 Keywords: equipment, instruments, rack, what do we have, list, hardware
-The Whitepaper v1.0 diagnostic stack specifies a Polytec PSV-500-3D-HV laser Doppler vibrometer (up to 25 MHz; current alternative VibroScan QTec Xtra 3D up to 32 MHz), a Keysight E5080B VNA (low-frequency option 9 kHz to 4.5 GHz), Langer EMV or ETS-Lindgren near-field probes, an SRS FS725 Rubidium 10 MHz reference (with optional 1 PPS disciplining and holdover monitoring), and a Teledyne LeCroy WaveSurfer 4104HD 1 GHz 12-bit oscilloscope. The simulator models these instruments plus a separate LOC-1 Protocol Workspace with the Whitepaper Section 3.4 21-field export schema, M0-M5 hardware milestones, and synthetic A/B training runs. All simulator outputs are educational and not experimental evidence.
+The Whitepaper v2.3 diagnostic stack specifies a Polytec PSV-500-3D-HV laser Doppler vibrometer (up to 25 MHz; current alternative VibroScan QTec Xtra 3D up to 32 MHz), a Keysight E5080B VNA (low-frequency option 9 kHz to 4.5 GHz), Langer EMV or ETS-Lindgren near-field probes, an SRS FS725 Rubidium 10 MHz reference (with optional 1 PPS disciplining and holdover monitoring), and a Teledyne LeCroy WaveSurfer 4104HD 1 GHz 12-bit oscilloscope. The simulator models these instruments plus a separate LOC-1A Protocol Workspace with the Whitepaper Section 3.4 21-field export schema, M0-M5 hardware milestones, and synthetic A/B training runs. All simulator outputs are educational and not experimental evidence.
 
 ## Main screens of the app
 Keywords: screens, navigation, tabs, panels, where is, find, dashboard, overview

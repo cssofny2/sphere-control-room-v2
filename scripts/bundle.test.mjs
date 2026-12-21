@@ -83,7 +83,7 @@ console.log('PASS bundle round-trips with a stable SHA-256');
   const image = I.svgDocument([], '#000', 12, 'Test');
   assert.match(image.svg, /Not a photograph of existing equipment/);
   assert.match(image.svg, /Copper artifact not to scale\./);
-  console.log('PASS LOC-1 (25-field) and Whitepaper v1.0 (21-field) exports and chart evidentiary captions verified');
+  console.log('PASS LOC-1 (25-field) and Whitepaper v2.3 (21-field) exports and chart evidentiary captions verified');
 }
 
 {

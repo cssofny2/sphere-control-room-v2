@@ -80,7 +80,7 @@ function Toggle({ label, checked, disabled = false, title, onChange }: {
 }
 
 /** Legacy training chamber controls wired to the existing PATCH / MOVE_STAGE
- *  reducer actions. LOC-1 itself remains the atmospheric static-rail model;
+ *  reducer actions. LOC-1A is the twin sealed-platform rail-swap model; legacy controls are training-only;
  *  these controls operate only the separate legacy training simulation. */
 export function ChamberControls({ state, dispatch }: { state: any; dispatch: any }) {
   const c = state.chamber, st = state.stage;

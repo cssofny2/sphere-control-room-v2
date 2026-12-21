@@ -73,7 +73,7 @@ export default function ProtocolWorkspace({
   const [sequence, setSequence] = useState('');
   const [revealed, setRevealed] = useState(false);
   const [custodyError, setCustodyError] = useState('');
-  const [tranche, setTranche] = useState(27000);
+  const [tranche, setTranche] = useState(105000);
   const [quoteAmount, setQuoteAmount] = useState(1000);
   const [signoffs, setSignoffs] = useState<Record<string, boolean>>({});
   const [reviewerVotes, setReviewerVotes] = useState(0);
@@ -87,13 +87,13 @@ export default function ProtocolWorkspace({
   const [positionError, setPositionError] = useState('');
 
   const f0 = Number(state.vna.center) || 21000;
-  const uc = Math.sqrt((2.1 * uThermal) ** 2 + (f0 * uClock / 1e9) ** 2 + uBaseline ** 2 + 2 * correlation * 2.1 * uThermal * uBaseline); // 2.1 Hz/K = 100 ppm/K at ~21 kHz
+  const uc = Math.sqrt((4.2 * uThermal) ** 2 + (f0 * uClock / 1e9) ** 2 + uBaseline ** 2 + 2 * correlation * 4.2 * uThermal * uBaseline); // 4.2 Hz/K magnitude = 200 ppm/K at ~21 kHz
   const powerPass = delta >= 3.3 * placementSe;
   const tostLo = contrast - 1.96 * placementSe;
   const tostHi = contrast + 1.96 * placementSe;
   const equivalent = tostLo > -delta && tostHi < delta;
   const aliasedFrequency = Math.abs(((21000 + sampleRate / 2) % sampleRate) - sampleRate / 2); // ~21 kHz estimate
-  const thermalDelta = 2.1 * (Number(state.chamber.temperature) - 20); // ~100 ppm/K at ~21 kHz, illustrative
+  const thermalDelta = -4.2 * (Number(state.chamber.temperature) - 20); // -200 ppm/K at ~21 kHz, planning coefficient
   const mac = useMemo(() => Array.from({ length: 8 }, (_, y) => Array.from({ length: 8 }, (_, x) => {
     const r = Math.hypot(x - 3.5, y - 3.5);
     return Math.max(0, Math.min(1, 0.15 + 0.78 * Math.exp(-((r - 2.2) ** 2) / 2.4)));
@@ -186,13 +186,13 @@ export default function ProtocolWorkspace({
         positionB_m: [0.2, 0, 0.15],
         separation_m: 0.4,
         referencePosition_m: [0, 0.2, 0.15],
-        geometryStatus: 'proposed educational coordinates; 0.40 m center-to-center A/B spacing from Whitepaper v1.0 Section 5.3',
+        geometryStatus: 'proposed educational coordinates; 0.40 m center-to-center A/B spacing from Whitepaper v2.3 Section 5.3',
       },
       assumptions: {
         nominalFrequencyHz: 21000,
         fitNoiseStdHz: 0.02,
         thermalCoefficientPpmPerK: -100,
-        thermalCoefficientStatus: 'illustrative order-of-magnitude (~1e-4 K^-1, ~2.1 Hz/K at ~21 kHz); must be measured per artifact',
+        thermalCoefficientStatus: 'illustrative order-of-magnitude (-2e-4 K^-1, ~-4.2 Hz/K at ~21 kHz); must be measured per artifact',
         replicatesAreIndependentBlocks: false,
       },
       configuration: positionRun.configuration,
@@ -211,9 +211,9 @@ export default function ProtocolWorkspace({
       <header className={card}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-zinc-100">LOC-1 Protocol Workspace</h1>
+            <h1 className="text-xl font-bold text-zinc-100">LOC-1A Protocol Workspace</h1>
             <p className="mt-1 max-w-4xl text-xs leading-relaxed text-zinc-400">
-              Aligned with Project S.P.H.E.R.E. <a href={WHITEPAPER_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Whitepaper v{WHITEPAPER_VERSION}</a> ({WHITEPAPER_DATE} · Zenodo DOI <code className="text-zinc-300">{WHITEPAPER_DOI}</code>) and the registered OSF Protocol LOC-1 framework. Project status: proposal stage with no experimental measurements collected. All simulator outputs below are synthetic planning and training models, not experimental evidence.
+              Aligned with Project S.P.H.E.R.E. <a href={WHITEPAPER_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Whitepaper v{WHITEPAPER_VERSION}</a> ({WHITEPAPER_DATE} · Zenodo DOI <code className="text-zinc-300">{WHITEPAPER_DOI}</code>) and the LOC-1A staged amendment framework (OSF project 5b6mj; preregistration pd3st public visibility unverified; LOC-1A not yet filed). Project status: proposal stage with no experimental measurements collected. All simulator outputs below are synthetic planning and training models, not experimental evidence.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -294,7 +294,7 @@ export default function ProtocolWorkspace({
             <p className="mt-1 text-[10px] text-zinc-500">Primary measurand is the differential ratio r(t) = f_T(t) / f_R(t), with location contrast Δ_ppb = 10⁹(r̄_A − r̄_B). Actual baseline ratio is retained rather than assuming exact equality.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Metric name="Copper properties" value="E=130 GPa" unit="ρ=8960 kg/m³, ν=0.34" />
-              <Metric name="Thermal coeff. est." value="~1×10⁻⁴" unit="K⁻¹ (~2.1 Hz/K at ~21 kHz)" />
+              <Metric name="Thermal coeff. est." value="-2×10⁻⁴" unit="K⁻¹ (~-4.2 Hz/K at ~21 kHz)" />
               <Metric name="Breathing-mode estimate" value="~21" unit="kHz (modal survey pending)" />
               <Metric name="Records in ledger" value={String(records.length)} />
             </div>
@@ -303,7 +303,7 @@ export default function ProtocolWorkspace({
         <section className={card}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div><h2 className="text-sm font-bold">Artifact provenance ledger · illustrative (Section 2.1)</h2><p className="mt-1 text-[10px] text-zinc-500">Four high-purity spheres (test, stationary reference, spare, dummy), frozen geometry 101.6 mm (4 in) OD, 1.5875 mm (1/16 in) wall, thin hollow copper. Procurement must separately document chemical purity, oxygen content, fabrication process, wall thickness, surface treatment, and residual stress.</p></div>
-            <label className="flex items-center gap-2 text-xs text-zinc-300"><input type="checkbox" checked={strict} onChange={event => enableStrict(event.target.checked)} /> OSF strict-mode constraints (simulation)</label>
+            <label className="flex items-center gap-2 text-xs text-zinc-300"><input type="checkbox" checked={strict} onChange={event => enableStrict(event.target.checked)} /> LOC-1A staged constraints (OSF pd3st public visibility unverified) (simulation)</label>
           </div>
           <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-xs"><thead className="text-zinc-500"><tr>{['ID', 'Role', 'Purity', 'Geometry est.', 'Batch'].map(item => <th key={item} className="border-b border-zinc-800 p-2">{item}</th>)}</tr></thead><tbody>{artifacts.map(row => <tr key={row[0]}>{row.map((cell, index) => <td key={index} className="border-b border-zinc-900 p-2 font-mono text-zinc-300">{cell}</td>)}</tr>)}</tbody></table></div>
         </section>
@@ -312,8 +312,8 @@ export default function ProtocolWorkspace({
           <p className="mt-1 text-xs text-zinc-400">{WHITEPAPER_SCHEMA_ID} v{WHITEPAPER_SCHEMA_VERSION}: required tabular/metadata fields for CSV and JSON exchange. Unknown physical quantities remain empty rather than fabricated; tabular exports supplement, not replace, native waveforms and complex S₁₁ records.</p>
           <div className="mt-3 flex flex-wrap gap-1">{WHITEPAPER_EXPORT_FIELDS.map(field => <code key={field} className="rounded bg-zinc-900 px-1.5 py-1 text-[9px] text-emerald-200">{field}</code>)}</div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {onExportWhitepaperJson && <button onClick={onExportWhitepaperJson} className="rounded border border-emerald-500/60 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-200">Download Whitepaper v1.0 JSON</button>}
-            {onExportWhitepaperCsv && <button onClick={onExportWhitepaperCsv} className="rounded border border-emerald-500/60 px-3 py-2 text-xs font-bold text-emerald-200">Download Whitepaper v1.0 CSV</button>}
+            {onExportWhitepaperJson && <button onClick={onExportWhitepaperJson} className="rounded border border-emerald-500/60 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-200">Download Whitepaper v2.3 JSON</button>}
+            {onExportWhitepaperCsv && <button onClick={onExportWhitepaperCsv} className="rounded border border-emerald-500/60 px-3 py-2 text-xs font-bold text-emerald-200">Download Whitepaper v2.3 CSV</button>}
             <button onClick={onExportJson} className="rounded border border-sky-500/50 px-3 py-2 text-xs font-bold text-sky-200">Download legacy LOC-1 JSON ({LOC1_FIELDS.length} fields)</button>
           </div>
           <p className="mt-2 text-[10px] text-zinc-500">Legacy compatibility schema ({LOC1_SCHEMA_ID} v{LOC1_SCHEMA_VERSION}) remains available for existing reproducibility bundles.</p>
@@ -373,7 +373,7 @@ export default function ProtocolWorkspace({
               </div>
               {positionMode === 'null' && <p className="mt-3 rounded border border-sky-900 bg-sky-950/30 p-2 text-[10px] text-sky-200">Intrinsic A/B shift is zero by default; random fit noise may still produce a nonzero observed contrast.</p>}
               {positionMode === 'hypothetical_injection' && <p className="mt-3 rounded border border-amber-900 bg-amber-950/30 p-2 text-[10px] text-amber-200">A user-selected synthetic effect is not a prediction or an experimental finding.</p>}
-              {positionMode === 'artifact_challenge' && <p className="mt-3 rounded border border-amber-900 bg-amber-950/30 p-2 text-[10px] text-amber-200">Illustrative coefficient: −100 ppm/K. The configured B–A temperature difference is checked against the draft 0.010 K gate; flagged data are retained.</p>}
+              {positionMode === 'artifact_challenge' && <p className="mt-3 rounded border border-amber-900 bg-amber-950/30 p-2 text-[10px] text-amber-200">Illustrative coefficient: −200 ppm/K. The configured B–A temperature difference is checked against the draft 0.010 K gate; flagged data are retained.</p>}
                   {positionError && <p role="alert" className="mt-3 text-xs text-rose-300">{positionError}</p>}
             </section>
           </div>
@@ -395,7 +395,7 @@ export default function ProtocolWorkspace({
             <Metric name="Mean normalized ratio at A" value={positionRun.meanRatioPpm.A.toFixed(4)} unit="ppm" />
             <Metric name="Mean normalized ratio at B" value={positionRun.meanRatioPpm.B.toFixed(4)} unit="ppm" />
             <Metric name="Observed Δ B−A" value={positionRun.contrastPpm.toFixed(4)} unit="ppm · synthetic" />
-            <Metric name="Whitepaper Δ_ppb (A−B)" value={positionRun.contrastPpb.toFixed(2)} unit="ppb · 10⁹(r̄_A−r̄_B)" />
+            <Metric name="LOC-1A λ_ppb log(B/A)" value={positionRun.contrastPpb.toFixed(2)} unit="ppb · 10⁹ ln(r̄_B/r̄_A) · ABBA blocks" />
           </div>
           {positionRun.qualityFlags.length > 0 && <p role="alert" className="mt-3 rounded border border-amber-800 bg-amber-950/30 p-2 text-[10px] text-amber-200">Quality flags retained: {positionRun.qualityFlags.join(', ')}. A flagged contrast is not a valid location-effect result.</p>}
           <div className="mt-3 overflow-x-auto">
@@ -458,7 +458,7 @@ export default function ProtocolWorkspace({
       {tab === 'controls' && <>
         <section className={card}>
           <h2 className="text-sm font-bold">Mandatory experimental controls · workflow gate (Sections 2.3, 5.1, 5.3)</h2>
-          <p className="mt-1 text-[10px] text-zinc-500">Training workflow only. Records operator acknowledgements for Whitepaper v1.0 control prerequisites; cannot move or verify physical artifacts.</p>
+          <p className="mt-1 text-[10px] text-zinc-500">Training workflow only. Records operator acknowledgements for Whitepaper v2.3 control prerequisites; cannot move or verify physical artifacts.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <label className="rounded border border-zinc-800 p-3 text-xs"><input type="checkbox" checked={sham} onChange={event => setSham(event.target.checked)} className="mr-2" />Sham move: lift and replace T</label>
             <label className="rounded border border-zinc-800 p-3 text-xs"><input type="checkbox" checked={rotation90} onChange={event => setRotation90(event.target.checked)} className="mr-2" />In-place rotation: 90°</label>
@@ -480,7 +480,7 @@ export default function ProtocolWorkspace({
           </section>
           <section className={card}>
             <h2 className="text-sm font-bold">Thermal drift &amp; non-contact excitation (Sections 2.3, 2.6)</h2>
-            <p className="mt-1 text-[10px] text-zinc-500">Order-of-magnitude copper coefficient ~10⁻⁴ K⁻¹ (~2.1 Hz/K at ~21 kHz, or 0.0021 Hz/mK). Air-coupled ultrasonic excitation cannot operate through vacuum; vacuum phases require EMAT or electromagnetic actuation.</p>
+            <p className="mt-1 text-[10px] text-zinc-500">Order-of-magnitude copper coefficient -2×10⁻⁴ K⁻¹ (~-4.2 Hz/K at ~21 kHz, or -0.0042 Hz/mK). Air-coupled ultrasonic excitation cannot operate through vacuum; vacuum phases require EMAT or electromagnetic actuation.</p>
             <div className="mt-3 grid grid-cols-2 gap-2"><Metric name="Enclosure temperature" value={Number(state.chamber.temperature).toFixed(3)} unit="°C (simulator)" /><Metric name="Modeled frequency shift" value={`${thermalDelta >= 0 ? '+' : ''}${thermalDelta.toFixed(3)}`} unit="Hz" /></div>
             <div className="mt-3"><label className="text-xs text-zinc-300">Non-contact drive amplitude: {drive.toFixed(2)} (relative)<input aria-label="Non-contact drive amplitude" className="mt-2 w-full" type="range" min="0" max="1" step="0.01" value={drive} onChange={event => setDrive(Number(event.target.value))} /></label><Metric name="Illustrative THD" value={(100 * (0.001 + 0.08 * drive ** 2)).toFixed(2)} unit="%" /></div>
           </section>
@@ -521,7 +521,7 @@ export default function ProtocolWorkspace({
       {tab === 'roadmap' && <>
         <section className={card}>
           <h2 className="text-sm font-bold">M0–M5 evidence-based hardware milestones (Section 2.7)</h2>
-          <p className="mt-1 text-[10px] text-zinc-500">Local mock sign-offs for the six Whitepaper v1.0 milestones; no independent reviewers have verified these milestones. A positive anomaly is never an acceptable condition for milestone release (Section 4.3).</p>
+          <p className="mt-1 text-[10px] text-zinc-500">Local mock sign-offs for the six Whitepaper v2.3 milestones; no independent reviewers have verified these milestones. A positive anomaly is never an acceptable condition for milestone release (Section 4.3).</p>
           <div className="mt-3 grid gap-2 md:grid-cols-2">
             {milestones.map(([id, title, acceptance]) => (
               <label key={id} className="rounded border border-zinc-800 p-2.5 text-xs">
@@ -537,7 +537,7 @@ export default function ProtocolWorkspace({
         <div className="grid gap-4 xl:grid-cols-2">
           <section className={card}>
             <h2 className="text-sm font-bold">Budget tiers &amp; $1,000 quote rule (Sections 2.7 &amp; 4.3)</h2>
-            <p className="mt-1 text-[10px] text-zinc-500">Planning estimates from Whitepaper v1.0 (not vendor quotes or funds raised). Written quotes and public changelog notes are required for equipment purchases above $1,000.</p>
+            <p className="mt-1 text-[10px] text-zinc-500">Whitepaper v2.3 floor: $105,000-$123,000 excluding quote-only chambers, LDV pair, mu-metal and fabrication; not a total budget, vendor quote, or funds raised. Written quotes and public changelog notes are required for equipment purchases above $1,000.</p>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-[11px]">
                 <thead className="text-zinc-500"><tr><th className="border-b border-zinc-800 p-1.5">Tier</th><th className="border-b border-zinc-800 p-1.5">Planning range</th><th className="border-b border-zinc-800 p-1.5">Scope</th></tr></thead>
@@ -548,8 +548,8 @@ export default function ProtocolWorkspace({
                 </tbody>
               </table>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3"><Field title="Founding pilot spend ($)" value={tranche} min={0} max={86000} step="500" onChange={setTranche} /><Field title="Equipment quote check ($)" value={quoteAmount} min={0} step="100" onChange={setQuoteAmount} /></div>
-            <div className="mt-2 h-2.5 overflow-hidden rounded bg-zinc-800"><div className="h-full bg-emerald-500" style={{ width: `${Math.min(100, Math.max(0, tranche / 86000 * 100))}%` }} /></div>
+            <div className="mt-3 grid grid-cols-2 gap-3"><Field title="Public-price floor check ($)" value={tranche} min={0} max={123000} step="500" onChange={setTranche} /><Field title="Equipment quote check ($)" value={quoteAmount} min={0} step="100" onChange={setQuoteAmount} /></div>
+            <div className="mt-2 h-2.5 overflow-hidden rounded bg-zinc-800"><div className="h-full bg-emerald-500" style={{ width: `${Math.min(100, Math.max(0, tranche / 123000 * 100))}%` }} /></div>
             <p className={`mt-2 text-xs ${quoteAmount >= 1000 ? 'text-amber-300' : 'text-emerald-300'}`}>{quoteAmount >= 1000 ? 'Above $1,000: written vendor quote & public changelog entry required (Sec. 4.3).' : 'Under $1,000 threshold.'}</p>
           </section>
           <section className={card}>
