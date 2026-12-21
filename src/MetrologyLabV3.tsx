@@ -300,11 +300,11 @@ function addAlarm(state, text, severity = "warning") {
 }
 
 function getMeasurementValidation(state) {
-  const clockLocked = state.clock.locked && !state.failures.clockDrift;
+  const clockLocked = state.facility.power && state.clock.power && state.clock.locked && !state.clock.cableFault && !state.clock.holdover && state.clock.distributionAmplifier !== false && !state.failures.clockDrift;
   const pressurePass = state.chamber.pressure < 1e-3 && !state.failures.vacuumLeak;
   const tempDiff = Math.abs(state.chamber.temperature - state.chamber.targetTemp);
   const tempPass = tempDiff < 0.03;
-  const faradayPass = state.chamber.faraday;
+  const faradayPass = state.chamber.faraday && !state.failures.emiSpike;
   const isolationPass = state.chamber.isolation;
   const stagePass = !state.stage.moving && !state.stage.settling && !state.stage.clampActive && (state.stage.positionError ?? 0) < 0.075;
   const vnaCalibPass = state.vna.calibrated && state.vna.calibrationAgeSeconds < 3600;
@@ -344,7 +344,12 @@ function getMeasurementValidation(state) {
       rule: "VNA calibration",
       status: vnaCalibPass ? "Pass" : "Warning",
       details: vnaCalibPass ? `Valid (${state.vna.calibrationType})` : "Uncalibrated or expired calibration state"
-    }
+    },
+    { rule: "Facility power & chamber sealed", status: state.facility.power && !state.chamber.doorOpen && !state.chamber.vent ? "Pass" : "Fail", details: !state.facility.power ? "Facility power off" : state.chamber.doorOpen ? "Chamber door open" : state.chamber.vent ? "Vent open" : "Power on, door sealed, vent closed" },
+    { rule: "VNA power & RF", status: state.vna.power && state.vna.rf ? "Pass" : "Fail", details: state.vna.power && state.vna.rf ? "VNA on, RF output on" : "VNA or RF output off" },
+    { rule: "LDV optical return", status: state.ldv.power && state.ldv.shutter && !state.failures.ldvMisalign && (state.ldv.opticalQuality ?? 0) >= 60 ? "Pass" : "Fail", details: !state.ldv.power ? "LDV off" : !state.ldv.shutter ? "Shutter closed" : state.failures.ldvMisalign ? "LDV misaligned" : `Optical return ${Math.round(state.ldv.opticalQuality ?? 0)}% (need ≥60%)` },
+    { rule: "Oscilloscope running", status: state.scope.power && !state.scope.booting && state.scope.running ? "Pass" : "Fail", details: !state.scope.power ? "Scope off" : state.scope.booting ? "Scope booting" : !state.scope.running ? "Scope stopped" : "Scope running" },
+    { rule: "No active faults", status: !state.failures.emiSpike && !state.failures.ldvMisalign && !state.failures.stageBacklash ? "Pass" : "Fail", details: state.failures.emiSpike ? "EMI fault active" : state.failures.ldvMisalign ? "LDV misalignment fault" : state.failures.stageBacklash ? "Stage backlash fault" : "No EMI/LDV/backlash faults" }
   ];
 
   const hasFail = rules.some(r => r.status === "Fail");
@@ -1301,7 +1306,7 @@ export default function MetrologyLab() {
       uncertaintyHz: measured.uncertaintyHz,
       fit: measured.fit,
       sampleCount: 1,
-      valid: isVal,
+      valid: isVal && measured.fit?.ok !== false,
       temp: state.chamber.temperature,
       pressure: state.chamber.pressure,
       clockLocked: state.clock.locked && !state.failures.clockDrift && !state.clock.cableFault,
