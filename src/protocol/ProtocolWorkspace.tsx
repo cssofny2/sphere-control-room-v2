@@ -119,7 +119,7 @@ export default function ProtocolWorkspace({
 
   const enableStrict = (enabled: boolean) => {
     setStrict(enabled);
-    dispatch({ type: 'PATCH', domain: 'protocol', patch: { osfStrict: enabled, alpha: 0.01, separationM: 0.4 } });
+    dispatch({ type: 'PATCH', domain: 'protocol', patch: { osfStrict: enabled, alpha: 0.05, separationM: 0.4 } });
   };
   const makeSequence = async () => {
     setCustodyError('');
@@ -186,7 +186,7 @@ export default function ProtocolWorkspace({
         positionB_m: [0.2, 0, 0.15],
         separation_m: 0.4,
         referencePosition_m: [0, 0.2, 0.15],
-        geometryStatus: 'proposed educational coordinates; 0.40 m center-to-center A/B spacing from Whitepaper v2.3 Section 5.3',
+        geometryStatus: 'proposed educational coordinates; 0.40 m center-to-center A/B spacing from Whitepaper v2.3.1 Section 5.3',
       },
       assumptions: {
         nominalFrequencyHz: 21000,
@@ -312,8 +312,8 @@ export default function ProtocolWorkspace({
           <p className="mt-1 text-xs text-zinc-400">{WHITEPAPER_SCHEMA_ID} v{WHITEPAPER_SCHEMA_VERSION}: required tabular/metadata fields for CSV and JSON exchange. Unknown physical quantities remain empty rather than fabricated; tabular exports supplement, not replace, native waveforms and complex S₁₁ records.</p>
           <div className="mt-3 flex flex-wrap gap-1">{WHITEPAPER_EXPORT_FIELDS.map(field => <code key={field} className="rounded bg-zinc-900 px-1.5 py-1 text-[9px] text-emerald-200">{field}</code>)}</div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {onExportWhitepaperJson && <button onClick={onExportWhitepaperJson} className="rounded border border-emerald-500/60 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-200">Download Whitepaper v2.3 JSON</button>}
-            {onExportWhitepaperCsv && <button onClick={onExportWhitepaperCsv} className="rounded border border-emerald-500/60 px-3 py-2 text-xs font-bold text-emerald-200">Download Whitepaper v2.3 CSV</button>}
+            {onExportWhitepaperJson && <button onClick={onExportWhitepaperJson} className="rounded border border-emerald-500/60 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-200">Download Whitepaper v2.3.1 JSON</button>}
+            {onExportWhitepaperCsv && <button onClick={onExportWhitepaperCsv} className="rounded border border-emerald-500/60 px-3 py-2 text-xs font-bold text-emerald-200">Download Whitepaper v2.3.1 CSV</button>}
             <button onClick={onExportJson} className="rounded border border-sky-500/50 px-3 py-2 text-xs font-bold text-sky-200">Download legacy LOC-1 JSON ({LOC1_FIELDS.length} fields)</button>
           </div>
           <p className="mt-2 text-[10px] text-zinc-500">Legacy compatibility schema ({LOC1_SCHEMA_ID} v{LOC1_SCHEMA_VERSION}) remains available for existing reproducibility bundles.</p>
@@ -458,7 +458,7 @@ export default function ProtocolWorkspace({
       {tab === 'controls' && <>
         <section className={card}>
           <h2 className="text-sm font-bold">Mandatory experimental controls · workflow gate (Sections 2.3, 5.1, 5.3)</h2>
-          <p className="mt-1 text-[10px] text-zinc-500">Training workflow only. Records operator acknowledgements for Whitepaper v2.3 control prerequisites; cannot move or verify physical artifacts.</p>
+          <p className="mt-1 text-[10px] text-zinc-500">Training workflow only. Records operator acknowledgements for Whitepaper v2.3.1 control prerequisites; cannot move or verify physical artifacts.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <label className="rounded border border-zinc-800 p-3 text-xs"><input type="checkbox" checked={sham} onChange={event => setSham(event.target.checked)} className="mr-2" />Sham move: lift and replace T</label>
             <label className="rounded border border-zinc-800 p-3 text-xs"><input type="checkbox" checked={rotation90} onChange={event => setRotation90(event.target.checked)} className="mr-2" />In-place rotation: 90°</label>
@@ -521,7 +521,7 @@ export default function ProtocolWorkspace({
       {tab === 'roadmap' && <>
         <section className={card}>
           <h2 className="text-sm font-bold">M0–M5 evidence-based hardware milestones (Section 2.7)</h2>
-          <p className="mt-1 text-[10px] text-zinc-500">Local mock sign-offs for the six Whitepaper v2.3 milestones; no independent reviewers have verified these milestones. A positive anomaly is never an acceptable condition for milestone release (Section 4.3).</p>
+          <p className="mt-1 text-[10px] text-zinc-500">Local mock sign-offs for the six Whitepaper v2.3.1 milestones; no independent reviewers have verified these milestones. A positive anomaly is never an acceptable condition for milestone release (Section 4.3).</p>
           <div className="mt-3 grid gap-2 md:grid-cols-2">
             {milestones.map(([id, title, acceptance]) => (
               <label key={id} className="rounded border border-zinc-800 p-2.5 text-xs">
@@ -537,7 +537,7 @@ export default function ProtocolWorkspace({
         <div className="grid gap-4 xl:grid-cols-2">
           <section className={card}>
             <h2 className="text-sm font-bold">Budget tiers &amp; $1,000 quote rule (Sections 2.7 &amp; 4.3)</h2>
-            <p className="mt-1 text-[10px] text-zinc-500">Whitepaper v2.3 floor: $105,000-$123,000 excluding quote-only chambers, LDV pair, mu-metal and fabrication; not a total budget, vendor quote, or funds raised. Written quotes and public changelog notes are required for equipment purchases above $1,000.</p>
+            <p className="mt-1 text-[10px] text-zinc-500">Whitepaper v2.3.1 floor: $105,000-$123,000 excluding quote-only chambers, LDV pair, mu-metal and fabrication; not a total budget, vendor quote, or funds raised. Written quotes and public changelog notes are required for equipment purchases above $1,000.</p>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-[11px]">
                 <thead className="text-zinc-500"><tr><th className="border-b border-zinc-800 p-1.5">Tier</th><th className="border-b border-zinc-800 p-1.5">Planning range</th><th className="border-b border-zinc-800 p-1.5">Scope</th></tr></thead>

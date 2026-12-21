@@ -6,7 +6,7 @@ version: 2.2.0
 date-released: "2026-11-24"
 url: "https://lab.spheredesci.org"
 repository-code: "https://github.com/cssofny2/sphere-control-room-v2"
-abstract: "Interactive 3D metrology simulation environment and instrument telemetry suite for Project S.P.H.E.R.E. (Spatial Positioning Harmonic Empirical Resonance Experiment; Whitepaper v2.3, DOI 10.5281/zenodo.25469062; Protocol LOC-1), modeling ~21 kHz estimated acoustic resonance in a 4 in (101.6 mm) OD, 1.5875 mm wall hollow copper sphere (synthetic Level 0, pre-results) with Keysight E5080B VNA, Polytec PSV-500-3D-HV LDV, Teledyne LeCroy WaveSurfer 4104HD oscilloscope, SRS FS725 Rubidium frequency reference, and TOST equivalence bounds."
+abstract: "Interactive 3D metrology simulation environment and instrument telemetry suite for Project S.P.H.E.R.E. (Spatial Positioning Harmonic Empirical Resonance Experiment; Whitepaper v2.3.1, DOI 10.5281/zenodo.25469288; Protocol LOC-1), modeling ~21 kHz estimated acoustic resonance in a 4 in (101.6 mm) OD, 1.5875 mm wall hollow copper sphere (synthetic Level 0, pre-results) with Keysight E5080B VNA, Polytec PSV-500-3D-HV LDV, Teledyne LeCroy WaveSurfer 4104HD oscilloscope, SRS FS725 Rubidium frequency reference, and TOST equivalence bounds."
 license: MIT
 authors:
   - family-names: "Goodman"

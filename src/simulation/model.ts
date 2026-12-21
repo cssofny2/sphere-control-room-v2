@@ -19,8 +19,12 @@ export const BASE_FREQUENCY = 21000;
  * Teaching-model location sensitivity (Hz per mm). Shown to students only when the blind (hidden truth) mode is off.
  */
 export const LOCATION_HZ_PER_MM = { x: 4.12, y: -1.14, z: 7.3 } as const;
-/** Teaching-model temperature sensitivity (Hz per °C above 20 °C), rescaled as above. Used by the thermal lesson; not shown in blind mode. */
-export const THERMAL_HZ_PER_C = 0.46;
+/**
+ * Teaching-model temperature sensitivity (Hz per °C above 20 °C), used by
+ * the thermal lesson; not shown in blind mode. LOC-1A planning coefficient
+ * -2.0e-4/K, i.e. about -4.2 Hz/K at the ~21 kHz planning estimate.
+ */
+export const THERMAL_HZ_PER_C = -4.2;
 
 export interface ModelEffects {
   location?: boolean; temperature?: boolean; pressure?: boolean; clockDrift?: boolean;
