@@ -352,14 +352,15 @@ html.disp-high-contrast .latest-changes-row { border-color: #a1a1aa; }
 .tour-launch-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
 .tour-launch-card span { display: block; font-size: 12.5px; color: #bfceda; line-height: 1.45; }
 
-/* v2.6.1 B1/B7: header never overflows; chips collapse before actions clip. */
-.workspace-header { max-width: 100vw; overflow: visible; }
-.workspace-brand { min-width: 0; flex: 1 1 auto; overflow: hidden; }
-.workspace-actions { flex: 0 0 auto; }
+/* Header chips wrap to a second row instead of clipping: no overflow-hidden
+   ancestor, brand and header both wrap, header height grows to fit. */
+.workspace-header { max-width: 100vw; overflow: visible; flex-wrap: wrap; row-gap: 4px; height: auto; }
+.workspace-brand { min-width: 0; flex: 1 1 620px; flex-wrap: wrap; row-gap: 4px; overflow: visible; }
+.workspace-actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
 .header-truth-pill { display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; visibility: visible; }
-.header-twin-chips { min-width: 0; flex-wrap: nowrap !important; overflow: visible; } .header-twin-chips > span { flex-shrink: 0; } .workspace-view-select { flex-shrink: 1; }
+.header-twin-chips { min-width: 0; flex: 1 1 auto; flex-wrap: wrap !important; row-gap: 4px; overflow: visible; } .header-twin-chips > span { flex-shrink: 0; } .workspace-view-select { flex-shrink: 1; }
 .workspace-nav button > span { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
-@media (max-width: 1599px) { .header-twin-chips { display: none !important; } }
+@media (max-width: 1099px) { .header-twin-chips { display: none !important; } }
 @media (max-width: 1279px) { .workspace-logo span { display: none; } }
 @media (max-width: 900px) { .header-truth-pill { display: inline-flex; font-size: 9px !important; padding: 2px 5px !important; letter-spacing: .3px !important; } }
 .lab-root .text-zinc-500 { color: #a8a8b5; }

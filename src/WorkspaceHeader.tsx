@@ -77,7 +77,7 @@ export default function WorkspaceHeader(props: Props) {
         </span>
         <span role="note" aria-label="Twin controlled measurement platform status, simulated and planned"
           title={`${TWIN_PLATFORM.rationale} ${TWIN_PLATFORM.status}. Frozen: ${FROZEN_ITEMS.join('; ')}. Qualification-gated: ${QUALIFICATION_GATED_ITEMS.join('; ')}. All planned/simulated, not measured.`}
-          className="header-twin-chips" style={{ display: 'inline-flex', flexWrap: 'nowrap', gap: 4, fontSize: 9, fontWeight: 700, letterSpacing: 0.4 }}>
+          className="header-twin-chips" style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 4, fontSize: 9, fontWeight: 700, letterSpacing: 0.4 }}>
           <span style={{ color: '#7dd3fc', border: '1px solid rgba(125,211,252,.55)', borderRadius: 6, padding: '3px 7px', whiteSpace: 'nowrap' }}>
             TWIN ×2 · SIM/PLANNED
           </span>
