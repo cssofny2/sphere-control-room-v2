@@ -33,7 +33,7 @@ export function FieldAnalysis({ records, blind, dispatch, canMove }: { records: 
             ))}
           </tbody></table>
           {fit.unconstrained.length > 0 && <p className="mt-1 text-amber-300">Not measured along {fit.unconstrained.map(a => a.toUpperCase()).join(', ')} (less than 2 mm of spread), so those slopes are unknown.</p>}
-          <p className="mt-1 text-[10px] text-zinc-500">± is one standard deviation from the scatter around the fit. Diverging colour scales are centered on a reference value and do not represent mathematical divergence (∇·F). Residuals do not automatically imply new physics (Whitepaper v2.3 Sec. 3.2–3.3).</p>
+          <p className="mt-1 text-[10px] text-zinc-500">± is one standard deviation from the scatter around the fit. Diverging colour scales are centered on a reference value and do not represent mathematical divergence (∇·F). Residuals do not automatically imply new physics (Whitepaper v2.3.1 Sec. 3.2–3.3).</p>
         </div>
       ) : <p className="text-zinc-500">{why}</p>}
       <div>

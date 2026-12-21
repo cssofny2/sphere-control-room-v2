@@ -28,7 +28,7 @@ const solved = {
   'quiet-trace': [{ ...fresh(), chamber: { ...fresh().chamber, faraday: true, isolation: true }, vna: { ...fresh().vna, lastMetrics: { fitOk: true, uncertaintyHz: 0.04 } } }, {}],
   'clock-fault': [{ ...fresh(), clock: { locked: true }, failures: { clockDrift: false } }, {}, true],
   averaging: [{ ...fresh(), vna: { ...fresh().vna, averagingEnabled: true, averagingCount: 16, lastMetrics: { fitOk: true, uncertaintyHz: 0.01 } } }, {}],
-  thermal: [{ ...fresh(), experiment: { records: thermalRecs } }, { thermal: 0.46 }],
+  thermal: [{ ...fresh(), experiment: { records: thermalRecs } }, { thermal: -4.2 }],
   location: [{ ...fresh(), experiment: { records: locRecs } }, { location: 7.3 }],
   repeatability: [{ ...fresh(), experiment: { randomized: true, records: repRecs } }, {}],
 };
@@ -58,16 +58,16 @@ const solved = {
 {
   // answers are graded against the student's own data and the model
   const t = (a) => ok({ ...fresh(), experiment: { records: thermalRecs } }, { thermal: a })('thermal');
-  assert.equal(t(0.46).complete, true); assert.equal(t(2).complete, false, 'a wrong answer fails'); assert.equal(t(undefined).complete, false);
-  const noData = ok({ ...fresh(), experiment: { records: thermalRecs.slice(0, 2) } }, { thermal: 0.46 })('thermal');
+  assert.equal(t(-4.2).complete, true); assert.equal(t(2).complete, false, 'a wrong answer fails'); assert.equal(t(undefined).complete, false);
+  const noData = ok({ ...fresh(), experiment: { records: thermalRecs.slice(0, 2) } }, { thermal: -4.2 })('thermal');
   assert.equal(noData.complete, false, 'two temperatures are not enough');
-  const sameTemp = ok({ ...fresh(), experiment: { records: [rec(), rec(), rec()] } }, { thermal: 0.46 })('thermal');
+  const sameTemp = ok({ ...fresh(), experiment: { records: [rec(), rec(), rec()] } }, { thermal: -4.2 })('thermal');
   assert.equal(sameTemp.complete, false, 'no temperature spread means no coefficient');
   const lz = a => ok({ ...fresh(), experiment: { records: locRecs } }, { location: a })('location');
   assert.equal(lz(7.3).complete, true); assert.equal(lz(40).complete, false);
   const lineOnly = ok({ ...fresh(), experiment: { records: locRecs.filter(r => r.y === 0 && r.z === 0).concat(rec({ x: 5 })) } }, { location: 7.3 })('location');
   assert.equal(lineOnly.complete, false, 'moving along one axis does not map Z');
-  const bad = ok({ ...fresh(), experiment: { records: thermalRecs.map(r => ({ ...r, fit: { ok: false } })) } }, { thermal: 0.46 })('thermal');
+  const bad = ok({ ...fresh(), experiment: { records: thermalRecs.map(r => ({ ...r, fit: { ok: false } })) } }, { thermal: -4.2 })('thermal');
   assert.equal(bad.complete, false, 'failed fits do not count as data');
   console.log('PASS numeric answers are graded against the learner’s data and the model');
 }

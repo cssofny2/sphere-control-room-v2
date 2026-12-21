@@ -2,6 +2,15 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## [2.6.3] - 2026-12-20
+
+- **2026-12-20** — Whitepaper identity updated to v2.3.1 (DOI 10.5281/zenodo.25469288) in exports, UI, citation metadata and Dr. Wire knowledge; export schema is now SPHERE-WP-v2.3.1-export.
+- **2026-12-20** — Legacy normalized_contrast_ppb denominator named LEGACY_REFERENCE_HZ (the ~21 kHz planning estimate, modal survey pending); the LOC-1A confirmatory estimand remains log-ppb and the legacy schema stays provisional.
+- **2026-12-20** — Thermal teaching coefficient set to -4.2 Hz/°C, the LOC-1A planning value -2.0e-4/K at the ~21 kHz estimate; curriculum thermal answers updated to match.
+- **2026-12-20** — Protocol alpha defaults set to 0.05 (LOC-1A alpha_NHST = alpha_TOST = 0.05) in the lab state and strict-mode enable.
+- **2026-12-20** — Twin 3D A/B separation qualified: mounts shown 0.400 m apart as the pilot center, with confirmatory separation qualification-gated across the 0.2/0.4/0.8 m pilot.
+- **2026-12-20** — Synthetic simulator, pre-results, planned not built, $0 raised; no experimental evidence.
+
 ## [2.6.2] - 2026-12-20
 
 - **2026-12-20** — Validation now fails on facility power off, door/vent open, VNA/RF off, LDV shutter/return/misalign, scope stopped/booting, clock cable fault/holdover/distribution amp, and active EMI/backlash faults — VALID is impossible in a dark or faulted lab.

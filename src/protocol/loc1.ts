@@ -1,6 +1,14 @@
 export const LOC1_SCHEMA_ID = 'SPHERE-LOC1-provisional';
 export const LOC1_SCHEMA_VERSION = '0.1';
 
+/**
+ * Legacy ppb denominator: the ~21 kHz planning estimate for the frozen
+ * geometry (modal survey pending). normalized_contrast_ppb is a legacy
+ * provisional-schema field; the LOC-1A confirmatory estimand is log-ppb,
+ * lambda = 1e9 ln(rB/rA), which needs no reference-frequency denominator.
+ */
+export const LEGACY_REFERENCE_HZ = 21000;
+
 export const LOC1_FIELDS = [
   'record_id',
   'run_id',
@@ -64,8 +72,8 @@ export function toLoc1Record(record: Record<string, any>, index: number, configu
     reference_frequency_hz: null,
     measured_frequency_hz: f0,
     baseline_ratio: null,
-    normalized_contrast_ppb: shift === null ? null : Number((shift / 21000 * 1e9).toFixed(6)),
-    standard_uncertainty_ppb: finite(record.uncertaintyHz) === null ? null : Number((Number(record.uncertaintyHz) / 21000 * 1e9).toFixed(6)),
+    normalized_contrast_ppb: shift === null ? null : Number((shift / LEGACY_REFERENCE_HZ * 1e9).toFixed(6)),
+    standard_uncertainty_ppb: finite(record.uncertaintyHz) === null ? null : Number((Number(record.uncertaintyHz) / LEGACY_REFERENCE_HZ * 1e9).toFixed(6)),
     clock_locked: typeof record.clockLocked === 'boolean' ? record.clockLocked : null,
     acquisition_status: record.valid === false || record.excluded ? 'INVALID' : 'SIMULATED',
     configuration_hash: configurationHash || null,
@@ -75,15 +83,15 @@ export function toLoc1Record(record: Record<string, any>, index: number, configu
   };
 }
 
-export const WHITEPAPER_VERSION = '2.3';
+export const WHITEPAPER_VERSION = '2.3.1';
 export const WHITEPAPER_DATE = '2026-12-20';
 export const WHITEPAPER_URL = 'https://spheredesci.org/whitepaper/';
-export const WHITEPAPER_DOI = '10.5281/zenodo.25469062';
+export const WHITEPAPER_DOI = '10.5281/zenodo.25469288';
 
-export const WHITEPAPER_SCHEMA_ID = 'SPHERE-WP-v2.3-export';
-export const WHITEPAPER_SCHEMA_VERSION = '2.3';
+export const WHITEPAPER_SCHEMA_ID = 'SPHERE-WP-v2.3.1-export';
+export const WHITEPAPER_SCHEMA_VERSION = '2.3.1';
 
-/** Minimum CSV/JSON export fields specified in Whitepaper v2.3 Section 3.4. */
+/** Minimum CSV/JSON export fields specified in Whitepaper v2.3.1 Section 3.4. */
 export const WHITEPAPER_EXPORT_FIELDS = [
   'experiment_id',
   'run_id',
@@ -120,7 +128,7 @@ export function toLoc1Csv(rows: readonly Loc1Record[]): string {
   return [LOC1_FIELDS.map(quote).join(','), ...rows.map(row => LOC1_FIELDS.map(field => quote(row[field])).join(','))].join('\n');
 }
 
-/** Map a simulator record to the Whitepaper v2.3 Section 3.4 minimum export schema without fabricating unmeasured values. */
+/** Map a simulator record to the Whitepaper v2.3.1 Section 3.4 minimum export schema without fabricating unmeasured values. */
 export function toWhitepaperRecord(
   record: Record<string, any>,
   index: number,

@@ -189,7 +189,7 @@ const savedDifficulty = () => {
   try { const level = localStorage.getItem('sphere.difficulty'); return isDifficulty(level) ? level : null; } catch { return null; }
 };
 const initialState = {
-  protocol: { dataOrigin: "SYNTHETIC", osfStrict: false, alpha: 0.01, separationM: 0.4 },
+  protocol: { dataOrigin: "SYNTHETIC", osfStrict: false, alpha: 0.05, separationM: 0.4 },
   overdrive: { armed: false, engaged: false, regime: "loc1_coupling", primaryFreqHz: BASE_FREQUENCY, driveVrms: 85, emCouplingPct: 75, overwhelmDb: 0, deltaLambda: 0, locationalState: "STANDBY", dispTotalNm: 0, s11Db: -28.5 },
   macro: { status: "idle", message: "", startedAt: null as number | null, ldvScanId: null as string | null, result: null as any },
   facility: { power: false, speed: 1, simulationTime: 0, seededNoise: true, seed: 73421, mode: "training" },
@@ -1378,7 +1378,7 @@ export default function MetrologyLab() {
           dataOrigin: state.protocol.dataOrigin,
           files: [{ path: rawPath, bytes: new TextEncoder().encode(rawCsv).length, algorithm: "SHA-256", sha256: await sha256Hex(rawCsv) }],
           rawFiles: [{ path: rawPath, content: rawCsv }],
-          notice: "Synthetic educational data aligned with Project S.P.H.E.R.E. Whitepaper v2.3. Not experimental evidence."
+          notice: "Synthetic educational data aligned with Project S.P.H.E.R.E. Whitepaper v2.3.1. Not experimental evidence."
         };
         downloadBlob(new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" }), `${runId}-provenance-manifest.json`);
       } catch (error) {
@@ -1400,7 +1400,7 @@ export default function MetrologyLab() {
           whitepaper: { version: WHITEPAPER_SCHEMA_VERSION, doi: WHITEPAPER_DOI, url: WHITEPAPER_URL },
           schema: { id: "SPHERE-LOC1-provisional", version: "0.1", fields: LOC1_FIELDS },
           records: rows,
-          notice: "Synthetic educational data. Legacy 25-field LOC-1 compatibility export; see Whitepaper v2.3 Section 3.4 export for the 21-field schema."
+          notice: "Synthetic educational data. Legacy 25-field LOC-1 compatibility export; see Whitepaper v2.3.1 Section 3.4 export for the 21-field schema."
         };
         downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${state.experiment.id || "sphere-run"}-loc1.json`);
       } catch (error) {
@@ -1426,9 +1426,9 @@ export default function MetrologyLab() {
           whitepaper: { version: WHITEPAPER_SCHEMA_VERSION, doi: WHITEPAPER_DOI, url: WHITEPAPER_URL },
           schema: { id: WHITEPAPER_SCHEMA_ID, version: WHITEPAPER_SCHEMA_VERSION, fields: WHITEPAPER_EXPORT_FIELDS },
           records: rows,
-          notice: "Synthetic educational data formatted to Whitepaper v2.3 Section 3.4 minimum export schema. Not experimental evidence."
+          notice: "Synthetic educational data formatted to Whitepaper v2.3.1 Section 3.4 minimum export schema. Not experimental evidence."
         };
-        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${state.experiment.id || "sphere-run"}-wp-v2.3.json`);
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${state.experiment.id || "sphere-run"}-wp-v2.3.1.json`);
       } catch (error) {
         toast(`Whitepaper JSON export failed: ${error instanceof Error ? error.message : "unknown error"}`, "warn");
       }
@@ -1438,7 +1438,7 @@ export default function MetrologyLab() {
     void (async () => {
       try {
         const rows = await buildWhitepaperRows();
-        downloadBlob(new Blob([toWhitepaperCsv(rows)], { type: "text/csv;charset=utf-8" }), `${state.experiment.id || "sphere-run"}-wp-v2.3.csv`);
+        downloadBlob(new Blob([toWhitepaperCsv(rows)], { type: "text/csv;charset=utf-8" }), `${state.experiment.id || "sphere-run"}-wp-v2.3.1.csv`);
       } catch (error) {
         toast(`Whitepaper CSV export failed: ${error instanceof Error ? error.message : "unknown error"}`, "warn");
       }
@@ -4129,7 +4129,7 @@ function Clock({ state, dispatch, HelpInfo }) {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold flex items-center">SRS FS725 Rubidium Frequency Standard <HelpInfo termKey="clock" /></h1>
-        <p className="mt-1 text-sm text-zinc-400">10 MHz Rubidium reference (manufacturer spec: &lt;6 min to lock, &lt;7 min to 1×10⁻⁹; optional external 1 PPS disciplining). Loss of 1 PPS raises a holdover flag; sharing 10 MHz does not by itself synchronize acquisition timestamps (Whitepaper v2.3 Sec. 2.5).</p>
+        <p className="mt-1 text-sm text-zinc-400">10 MHz Rubidium reference (manufacturer spec: &lt;6 min to lock, &lt;7 min to 1×10⁻⁹; optional external 1 PPS disciplining). Loss of 1 PPS raises a holdover flag; sharing 10 MHz does not by itself synchronize acquisition timestamps (Whitepaper v2.3.1 Sec. 2.5).</p>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.1fr_.9fr]">
@@ -4178,7 +4178,7 @@ function Clock({ state, dispatch, HelpInfo }) {
           <PresetBar id="clock" label="Clock"
             capture={() => ({ externalRef: state.clock.externalRef, distributionAmplifier: state.clock.distributionAmplifier, cableFault: state.clock.cableFault })}
             apply={p => set("clock", p)} />
-          <p className="text-[10px] text-zinc-500 pt-1">Data recorded during holdover are explicitly flagged in Whitepaper v2.3 exports (`external_reference_status: HOLDOVER_1PPS_LOST`) and are never silently represented as externally disciplined.</p>
+          <p className="text-[10px] text-zinc-500 pt-1">Data recorded during holdover are explicitly flagged in Whitepaper v2.3.1 exports (`external_reference_status: HOLDOVER_1PPS_LOST`) and are never silently represented as externally disciplined.</p>
         </div>
       </div>
     </div>
