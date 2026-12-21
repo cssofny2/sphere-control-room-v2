@@ -11,7 +11,7 @@ export function nextFocusIndex(index: number, len: number, shift: boolean): numb
 
 const OVERLAY = 'div.fixed.inset-0';
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-const CLOSE_TEXT = /^\s*(close|cancel|dismiss|done|not now|no thanks|start fresh|×|x)\s*$/i;
+const CLOSE_TEXT = /^\s*(close|cancel|dismiss|done|not now|no thanks|start fresh|esc|×|x)\s*$/i;
 
 const visible = (el: HTMLElement) => !el.hidden && el.getClientRects().length > 0;
 const focusables = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);

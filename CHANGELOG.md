@@ -2,6 +2,11 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## [2.6.1] - 2026-12-20
+
+### Fixed
+- **2026-12-20** — Browser-matrix bugs B1-B7: header chips collapse before overflow, nav labels wrap; twin 3D dark scene with environment lighting, auto-framed, two enclosed platforms; readiness gating disables sweep/run with reasons, fault-clear acknowledges linked alarms, Start-fresh scope labelled; invalid routes redirect with notice, command palette lists all workspaces with Esc/arrow/Enter; thermal settling rate/labels, analytics >1 kHz outlier warning, sweep-time label; oscilloscope brand unified, clock/LDV off-state displays blanked; Problems-only contrast, muted text raised. Synthetic simulator, pre-results, planned not built.
+
 ## [2.6.0] - 2026-12-20
 
 ### Changed

@@ -137,7 +137,7 @@ export const Scope = memo(function Scope({ HelpInfo }: { HelpInfo: any }) {
         <div className="sx-body">
           <div className="sx-head">
             <span className={`sx-pled ${sc.power ? (sc.booting ? 'boot' : 'on') : ''}`} aria-hidden="true" />
-            <b>TEKTRONIX 5 SERIES MSO</b><span className="sx-spec">1 GHz · 12-bit ADC · 4 analog channels</span>
+            <b>TELEDYNE LECROY WAVESURFER 4104HD</b><span className="sx-spec">1 GHz · 12-bit ADC · 4 analog channels</span>
             <button type="button" className={`sx-power ${sc.power ? 'on' : ''}`} disabled={!facilityPower} aria-pressed={sc.power} onClick={() => set({ power: !sc.power, running: true })}>{sc.power ? 'Power OFF' : 'Power ON'}</button>
           </div>
 

@@ -350,3 +350,16 @@ html.disp-high-contrast .latest-changes-row { border-color: #a1a1aa; }
 .tour-launch-card:hover { border-color: #7dd3fc; background: #173349; }
 .tour-launch-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
 .tour-launch-card span { display: block; font-size: 12.5px; color: #bfceda; line-height: 1.45; }
+
+/* v2.6.1 B1/B7: header never overflows; chips collapse before actions clip. */
+.workspace-header { max-width: 100vw; overflow: visible; }
+.workspace-brand { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.workspace-actions { flex: 0 0 auto; }
+.header-truth-pill { overflow: hidden; text-overflow: ellipsis; max-width: 34vw; }
+.header-twin-chips { min-width: 0; overflow: hidden; max-height: 44px; }
+.workspace-nav button > span { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+@media (max-width: 1599px) { .header-twin-chips { display: none !important; } }
+@media (max-width: 1279px) { .header-truth-pill { max-width: 22vw; } .workspace-logo span { display: none; } }
+@media (max-width: 900px) { .header-truth-pill { display: none; } }
+.lab-root .text-zinc-500 { color: #a8a8b5; }
+.lab-root button:disabled { opacity: .72; }
