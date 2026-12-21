@@ -48,7 +48,7 @@ export const PLANNED_SIMULATOR_DEFAULTS = {
   thermalGradientHalt: 'halt on thermal-gradient limit — limit unset, qualification-gated (planned/simulated)',
   sesoiDelta: null,
   sesoiStatus: 'δ unset — gated; no confirmatory claim until δ is set after qualification/power analysis',
-  budget: 're-cost after design freeze; earlier $10k/$50k frame ($0 raised) does not constrain the twin design',
+  budget: '$105,000-$123,000 public-price floor excluding quote-only chambers, LDV pair, mu-metal and fabrication; not a total budget or quote ($0 raised)',
 } as const;
 
 /** Frozen now vs qualification-gated (concise; shown in docs and UI tooltip/panel). */
@@ -64,7 +64,7 @@ export const QUALIFICATION_GATED_ITEMS = [
   'piezo servo ≤1 µm repeatability',
   'thermal-gradient halt limit',
   'δ (SESOI) — unset',
-  'budget — re-cost after design freeze',
+  'budget — $105k-$123k floor excluding quote-only; final ask after vendor re-costing',
 ] as const;
 
 export interface TwinPlatformState {

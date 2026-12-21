@@ -2,6 +2,11 @@
 
 Versions follow semantic versioning. The version lives in `package.json`, is shown in the top-left corner of the app next to the S.P.H.E.R.E. logo, and is published directly inside the app's **Version & Changes** section (`#/changelog`).
 
+## [2.6.0] - 2026-12-20
+
+### Changed
+- **2026-12-20** — Aligned virtual lab to Whitepaper v2.3 (DOI 10.5281/zenodo.25469062) and staged LOC-1A: twin sealed platforms, whole-platform rail swap, 0.2/0.4/0.8 m pilot, 1e-7 mbar-class vacuum, ABBA log-ppb estimator, -2e-4/K thermal planning coefficient, $105k-$123k floor excluding quote-only. OSF project 5b6mj / preregistration pd3st public visibility unverified; LOC-1A not yet filed. Synthetic, pre-results, planned not built.
+
 ## [2.5.1] - 2026-12-20
 
 ### Changed

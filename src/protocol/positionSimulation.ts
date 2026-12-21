@@ -36,7 +36,7 @@ export interface PositionSimulationRun {
   observations: PositionObservation[];
   meanRatio: Record<TestPosition, number>;
   meanRatioPpm: Record<TestPosition, number>;
-  /** Whitepaper Section 2.1 location contrast: Δ_ppb = 10^9 * (r̄_A - r̄_B). */
+  /** LOC-1A log estimand: lambda_ppb = 1e9 * ln(r_B / r_A), ABBA blocks; four-outcome NHST/TOST gated on delta. */
   contrastPpb: number;
   contrastPpm: number;
   qualityFlags: string[];
@@ -92,7 +92,9 @@ export function simulatePositionRun(config: PositionSimulationConfig): PositionS
   const baselineRatio = config.nominalTestFrequencyHz / config.nominalReferenceFrequencyHz;
   const observations: PositionObservation[] = [];
 
-  for (const position of ['A', 'B'] as const) {
+  const abbaSequence: TestPosition[] = Array.from({length: config.replicatesPerPosition * 2}, (_, i) => (['A','B','B','A'] as TestPosition[])[i % 4]);
+  const replicateCounters: Record<TestPosition, number> = { A: 0, B: 0 };
+  for (const position of abbaSequence) {
     const positionEffectPpm = position === 'B'
       ? (config.mode === 'hypothetical_injection'
         ? config.hypothesisShiftPpm
@@ -104,7 +106,7 @@ export function simulatePositionRun(config: PositionSimulationConfig): PositionS
       ? config.temperatureDifferenceK
       : 0;
 
-    for (let replicate = 1; replicate <= config.replicatesPerPosition; replicate++) {
+    const replicate = ++replicateCounters[position]; {
       const sharedClockScale = 1 + normalRandom(random) * config.sharedClockNoiseStdPpb * 1e-9;
       const testFrequencyHz = (
         config.nominalTestFrequencyHz * (1 + positionEffectPpm * 1e-6) +
@@ -156,7 +158,7 @@ export function simulatePositionRun(config: PositionSimulationConfig): PositionS
     observations,
     meanRatio,
     meanRatioPpm,
-    contrastPpb: 1e9 * (meanRatio.A - meanRatio.B),
+    contrastPpb: 1e9 * Math.log(meanRatio.B / meanRatio.A),
     contrastPpm: meanRatioPpm.B - meanRatioPpm.A,
     qualityFlags,
   };

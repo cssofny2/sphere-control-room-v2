@@ -94,7 +94,7 @@ const BOM_ITEMS: { cat: Exclude<BomCategory, 'ALL'>; subsystem: string; desc: st
   { cat: 'TVAC', subsystem: 'Ports & Windows', desc: '2× NW40 CF 4-Pin MHV Feedthroughs & 3× AR-Coated 1550 nm Windows', vendor: 'Lesker FT1MH41003 / Accu-Glass', lead: '2–3 Wks', cost: '$6,130.00' },
   { cat: 'RF', subsystem: 'RF Power & Isolation', desc: '100 W Linear RF Amp, Faraday Isolation Tx, LC Box & UHV RG-178/9223', vendor: 'ENI 2100L / CM-RFT-100W-1M', lead: '3–4 Wks', cost: '$13,158.00' },
   { cat: 'METROLOGY', subsystem: '3D Laser Metrology', desc: 'Polytec 3D Scanning Laser Doppler Vibrometer (PSV-500-3D-HV)', vendor: 'Polytec Inc. · PSV-500-3D-HV', lead: '8–12 Wks', cost: '$245,000.00' },
-  { cat: 'METROLOGY', subsystem: 'VNA & Timing', desc: 'Keysight E5080B VNA, SRS FS725 Rubidium Clock & Newport Table', vendor: 'Keysight / SRS / Newport', lead: '2–4 Wks', cost: '$66,270.00' },
+  { cat: 'METROLOGY', subsystem: 'VNA & Timing', desc: 'Keysight E5080B VNA, SRS FS725 Rubidium Clock & seismic-damped twin platform (planned)', vendor: 'Keysight / SRS / Newport', lead: '2–4 Wks', cost: '$66,270.00' },
 ];
 
 function downloadFile(filename: string, content: string, mime: string) {

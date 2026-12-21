@@ -75,15 +75,15 @@ export function toLoc1Record(record: Record<string, any>, index: number, configu
   };
 }
 
-export const WHITEPAPER_VERSION = '1.0';
-export const WHITEPAPER_DATE = '2026-10-22';
+export const WHITEPAPER_VERSION = '2.3';
+export const WHITEPAPER_DATE = '2026-12-20';
 export const WHITEPAPER_URL = 'https://spheredesci.org/whitepaper/';
-export const WHITEPAPER_DOI = '10.5281/zenodo.23583932';
+export const WHITEPAPER_DOI = '10.5281/zenodo.25469062';
 
-export const WHITEPAPER_SCHEMA_ID = 'SPHERE-WP-v1.0-export';
-export const WHITEPAPER_SCHEMA_VERSION = '1.0';
+export const WHITEPAPER_SCHEMA_ID = 'SPHERE-WP-v2.3-export';
+export const WHITEPAPER_SCHEMA_VERSION = '2.3';
 
-/** Minimum CSV/JSON export fields specified in Whitepaper v1.0 Section 3.4. */
+/** Minimum CSV/JSON export fields specified in Whitepaper v2.3 Section 3.4. */
 export const WHITEPAPER_EXPORT_FIELDS = [
   'experiment_id',
   'run_id',
@@ -120,7 +120,7 @@ export function toLoc1Csv(rows: readonly Loc1Record[]): string {
   return [LOC1_FIELDS.map(quote).join(','), ...rows.map(row => LOC1_FIELDS.map(field => quote(row[field])).join(','))].join('\n');
 }
 
-/** Map a simulator record to the Whitepaper v1.0 Section 3.4 minimum export schema without fabricating unmeasured values. */
+/** Map a simulator record to the Whitepaper v2.3 Section 3.4 minimum export schema without fabricating unmeasured values. */
 export function toWhitepaperRecord(
   record: Record<string, any>,
   index: number,

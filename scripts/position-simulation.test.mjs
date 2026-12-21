@@ -61,7 +61,7 @@ const config = overrides => ({
   assert.equal(unlocked.observations.length, 2);
   const holdover = sim.simulatePositionRun(config({ clockLocked: true, clockHoldover: true, fitNoiseStdHz: 0, hypothesisShiftPpm: 2, mode: 'hypothetical_injection', replicatesPerPosition: 2 }));
   assert.ok(holdover.qualityFlags.includes('clock_holdover'));
-  assert.ok(Math.abs(holdover.contrastPpb - -2000) < 1e-3, 'Δ_ppb = 10^9 * (r̄_A - r̄_B) matches Whitepaper v1.0 Section 2.1');
+  assert.ok(Math.abs(holdover.contrastPpb - 2000) < 1e-3, 'lambda_ppb = 1e9 ln(rB/rA) ABBA LOC-1A');
   assert.throws(() => sim.simulatePositionRun(config({ replicatesPerPosition: 0 })), /replicatesPerPosition/);
   assert.throws(() => sim.simulatePositionRun(config({ replicatesPerPosition: 101 })), /must not exceed 100/);
   console.log('PASS clock faults, holdover flag, Δ_ppb contrast and invalid replicate counts are verified');
