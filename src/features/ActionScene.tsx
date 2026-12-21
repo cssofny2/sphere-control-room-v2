@@ -27,7 +27,8 @@ const Gas = ({ dir = 'out', n = 9 }: { dir?: 'out' | 'in'; n?: number }) => (
 const Gauge = ({ rising = false }: { rising?: boolean }) => (
   <g transform="translate(168 14)"><circle r="11" cx="11" cy="11" fill="#06101a" stroke="#475569" /><line x1="11" y1="11" x2="11" y2="3.5" stroke="#7dd3fc" strokeWidth="1.6" strokeLinecap="round" className={rising ? 'as-needle-up' : 'as-needle-down'} style={{ transformOrigin: '11px 11px', transformBox: 'fill-box' }} /></g>
 );
-const Label = ({ t }: { t: string }) => <text x="100" y="114" textAnchor="middle" fontSize="8" fill="#9fb3c8" fontFamily="ui-monospace,monospace">{t}</text>;
+const Label = (_: { t: string }) => null; // caption rendered as HTML below the SVG (see CAPTIONS) so it wraps instead of clipping
+const CAPTIONS: Record<string, string> = { power: 'AC power energises the rack', clock: 'Atomic reference warms up and locks', turbo: 'Turbo pump pulls out the last molecules', rough: 'Roughing pump removes most of the air', vent: 'Vent valve lets air flow back in', door: 'Door state changes pumping and stage permission', thermal: 'Thermostat drives temperature to the setpoint', faraday: 'Cage blocks outside radio noise', isolation: 'Springs float the table above floor vibration', home: 'Stage returns to its home (0, 0, 0)', stage: 'The servo drives the sphere to the new spot', clamp: 'Mechanical clamp locks or frees the stage', rf: 'RF test tone travels to the sphere', calibrate: 'Known standards remove cable errors', sweep: 'The dip in S11 is the resonance', laser: 'Class 2 red beam hits the sphere', ldvscan: 'Mirrors steer the spot over the sphere, point by point', scope: 'Live waveform of the chosen signal', record: 'A measurement is saved to the run', run: 'The workstation records every sweep', fault: 'A fault or alarm needs attention', alarm: 'A fault or alarm needs attention', speed: 'Simulated time runs faster', info: 'Something in the lab changed' };
 
 export function ActionScene({ anim, play }: { anim: AnimKind; play: number }) {
   const body = (() => {
@@ -60,7 +61,7 @@ export function ActionScene({ anim, play }: { anim: AnimKind; play: number }) {
       case 'isolation': return (
         <g><Chamber glow="#a78bfa" /><rect x="46" y="100" width="108" height="6" rx="2" fill="#334155" />{[58, 100, 142].map(x => <path key={x} className="as-spring" d={`M${x} 106 l-4 3 l8 3 l-8 3 l8 3 l-4 3`} fill="none" stroke="#a78bfa" strokeWidth="1.6" style={{ transformOrigin: `${x}px 106px` }} />)}<path className="as-floor" d="M20 116 h160" stroke="#64748b" strokeDasharray="3 3" /><Label t="Springs float the table above floor vibration" /></g>);
       case 'stage': case 'home': return (
-        <g><Chamber /><circle cx="118" cy="52" r="9" fill="none" stroke="#fff" strokeOpacity=".7" strokeDasharray="3 3" /><circle className="as-travel" r="9" cx="82" cy="78" fill="url(#as-cu)" stroke="#fcd34d" strokeWidth=".8" /><path d="M82 78 L118 52" stroke="#7dd3fc" strokeDasharray="3 3" fill="none" /><g fontSize="7" fill="#9fb3c8" fontFamily="ui-monospace,monospace"><text x="150" y="104">X →</text><text x="150" y="114">Z ↑</text></g><Label t={anim === 'home' ? 'Stage returns to its home (0, 0, 0)' : 'The servo drives the sphere to the new spot'} /></g>);
+        <g><Chamber /><circle cx="118" cy="52" r="9" fill="none" stroke="#fff" strokeOpacity=".7" strokeDasharray="3 3" /><circle className="as-travel" r="9" cx="82" cy="78" fill="url(#as-cu)" stroke="#fcd34d" strokeWidth=".8" /><path d="M82 78 L118 52" stroke="#7dd3fc" strokeDasharray="3 3" fill="none" /><g fontSize="7" fill="#9fb3c8" fontFamily="ui-monospace,monospace"><text x="150" y="94">X →</text><text x="150" y="104">Z ↑</text></g><Label t={anim === 'home' ? 'Stage returns to its home (0, 0, 0)' : 'The servo drives the sphere to the new spot'} /></g>);
       case 'clamp': return (
         <g><Chamber /><g className="as-jaw-l"><rect x="80" y="88" width="9" height="12" fill="#cbd5e1" /></g><g className="as-jaw-r"><rect x="111" y="88" width="9" height="12" fill="#cbd5e1" /></g><Label t="Mechanical clamp locks or frees the stage" /></g>);
       case 'rf': return (
@@ -83,9 +84,12 @@ export function ActionScene({ anim, play }: { anim: AnimKind; play: number }) {
     }
   })();
   return (
-    <svg key={play} className="as-scene" viewBox="0 0 200 120" role="img" aria-label={`Animation of: ${anim}`}>
-      <defs><radialGradient id="as-cu" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#ffe3c4" /><stop offset=".4" stopColor="#d9803f" /><stop offset="1" stopColor="#4a2410" /></radialGradient></defs>
-      {body}
-    </svg>
+    <div key={play}>
+      <svg className="as-scene" viewBox="0 0 200 112" role="img" aria-label={`Animation of: ${anim}`}>
+        <defs><radialGradient id="as-cu" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#ffe3c4" /><stop offset=".4" stopColor="#d9803f" /><stop offset="1" stopColor="#4a2410" /></radialGradient></defs>
+        {body}
+      </svg>
+      <p className="as-caption">{CAPTIONS[anim] || CAPTIONS.info}</p>
+    </div>
   );
 }

@@ -224,8 +224,8 @@ export const Scope = memo(function Scope({ HelpInfo }: { HelpInfo: any }) {
 
           <div className="sx-card sx-meas">
             <div className="sx-card-h">Measurements <span className="sx-sub">(live, from the captured screen)</span></div>
-            <table><thead><tr><th>Ch</th><th>Signal</th><th>Frequency</th><th>Period</th><th>Pk-pk</th><th>RMS (AC)</th><th>Mean</th></tr></thead>
-              <tbody>{enabledIds.length ? enabledIds.map(id => { const m = sc.measure?.[id]; return <tr key={id}><td style={{ color: CH_COLOR[id] }}><b>{id.toUpperCase()}</b></td><td>{SCOPE_SOURCES[channels[id].source].label}</td><td>{m?.freq ? `${m.dense ? '≈ ' : ''}${fmtF(m.freq)}` : '—'}</td><td>{m?.period ? fmtT(m.period) : '—'}</td><td>{m ? fmtV(m.vpp) : '—'}</td><td>{m ? fmtV(m.vrms) : '—'}</td><td>{m ? fmtV(m.vmean) : '—'}</td></tr>; }) : <tr><td colSpan={7}>Turn a channel on to see measurements.</td></tr>}</tbody></table>
+            <div className="sx-meas-scroll"><table><thead><tr><th>Ch</th><th>Signal</th><th>Frequency</th><th>Period</th><th>Pk-pk</th><th>RMS (AC)</th><th>Mean</th></tr></thead>
+              <tbody>{enabledIds.length ? enabledIds.map(id => { const m = sc.measure?.[id]; return <tr key={id}><td style={{ color: CH_COLOR[id] }}><b>{id.toUpperCase()}</b></td><td>{SCOPE_SOURCES[channels[id].source].label}</td><td>{m?.freq ? `${m.dense ? '≈ ' : ''}${fmtF(m.freq)}` : '—'}</td><td>{m?.period ? fmtT(m.period) : '—'}</td><td>{m ? fmtV(m.vpp) : '—'}</td><td>{m ? fmtV(m.vrms) : '—'}</td><td>{m ? fmtV(m.vmean) : '—'}</td></tr>; }) : <tr><td colSpan={7}>Turn a channel on to see measurements.</td></tr>}</tbody></table></div>
             {enabledIds.some(id => sc.measure?.[id]?.dense) && <p className="sx-hint">“≈” means the signal is faster than the screen can resolve cycle-by-cycle (shown as a solid band); the frequency is the instrument’s nominal value. Shorten the timebase to see the cycles.</p>}
           </div>
         </div>

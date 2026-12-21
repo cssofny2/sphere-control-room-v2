@@ -74,6 +74,8 @@
 .sx-meas th { padding: 4px 8px; color: #738598; font-size: 10px; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
 .sx-meas td { padding: 4px 8px; border-top: 1px solid #16212e; color: #dbe8f6; }
 .sx-meas { overflow-x: auto; }
+.sx-meas-scroll { width: 100%; overflow-x: auto; }
+.sx-meas-scroll table { min-width: 560px; }
 .sx-uses { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .sx-uses li { display: grid; gap: 1px; padding: 6px 8px; border-left: 3px solid #38bdf8; border-radius: 0 6px 6px 0; background: #0a1118; }
 .sx-uses b { color: #e8f1fb; font-size: 12.5px; } .sx-uses span { color: #9db3c9; font-size: 12px; line-height: 1.45; }
