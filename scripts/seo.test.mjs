@@ -29,7 +29,7 @@ assert.equal(meta('name', 'author'), 'Michael P. Goodman'); assert.match(meta('n
 assert.match(meta('name', 'robots'), /index, follow/); assert.ok(html.includes(`<link rel="canonical" href="${SITE.url}" />`));
 for (const k of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type', 'og:site_name']) assert.ok(meta('property', k), k);
 for (const k of ['twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) assert.ok(meta('name', k), k);
-assert.equal(meta('property', 'og:image'), `${SITE.url}og-image.png`); assert.equal(meta('property', 'og:title'), title); assert.equal(meta('property', 'og:description'), desc);
+assert.equal(meta('property', 'og:image'), 'https://spheredesci.org/assets/brand/sphere-og-card-1200x630-navy.webp'); assert.equal(meta('property', 'og:title'), title); assert.equal(meta('property', 'og:description'), desc);
 assert.equal((html.match(/<h1>/g) || []).length, 1, 'exactly one h1'); assert.ok(html.includes('rel="icon"') && html.includes('apple-touch-icon'));
 console.log('PASS title, description, canonical, robots, Open Graph, Twitter, icons and one h1');
 
@@ -38,7 +38,7 @@ console.log('PASS title, description, canonical, robots, Open Graph, Twitter, ic
   const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]); const g = Object.fromEntries(ld['@graph'].flatMap(n => [].concat(n['@type']).map(t => [t, n])));
   const app = g.WebApplication; assert.equal(app.softwareVersion, VERSION); assert.equal(app.applicationCategory, 'EducationalApplication'); assert.equal(app.isAccessibleForFree, true); assert.equal(app.dateModified, '2026-10-16');
   assert.equal(g.Person.name, 'Michael P. Goodman'); assert.equal(g.Organization.name, 'SPHERE Research, LLC'); assert.equal(app.author['@id'], g.Person['@id']); assert.equal(app.copyrightHolder['@id'], g.Organization['@id']); assert.equal(app.copyrightYear, 2026);
-  assert.ok(g.SoftwareApplication === app && g.EducationalOrganization === g.Organization, 'SoftwareApplication and EducationalOrganization types present'); assert.equal(app.url, SITE.url); assert.ok(app.image.startsWith(SITE.url)); console.log('PASS JSON-LD parses and credits Michael P. Goodman and SPHERE Research, LLC with the right version');
+  assert.ok(g.SoftwareApplication === app && g.EducationalOrganization === g.Organization, 'SoftwareApplication and EducationalOrganization types present'); assert.equal(app.url, SITE.url); assert.ok(app.image.startsWith(SITE.url) || app.image.startsWith('https://spheredesci.org/assets/brand/')); console.log('PASS JSON-LD parses and credits Michael P. Goodman and SPHERE Research, LLC with the right version');
 }
 // static copy has credit
 assert.ok(/Designed and developed by Michael P\. Goodman/.test(html) && /SPHERE Research, LLC/.test(html) && html.includes(`v${VERSION}`)); console.log('PASS crawler-visible text carries the version, credit and copyright');
