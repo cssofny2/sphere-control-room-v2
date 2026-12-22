@@ -1,3 +1,5 @@
+![Project S.P.H.E.R.E.](https://raw.githubusercontent.com/cssofny2/spheredesci.org/main/assets/brand/sphere-banner-navy.svg)
+
 # S.P.H.E.R.E. Metrology Lab
 
 A Vite + React + TypeScript package for the S.P.H.E.R.E. location-variable metrology laboratory simulator and Spatial Field Explorer.
