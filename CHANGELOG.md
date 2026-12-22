@@ -6,6 +6,8 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 
 ### Added
 
+- Lab Overview simulated lab window: a device-level overlay synced to each Start Here step — power distribution, reference clock, VNA, DAQ/scope, sealed twin platforms with ABBA rail swap, stage/servo, LDV beam, roughing/turbo pumps, acquisition monitor and quality/export gate — with animated signal paths, before/after state, synthetic readouts, click-a-device inspection, reduced-motion support and mobile stacking. Simulation only; no physical lab or instrument is connected.
+
 - Simplified mobile view (<768 px): workstation notice, plain-English summary, twin-platform status, run/pause + scenario, simplified frequency/Δ ppb readout; full simulator on demand. Desktop unchanged.
 - Lab Overview guided “Start here” workflow: seven live-checked steps (power on, configure twin spheres, pump down & stabilize, calibrate, ABBA sequence, monitor quality, analyze/export/review) with progress ring, twin-platform diagram, simulation-only truth notice, and actions wired to the real simulator controls. Existing lab map, inspector, readiness, alarms and help index retained below.
 

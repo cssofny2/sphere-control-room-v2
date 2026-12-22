@@ -9,6 +9,7 @@ import {
 import './overview.css';
 import { HELP_KEYS, OVERVIEW_HELP, getHelp } from './overviewHelp';
 import { EquipArt, StageArt } from './OverviewArt';
+import SimulatedLabViewport from './SimulatedLabViewport';
 import { AlertBadge } from '../features/AlertBadge';
 import { getAlert, type AlertKey } from '../features/alerts';
 import { LabClock } from '../features/LabClock';
@@ -422,35 +423,11 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
             <div className="ov-hero-copy">
               <div className="ov-eyebrow">Start here · Guided workflow</div>
               <h2>Run the virtual lab, step by step</h2>
-              <p>Seven steps from power-on to an exported, reviewable run. Each step checks the live simulator and unlocks the next. Click any step to inspect it.</p>
+              <p>Seven steps from power-on to an exported, reviewable run. Each step checks the live simulator and unlocks the next. Click any step or device in the simulated lab window to see exactly what it does.</p>
               <div className="ov-truth">
                 <ShieldCheck size={14} aria-hidden="true" />
                 <span><b>Simulation only.</b> Synthetic data, pre-results. No physical lab or instrument is connected; the twin platforms are planned, not built.</span>
               </div>
-            </div>
-            <div className="ov-hero-art" aria-hidden="true">
-              <svg viewBox="0 0 320 190" role="presentation">
-                <defs>
-                  <linearGradient id="ovg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#22f0d4" /><stop offset=".55" stopColor="#3b82f6" /><stop offset="1" stopColor="#8b4cf6" /></linearGradient>
-                  <linearGradient id="ovg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f0b27a" /><stop offset="1" stopColor="#c87333" /></linearGradient>
-                </defs>
-                <polygon points="160,8 292,62 292,150 160,182 28,150 28,62" fill="none" stroke="#3b82f655" strokeWidth="1.5" />
-                <polygon points="160,8 160,182 28,62 292,62 28,150 292,150" fill="none" stroke="#3b82f622" strokeWidth="1" />
-                {[118, 202].map((cx, i) => (
-                  <g key={cx} fill="none" stroke={i ? 'url(#ovg2)' : 'url(#ovg1)'} strokeWidth="1.4">
-                    <circle cx={cx} cy="95" r="46" />
-                    <ellipse cx={cx} cy="95" rx="46" ry="16" />
-                    <ellipse cx={cx} cy="95" rx="16" ry="46" />
-                    <ellipse cx={cx} cy="95" rx="34" ry="34" strokeDasharray="3 5" opacity=".7" />
-                    <circle cx={cx} cy="95" r="4" fill={i ? '#c87333' : '#22f0d4'} stroke="none" />
-                  </g>
-                ))}
-                <line x1="118" y1="95" x2="202" y2="95" stroke="#e6eef8" strokeWidth="1" strokeDasharray="4 4" opacity=".65" />
-                <text x="160" y="82" textAnchor="middle" fill="#cfe0f1" fontSize="11" fontFamily="ui-monospace,monospace">0.400 m</text>
-                <text x="118" y="160" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700">A</text>
-                <text x="202" y="160" textAnchor="middle" fill="#f0b27a" fontSize="12" fontWeight="700">B</text>
-              </svg>
-              <div className="ov-hero-cap">Twin identical enclosed platforms · synchronized ABBA</div>
             </div>
             <div className="ov-hero-progress">
               <div className="ov-prog-ring" style={{ '--p': workflowPct } as React.CSSProperties}><b>{workflowPct}%</b><span>workflow</span></div>
@@ -461,6 +438,19 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
               </div>
             </div>
           </div>
+
+          <SimulatedLabViewport
+            activeStep={activeStep}
+            stepTitle={steps[activeStep].title}
+            stepDone={steps[activeStep].done}
+            selected={selected}
+            reduced={reduced}
+            onDevice={(id, step) => { setSelected(id); setPickedStep(step); }}
+            facility={f} chamber={c} stage={st} vna={v} ldv={l} scope={sc} clock={ck} experiment={ex}
+            clockText={clockText} pressureText={lab.fmtPressure(c.pressure)} pressureFrac={pressureFrac}
+            returnPct={returnPct} records={records.length} accepted={accepted} suspect={suspect} failed={failed}
+            qualityText={qualityText} criticalCount={criticalCount}
+          />
 
           <ol className="ov-steps">
             {steps.map((step, i) => {
