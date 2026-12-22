@@ -24,10 +24,14 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
     const bad = css.split('\n').filter(l => /animation:\s*(al-flash|al-shake|ov-glow|ov-errglow|ov-attn|ov-stuck)\b[^;]*infinite/.test(l));
     assert.deepEqual(bad, [], `${name}: attention glows and shakes must stop after a few cycles (box-shadow and filter animations repaint every frame)`);
   }
-  assert.ok(!/animation:/.test(ov) && !/@keyframes/.test(ov), 'overview cards have no animation at all (Mike 2026-12-20: static professional visuals)');
+  const ovStatic = ov.split('/* Simulated lab window overlay')[0];
+  assert.ok(!/animation:/.test(ovStatic) && !/@keyframes/.test(ovStatic), 'overview cards/art stay static (Mike 2026-12-20); only the simulated lab window animates (Mike 2026-12-22)');
+  const simCss = ov.split('/* Simulated lab window overlay')[1] || '';
+  assert.ok(simCss && !/animation:\s*(?!ovSim)/.test(simCss.replace(/animation:none/g, '')), 'simulated-window animation is limited to the ovSim device/signal keyframes');
+  assert.ok(/prefers-reduced-motion:reduce/.test(simCss) && /\.ov-sim\.is-reduced/.test(simCss), 'simulated-window animation honors reduced motion');
   assert.ok(!/ova-(spin|ripple|flick|drift|suck|scroll|sweep|beat|bolt|dash|spring|row|pop|draw)/.test(read('../src/overview/OverviewArt.tsx')), 'overview equipment art has no animated hooks');
   assert.ok(!/animateMotion/.test(read('../src/overview/LabOverview.tsx')), 'overview routes have no moving packets');
-  console.log('PASS overview visuals are static: no card/art/route animation');
+  console.log('PASS overview cards/art are static; simulated-window device animation is scoped and reduced-motion safe');
 }
 {
   const css = read('../src/index.css');
