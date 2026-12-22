@@ -20,7 +20,6 @@
     "git log": true,
     "npm test": true,
     "npm run build": true,
-    "npm run lint": true,
     "git push": false,
     "git commit": false,
     "gh pr merge": false,
