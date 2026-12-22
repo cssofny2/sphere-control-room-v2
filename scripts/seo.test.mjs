@@ -29,7 +29,7 @@ assert.equal(meta('name', 'author'), 'Michael P. Goodman'); assert.match(meta('n
 assert.match(meta('name', 'robots'), /index, follow/); assert.ok(html.includes(`<link rel="canonical" href="${SITE.url}" />`));
 for (const k of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type', 'og:site_name']) assert.ok(meta('property', k), k);
 for (const k of ['twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) assert.ok(meta('name', k), k);
-assert.equal(meta('property', 'og:image'), `${SITE.url}og-image.png`); assert.equal(meta('property', 'og:title'), title); assert.equal(meta('property', 'og:description'), desc);
+assert.equal(meta('property', 'og:image'), 'https://spheredesci.org/assets/brand/sphere-og-card-1200x630-navy.webp'); assert.equal(meta('property', 'og:title'), title); assert.equal(meta('property', 'og:description'), desc);
 assert.equal((html.match(/<h1>/g) || []).length, 1, 'exactly one h1'); assert.ok(html.includes('rel="icon"') && html.includes('apple-touch-icon'));
 console.log('PASS title, description, canonical, robots, Open Graph, Twitter, icons and one h1');
 
