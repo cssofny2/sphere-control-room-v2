@@ -9,8 +9,6 @@
   "theme_color": "#06080d",
   "icons": [
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "https://spheredesci.org/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "brand/sphere-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "https://spheredesci.org/assets/brand/sphere-icon-512.webp", "sizes": "512x512", "type": "image/webp", "purpose": "any" }
+    { "src": "brand/sphere-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }
