@@ -1,22 +1,33 @@
 // Canvas textures for the things printed on Dr. Wire: the S.P.H.E.R.E. logo patch (chest and back of the lab coat),
-// his ID badge and the pocket outlines. Drawn in code so there is nothing to download and nothing to go missing.
-// The mark follows the project's favicon: a dark rounded square with a light-blue sphere and an orbit ring.
+// his ID badge and the pocket outlines. The mark is the official transparent twin-cube logo
+// (public/brand/sphere-mark.svg, 2026-12-22 package); textures redraw once it loads.
 import * as THREE from 'three';
 
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const markImg = new Image();
+let markReady = false;
+const redraws: Array<() => void> = [];
+markImg.onload = () => { markReady = true; redraws.forEach(r => r()); };
+markImg.src = '/brand/sphere-mark.svg';
+
 const make = (w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) => {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const c = cv.getContext('2d'); if (c) draw(c, w, h);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
+  const c = cv.getContext('2d');
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  const render = () => { if (c) { c.clearRect(0, 0, w, h); draw(c, w, h); } t.needsUpdate = true; };
+  redraws.push(render); render();
+  return t;
 };
 
-/** The logo mark alone, drawn in a square of side `s` whose top-left corner is (x, y). */
+/** The official twin-cube mark alone, drawn in a square of side `s` whose top-left corner is (x, y).
+    Transparent artwork on a navy plate so it reads on the white coat and badge. */
 export function drawMark(c: CanvasRenderingContext2D, x: number, y: number, s: number) {
   c.save(); c.translate(x, y);
-  c.fillStyle = '#06080d'; c.beginPath(); c.roundRect(0, 0, s, s, s * 0.22); c.fill();
-  const g = c.createRadialGradient(s * 0.35, s * 0.3, 0, s * 0.35, s * 0.3, s * 0.75); g.addColorStop(0, '#e9fbff'); g.addColorStop(0.45, '#4cc3f0'); g.addColorStop(1, '#0a4a78');
-  c.fillStyle = g; c.beginPath(); c.arc(s / 2, s / 2, s * 0.265, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = 'rgba(159,211,240,0.9)'; c.lineWidth = s * 0.034; c.beginPath(); c.ellipse(s / 2, s / 2, s * 0.42, s * 0.14, (-24 * Math.PI) / 180, 0, Math.PI * 2); c.stroke();
+  const g = c.createRadialGradient(s * 0.5, s * 0.38, 0, s * 0.5, s * 0.38, s * 0.72);
+  g.addColorStop(0, '#164e63'); g.addColorStop(0.58, '#0b1d33'); g.addColorStop(1, '#000b26');
+  c.fillStyle = g; c.beginPath(); c.roundRect(0, 0, s, s, s * 0.18); c.fill();
+  c.strokeStyle = 'rgba(43,77,112,0.9)'; c.lineWidth = Math.max(1, s * 0.012); c.stroke();
+  if (markReady) c.drawImage(markImg, s * 0.06, s * 0.06, s * 0.88, s * 0.88);
   c.restore();
 }
 

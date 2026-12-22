@@ -37,6 +37,6 @@ with sync_playwright() as p:
     check("built page title, canonical and structured-data version are right", d['title'].startswith('S.P.H.E.R.E.') and d['canon'] == 'https://lab.spheredesci.org/' and d['ld'] == VER, d)
     r = pg.request.get(BASE + 'sitemap.xml'); check("sitemap.xml is served as XML with the canonical URL", r.ok and '<loc>https://lab.spheredesci.org/</loc>' in r.text() and 'xml' in r.headers.get('content-type', ''), r.headers)
     r = pg.request.get(BASE + 'robots.txt'); check("robots.txt points at the sitemap", 'Sitemap: https://lab.spheredesci.org/sitemap.xml' in r.text())
-    for f in ['og-image.png', 'favicon.svg', 'apple-touch-icon.png']:
+    for f in ['favicon.svg', 'brand/sphere-mark.svg', 'manifest.webmanifest']:
         check(f"{f} is served", pg.request.get(BASE + f).ok)
     b.close()
