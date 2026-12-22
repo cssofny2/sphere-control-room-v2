@@ -62,7 +62,7 @@ export default function MobileLab({ onFull }: { onFull: () => void }) {
         <a className="mobile-link" href="https://spheredesci.org/understand/">Plain-English explainer &amp; chapters</a>
         <a className="mobile-link" href="https://spheredesci.org/whitepaper/">Whitepaper</a>
       </details>
-      <footer><img className="mobile-footer-mark" src="/brand/sphere-mark.svg" alt="" width={18} height={18} /> SPHERE Research, LLC · Pre-results · $0 raised</footer>
+      <footer><img className="mobile-footer-mark" src="/brand/sphere-mark.svg" alt="" width={21} height={23} /> SPHERE Research, LLC · Pre-results · $0 raised</footer>
     </main>
   );
 }
