@@ -6,7 +6,7 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 
 ### Changed
 
-- Lab logo now uses Mike's transparent twin-cube artwork at 130% of prior size: header 44→57 px tall (38→49 px small screens), Lab Overview title 34→44 px, footer 18→23 px; favicon and brand mark updated, transparency preserved, navy plate removed.
+- Lab logo now uses Mike's transparent twin-cube artwork enlarged: header 44→110 px tall (38→84 px small screens; requested 330% of original = 145 px capped at max fitting 110 px to avoid header consuming the workspace), Lab Overview title 34→88 px, footer 18→46 px; favicon and brand mark updated, transparency preserved, navy plate removed.
 
 ### Added
 

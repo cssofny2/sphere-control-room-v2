@@ -59,7 +59,7 @@ export default function WorkspaceHeader(props: Props) {
           <Menu size={17} />
         </button>
         <a className="workspace-logo" href="https://spheredesci.org/demo" target="_blank" rel="noreferrer" aria-label="S.P.H.E.R.E. project website">
-          <img className="workspace-logo-mark" src="/brand/sphere-mark.svg" alt="" width={53} height={57} /><span>S.P.H.E.R.E.<small>SIMULATOR</small></span>
+          <img className="workspace-logo-mark" src="/brand/sphere-mark.svg" alt="" width={102} height={110} /><span>S.P.H.E.R.E.<small>SIMULATOR</small></span>
         </a>
         <button
           type="button"
