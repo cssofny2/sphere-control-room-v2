@@ -7,6 +7,7 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 ### Added
 
 - Simplified mobile view (<768 px): workstation notice, plain-English summary, twin-platform status, run/pause + scenario, simplified frequency/Δ ppb readout; full simulator on demand. Desktop unchanged.
+- Lab Overview guided “Start here” workflow: seven live-checked steps (power on, configure twin spheres, pump down & stabilize, calibrate, ABBA sequence, monitor quality, analyze/export/review) with progress ring, twin-platform diagram, simulation-only truth notice, and actions wired to the real simulator controls. Existing lab map, inspector, readiness, alarms and help index retained below.
 
 ## [2.6.3] - 2026-12-20
 

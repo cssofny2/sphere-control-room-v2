@@ -2,7 +2,8 @@ import { fmtTemperature, getUnits } from '../features/units';
 import { useUnits } from '../features/useUnits';
 import React, { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, AlertTriangle, CheckCircle2, ChevronRight, Cpu, Power, Radio, ScanLine,
+  Activity, AlertTriangle, BarChart3, CheckCircle2, ChevronRight, ClipboardCheck, Cpu, Download,
+  FlaskConical, Gauge, Play, Power, Radio, Repeat, ScanLine, Settings2,
   ShieldCheck, Target, TimerReset, Thermometer, Wind,
 } from 'lucide-react';
 import './overview.css';
@@ -109,6 +110,7 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
   const [feedTab, setFeedTab] = useState<'alarms' | 'events'>('alarms');
   const [eventFilter, setEventFilter] = useState<'all' | 'problems'>('all');
   const [query, setQuery] = useState('');
+  const [pickedStep, setPickedStep] = useState<number | null>(null);
 
   useEffect(() => { savePrefs({ showHelp }); }, [showHelp]);
 
@@ -264,6 +266,97 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
   const poweredCount = [ck.power, v.power, sc.power, l.power].filter(Boolean).length;
   const qualityText = records.length ? String(quality).toUpperCase() : 'NO DATA';
 
+  /* Guided Start Here workflow. Every check reads the live simulator state;
+     actions dispatch the same commands as the instrument pages. */
+  const patch = (domain: string, p: any) => dispatch({ type: 'PATCH', domain, patch: p });
+  const steps = [
+    {
+      n: 1, icon: Power, title: 'Power on', page: 'dashboard',
+      goal: 'Bring the simulated facility online and let the reference clock lock.',
+      why: 'Every instrument shares one 10 MHz reference. Nothing can be trusted until it is locked.',
+      items: [
+        { label: 'Main breaker on', ok: f.power },
+        { label: 'Reference clock powered', ok: ck.power },
+        { label: `Clock locked (${clockText})`, ok: ck.locked && !s.failures.clockDrift },
+        { label: 'Oscilloscope running', ok: sc.power && sc.running },
+      ],
+      action: { label: f.power ? 'Power is on' : 'Power on the lab', disabled: f.power, run: () => { dispatch({ type: 'POWER', value: true }); patch('clock', { power: true }); patch('scope', { power: true, running: true }); } },
+    },
+    {
+      n: 2, icon: Settings2, title: 'Configure the twin spheres', page: 'chamber',
+      goal: 'Seal and shield the twin enclosed platforms (101.6 mm copper spheres, 0.400 m pilot separation).',
+      why: 'Shielding and isolation keep outside fields and vibration from masquerading as a position effect.',
+      items: [
+        { label: 'Chamber door closed', ok: !c.doorOpen },
+        { label: 'Faraday shielding on', ok: c.faraday },
+        { label: 'Vibration isolation on', ok: c.isolation },
+        { label: 'Thermostat controlling', ok: !!c.thermostat },
+      ],
+      action: { label: 'Seal & shield', disabled: !f.power, run: () => patch('chamber', { doorOpen: false, faraday: true, isolation: true, thermostat: true }) },
+    },
+    {
+      n: 3, icon: Gauge, title: 'Pump down & stabilize', page: 'chamber',
+      goal: 'Reach deep vacuum and a steady temperature before measuring anything.',
+      why: 'Air damping and thermal drift move the resonance far more than the effect being tested.',
+      items: [
+        { label: 'Pumps running', ok: !!(c.roughing || c.turbo) },
+        { label: `Deep vacuum (${lab.fmtPressure(c.pressure)})`, ok: c.pressure < 1e-3 && !s.failures.vacuumLeak },
+        { label: 'Temperature steady (±0.03 °C)', ok: tempSteady },
+        { label: 'Stage homed and still', ok: st.homed && !st.moving && !st.settling },
+      ],
+      action: { label: 'Start pumps & home stage', disabled: !f.power || c.doorOpen, run: () => { patch('chamber', { vent: false, roughing: true }); dispatch({ type: 'HOME_STAGE' }); } },
+    },
+    {
+      n: 4, icon: ClipboardCheck, title: 'Calibrate the instruments', page: 'vna',
+      goal: 'Calibrate the VNA and align the laser vibrometer on the sphere.',
+      why: 'Calibration removes cable and fixture errors; a strong laser return means a clean vibration signal.',
+      items: [
+        { label: 'VNA on, RF transmitting', ok: v.power && v.rf },
+        { label: 'VNA calibration valid', ok: !!v.calibrated },
+        { label: 'LDV shutter open', ok: l.power && l.shutter },
+        { label: `Laser return strong (${returnPct}%)`, ok: l.shutter && returnPct >= 40 },
+      ],
+      action: { label: 'Calibrate & align', disabled: !f.power, run: () => { patch('vna', { power: true, rf: true }); dispatch({ type: 'CALIBRATE_VNA', calType: 'SOLT 1-Port' }); patch('ldv', { power: true, shutter: true, genOn: true }); dispatch({ type: 'LDV_AUTO_ALIGN' }); } },
+    },
+    {
+      n: 5, icon: Repeat, title: 'Run the ABBA sequence', page: 'protocol',
+      goal: 'Measure A–B–B–A in synchronized blocks so drift cancels instead of faking a shift.',
+      why: 'ABBA ordering, sphere swaps and sham runs separate a real position effect from procedure artefacts. Standard physics expects no shift.',
+      items: [
+        { label: `Readiness checks pass (${passed}/${checks.length})`, ok: passed === checks.length },
+        { label: ex.scanActive ? `Sequence running (${Math.round((ex.scanProgress || 0) * 100)}%)` : 'Sequence started', ok: ex.scanActive || records.length > 0 },
+        { label: `Records captured (${records.length})`, ok: records.length > 0 },
+      ],
+      action: { label: ex.scanActive ? 'Sequence running…' : 'Start simulated scan', disabled: !f.power || ex.scanActive || passed < checks.length, run: () => dispatch({ type: 'START_SCAN', kind: 'axis' }) },
+    },
+    {
+      n: 6, icon: Activity, title: 'Monitor quality', page: 'runs',
+      goal: 'Watch alarms and the quality gate while data comes in. Fix causes, not symptoms.',
+      why: 'Suspect points are re-measured automatically; failed points must never quietly enter the result.',
+      items: [
+        { label: `No critical alarms (${criticalCount})`, ok: criticalCount === 0 },
+        { label: `Accepted points (${accepted})`, ok: accepted > 0 },
+        { label: `No failed points (${failed})`, ok: failed === 0 },
+        { label: `Data quality: ${qualityText}`, ok: records.length > 0 && !/fail/i.test(qualityText) },
+      ],
+      action: { label: 'Open Experiment Runs', disabled: false, run: () => go('runs') },
+    },
+    {
+      n: 7, icon: BarChart3, title: 'Analyze, export & review', page: 'insights',
+      goal: 'Compare positions, check uncertainty, then export the run with its conditions.',
+      why: 'A null result (Δf = 0) is a publishable answer. The export keeps simulation and any imported data visibly distinct.',
+      items: [
+        { label: 'Run data available', ok: records.length > 0 },
+        { label: 'Quality gate reviewed', ok: records.length > 0 && scoreTotal > 0 },
+        { label: 'Ready to export / notebook', ok: records.length > 0 },
+      ],
+      action: { label: 'Open Insights', disabled: false, run: () => go('insights') },
+    },
+  ].map(step => ({ ...step, done: step.items.every(i => i.ok), doneCount: step.items.filter(i => i.ok).length }));
+  const currentStep = steps.findIndex(step => !step.done);
+  const activeStep = pickedStep ?? (currentStep === -1 ? steps.length - 1 : currentStep);
+  const workflowPct = Math.round((steps.filter(step => step.done).length / steps.length) * 100);
+
   const tiles = [
     { k: 'ov.kpi_readiness', label: 'Readiness', icon: ShieldCheck, val: `${passed} / ${checks.length}`, sub: passed === checks.length ? 'All checks pass' : `${checks.length - passed} to fix`, hex: !f.power ? TONE_HEX.off : passed === checks.length ? TONE_HEX.ok : TONE_HEX.info, ring: (passed / checks.length) * 100 },
     { k: 'ov.kpi_online', label: 'Instruments on', icon: Power, val: `${poweredCount} / 4`, sub: 'Clock · VNA · Scope · LDV', hex: poweredCount === 4 ? TONE_HEX.ok : poweredCount ? TONE_HEX.info : TONE_HEX.off },
@@ -322,6 +415,89 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
             <span className="ov-qwrap"><button type="button" className="ov-btn" onClick={resetView}>Reset view</button><Q k="ov.reset_view" /></span>
             <span className="ov-qwrap"><button type="button" className="ov-btn" aria-pressed={showHelp} onClick={() => setShowHelp(x => !x)}>? Help icons: {showHelp ? 'On' : 'Off'}</button><Q k="ov.help_icons" /></span>
           </div>
+        </div>
+
+        <div className="ov-hero" aria-label="Start here: guided lab workflow">
+          <div className="ov-hero-top">
+            <div className="ov-hero-copy">
+              <div className="ov-eyebrow">Start here · Guided workflow</div>
+              <h2>Run the virtual lab, step by step</h2>
+              <p>Seven steps from power-on to an exported, reviewable run. Each step checks the live simulator and unlocks the next. Click any step to inspect it.</p>
+              <div className="ov-truth">
+                <ShieldCheck size={14} aria-hidden="true" />
+                <span><b>Simulation only.</b> Synthetic data, pre-results. No physical lab or instrument is connected; the twin platforms are planned, not built.</span>
+              </div>
+            </div>
+            <div className="ov-hero-art" aria-hidden="true">
+              <svg viewBox="0 0 320 190" role="presentation">
+                <defs>
+                  <linearGradient id="ovg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#22f0d4" /><stop offset=".55" stopColor="#3b82f6" /><stop offset="1" stopColor="#8b4cf6" /></linearGradient>
+                  <linearGradient id="ovg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f0b27a" /><stop offset="1" stopColor="#c87333" /></linearGradient>
+                </defs>
+                <polygon points="160,8 292,62 292,150 160,182 28,150 28,62" fill="none" stroke="#3b82f655" strokeWidth="1.5" />
+                <polygon points="160,8 160,182 28,62 292,62 28,150 292,150" fill="none" stroke="#3b82f622" strokeWidth="1" />
+                {[118, 202].map((cx, i) => (
+                  <g key={cx} fill="none" stroke={i ? 'url(#ovg2)' : 'url(#ovg1)'} strokeWidth="1.4">
+                    <circle cx={cx} cy="95" r="46" />
+                    <ellipse cx={cx} cy="95" rx="46" ry="16" />
+                    <ellipse cx={cx} cy="95" rx="16" ry="46" />
+                    <ellipse cx={cx} cy="95" rx="34" ry="34" strokeDasharray="3 5" opacity=".7" />
+                    <circle cx={cx} cy="95" r="4" fill={i ? '#c87333' : '#22f0d4'} stroke="none" />
+                  </g>
+                ))}
+                <line x1="118" y1="95" x2="202" y2="95" stroke="#e6eef8" strokeWidth="1" strokeDasharray="4 4" opacity=".65" />
+                <text x="160" y="82" textAnchor="middle" fill="#cfe0f1" fontSize="11" fontFamily="ui-monospace,monospace">0.400 m</text>
+                <text x="118" y="160" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="700">A</text>
+                <text x="202" y="160" textAnchor="middle" fill="#f0b27a" fontSize="12" fontWeight="700">B</text>
+              </svg>
+              <div className="ov-hero-cap">Twin identical enclosed platforms · synchronized ABBA</div>
+            </div>
+            <div className="ov-hero-progress">
+              <div className="ov-prog-ring" style={{ '--p': workflowPct } as React.CSSProperties}><b>{workflowPct}%</b><span>workflow</span></div>
+              <div className="ov-prog-meta">
+                <b>{currentStep === -1 ? 'Workflow complete' : `Step ${currentStep + 1} of ${steps.length}`}</b>
+                <span>{currentStep === -1 ? 'Analyze and export your run.' : steps[currentStep].title}</span>
+                <span className="ov-mono">{passed}/{checks.length} readiness · {openAlarms.length} alarms · {records.length} records</span>
+              </div>
+            </div>
+          </div>
+
+          <ol className="ov-steps">
+            {steps.map((step, i) => {
+              const Icon = step.icon;
+              const state = step.done ? 'done' : i === currentStep ? 'current' : 'todo';
+              const openStep = i === activeStep;
+              return (
+                <li key={step.n} className={`ov-step is-${state}${openStep ? ' is-open' : ''}`}>
+                  <button type="button" className="ov-step-head" aria-expanded={openStep} onClick={() => setPickedStep(openStep ? null : i)}>
+                    <span className="ov-step-num">{step.done ? '✓' : step.n}</span>
+                    <span className="ov-step-icon" aria-hidden="true"><Icon size={16} /></span>
+                    <span className="ov-step-titles"><b>Step {step.n}: {step.title}</b><small>{step.done ? 'Complete' : i === currentStep ? 'Do this now' : `${step.doneCount}/${step.items.length} checks`}</small></span>
+                    <ChevronRight size={16} className="ov-step-chev" aria-hidden="true" />
+                  </button>
+                  {openStep && (
+                    <div className="ov-step-body">
+                      <p><b>Goal:</b> {step.goal}</p>
+                      <p className="ov-step-why"><b>Why it matters:</b> {step.why}</p>
+                      <ul className="ov-step-checks">
+                        {step.items.map(item => (
+                          <li key={item.label} className={item.ok ? 'is-ok' : ''}><span aria-hidden="true">{item.ok ? '✓' : '○'}</span>{item.label}</li>
+                        ))}
+                      </ul>
+                      <div className="ov-step-actions">
+                        <button type="button" className="ov-btn is-primary" disabled={step.action.disabled} onClick={step.action.run}>
+                          {step.n === 5 ? <Play size={13} aria-hidden="true" /> : step.n === 7 ? <Download size={13} aria-hidden="true" /> : <FlaskConical size={13} aria-hidden="true" />}
+                          {step.action.label}
+                        </button>
+                        <button type="button" className="ov-btn" onClick={() => go(step.page)}>Open full page <ChevronRight size={13} aria-hidden="true" /></button>
+                        {i < steps.length - 1 && <button type="button" className="ov-btn" onClick={() => setPickedStep(i + 1)}>Next step</button>}
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
         </div>
 
         <div className="ov-tiles" role="list" aria-label="Lab summary">
