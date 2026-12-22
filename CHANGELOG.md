@@ -6,6 +6,8 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 
 ### Added
 
+- Lab header logo fixed: official transparent twin-cube mark at 44 px on a high-contrast navy plate with cyan edge/glow (38 px on small screens), replacing the small 28 px favicon rendering that blended into the dark header.
+
 - Lab Overview simulated lab window: a device-level overlay synced to each Start Here step — power distribution, reference clock, VNA, DAQ/scope, sealed twin platforms with ABBA rail swap, stage/servo, LDV beam, roughing/turbo pumps, acquisition monitor and quality/export gate — with animated signal paths, before/after state, synthetic readouts, click-a-device inspection, reduced-motion support and mobile stacking. Simulation only; no physical lab or instrument is connected.
 
 - Simplified mobile view (<768 px): workstation notice, plain-English summary, twin-platform status, run/pause + scenario, simplified frequency/Δ ppb readout; full simulator on demand. Desktop unchanged.
