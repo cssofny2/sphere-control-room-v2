@@ -1854,6 +1854,7 @@ export default function MetrologyLab() {
       </main>
 
       <footer className="workspace-footer" data-app-footer>
+        <img className="workspace-footer-mark" src="/brand/sphere-mark.svg" alt="" width={18} height={18} />
         <span data-copyright>{COPYRIGHT_LINE}</span>
         <span className="workspace-footer-sep" aria-hidden="true">·</span>
         <span data-credit>Designed and developed by <strong>{AUTHOR}</strong>.</span>
