@@ -404,7 +404,7 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
       <section className={`ov-root${showHelp ? '' : ' ov-help-off'}${reduced ? ' ov-reduced' : ''}`} aria-label="Living Lab Overview">
         <div className="ov-head">
           <div>
-            <h1 className="ov-title"><img className="ov-title-mark" src="/brand/sphere-mark.svg" alt="" width={34} height={34} />Living Lab Overview<Q k="ov.overview" big /></h1>
+            <h1 className="ov-title"><img className="ov-title-mark" src="/brand/sphere-mark.svg" alt="" width={41} height={44} />Living Lab Overview<Q k="ov.overview" big /></h1>
             <p className="ov-sub">
               See every piece of lab <T k="ov.equipment">equipment</T>, what <T k="ov.state">state</T> it is in, and how <T k="ov.signals">signals</T>,{' '}
               <T k="ov.vacuum_flow">vacuum</T> and <T k="ov.data_flow">data</T> move between them. Everything comes from one <T k="ov.live_model">live simulation model</T>.

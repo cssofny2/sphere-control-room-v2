@@ -4,6 +4,10 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 
 ## [Unreleased]
 
+### Changed
+
+- Lab logo now uses Mike's transparent twin-cube artwork at 130% of prior size: header 44→57 px tall (38→49 px small screens), Lab Overview title 34→44 px, footer 18→23 px; favicon and brand mark updated, transparency preserved, navy plate removed.
+
 ### Added
 
 - Official twin-cube logo sweep finished: apple-touch icon, manifest icons and JSON-LD logo now use the official 2026-12-22 mark (hosted on spheredesci.org); legacy orbit-sphere `apple-touch-icon.png` and `og-image.png` removed; Dr. Wire's coat patch and ID badge now carry the transparent twin-cube mark; footer (desktop + mobile) and Lab Overview title show the mark. No login or loading logo surface exists in the lab.
