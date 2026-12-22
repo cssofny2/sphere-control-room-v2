@@ -1,0 +1,20 @@
+# S.P.H.E.R.E. Metrology Lab
+
+> Educational simulator by SPHERE Research, LLC. Level 0 synthetic,
+> pre-results: no real instrument is connected, no physical lab is built,
+> $0 raised, and nothing here is a measurement or a research result.
+
+- Live simulator: https://lab.spheredesci.org/
+- Project home: https://spheredesci.org/
+- Visual lab overview: https://spheredesci.org/vl/
+- LOC-1 draft protocol: https://spheredesci.org/protocol/
+- Whitepaper v2.3.1: https://doi.org/10.5281/zenodo.25469288
+- Source: https://github.com/cssofny2/sphere-control-room-v2
+
+Frozen geometry (2026-12-19): thin hollow copper sphere, 4 in (101.6 mm) OD,
+1.5875 mm (1/16 in) wall, breathing mode estimated ~20-21 kHz, exact
+frequency open pending modal survey. Twin identical controlled platforms
+are planned, not built.
+
+Author: Michael P. Goodman, Fractional CTO & AI Systems Architect.
+Public business phone: 585-748-0966.
