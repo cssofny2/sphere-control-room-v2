@@ -2,8 +2,8 @@
    - Built, content-hashed files (/assets/...) and icons: cache first.
    - Page loads: network first, falling back to the cached page.
    - Never touches /api/ (Dr. Wire, search, mail, voice) or any other origin: those stay live-only. */
-const CACHE = 'sphere-lab-v2';
-const SHELL = ['./', './favicon.svg', './manifest.webmanifest'];
+const CACHE = 'sphere-lab-v3';
+const SHELL = ['./', './favicon.svg', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

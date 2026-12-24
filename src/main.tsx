@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import MetrologyLab from './MetrologyLabV3'
 import MobileLab from './MobileLab'
+import InstallPrompt from './InstallPrompt'
 import './index.css'
 
 // Offline support: register the service worker in production builds only (it would fight the dev server's hot reload).
@@ -26,6 +27,7 @@ function App() {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
+    <InstallPrompt />
     <Analytics />
   </React.StrictMode>,
 )

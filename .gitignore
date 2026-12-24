@@ -18,3 +18,6 @@ performance-results/
 # Tutorial MP3s are stored as .mp3.b64 (connector push is UTF-8 only) and
 # decoded into place by scripts/decode-tutorial-audio.mjs during build.
 public/audio/tutorial/*.mp3
+
+# Generated PWA icons (scripts/generate-pwa-icons.mjs)
+public/icons/

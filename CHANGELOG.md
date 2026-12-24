@@ -10,6 +10,7 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 
 ### Added
 
+- **2026-12-24** — Installable Virtual Lab (PWA): manifest renamed SPHERE Virtual Lab with local 192/512 PNG + maskable icons and local apple-touch icon, service-worker cache v3 precaches icons (network-first pages, cache-first hashed assets, /api untouched), and an Install Virtual Lab button (native install prompt where available, iOS Share → Add to Home Screen instructions otherwise, hidden once installed). Simulation-only disclosure and validation workspace unchanged.
 - Official twin-cube logo sweep finished: apple-touch icon, manifest icons and JSON-LD logo now use the official 2026-12-22 mark (hosted on spheredesci.org); legacy orbit-sphere `apple-touch-icon.png` and `og-image.png` removed; Dr. Wire's coat patch and ID badge now carry the transparent twin-cube mark; footer (desktop + mobile) and Lab Overview title show the mark. No login or loading logo surface exists in the lab.
 
 - Lab header logo fixed: official transparent twin-cube mark at 44 px on a high-contrast navy plate with cyan edge/glow (38 px on small screens), replacing the small 28 px favicon rendering that blended into the dark header.

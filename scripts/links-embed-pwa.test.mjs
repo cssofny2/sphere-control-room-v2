@@ -33,6 +33,13 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
   assert.ok(/rel="manifest"/.test(read('../index.html')));
   const main = read('../src/main.tsx');
   assert.ok(/import\.meta\.env\.PROD/.test(main) && /serviceWorker\.register\('\.\/sw\.js'\)/.test(main), 'registered in production only');
+  assert.equal(m.name, 'SPHERE Virtual Lab');
+  assert.equal(m.display, 'standalone');
+  assert.ok(m.icons.some(i => i.sizes === '192x192' && i.type === 'image/png'), '192 PNG icon for installability');
+  assert.ok(m.icons.some(i => i.sizes === '512x512' && i.type === 'image/png'), '512 PNG icon for installability');
+  assert.ok(m.icons.some(i => i.purpose === 'maskable'), 'maskable icon');
+  const install = read('../src/InstallPrompt.tsx');
+  assert.ok(/beforeinstallprompt/.test(install) && /Add to Home Screen/.test(install) && /display-mode: standalone/.test(install), 'install UI: native prompt, iOS fallback, hidden when installed');
   console.log('PASS manifest is valid, icons exist, page links it, worker registers in production only');
 }
 
@@ -59,7 +66,7 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
   assert.equal(run('https://lab.spheredesci.org/assets/x.js', { method: 'POST' }), false, 'only GET is handled');
   assert.equal(run('https://lab.spheredesci.org/some/data.json'), false, 'unknown files pass through');
   let waited; listeners.activate({ waitUntil: p => { waited = p; } }); await waited;
-  assert.deepEqual(deleted, ['sphere-lab-v0', 'sphere-lab-v1'], 'old caches of this app are removed, other apps untouched');
+  assert.deepEqual(deleted, ['sphere-lab-v0', 'sphere-lab-v1', 'sphere-lab-v2'], 'old caches of this app are removed, other apps untouched');
   console.log('PASS service worker skips /api and other origins, caches assets, serves pages network-first');
 }
 

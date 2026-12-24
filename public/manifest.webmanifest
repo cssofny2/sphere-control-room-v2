@@ -1,5 +1,5 @@
 {
-  "name": "S.P.H.E.R.E. Metrology Lab",
+  "name": "SPHERE Virtual Lab",
   "short_name": "SPHERE Lab",
   "description": "Free S.P.H.E.R.E. metrology lab simulator: twin enclosed vacuum platforms (simulated/planned), VNA, laser vibrometer, talking technician. Educational only.",
   "start_url": "./",
@@ -8,7 +8,35 @@
   "background_color": "#06080d",
   "theme_color": "#06080d",
   "icons": [
-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "brand/sphere-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "education",
+    "science",
+    "utilities"
   ]
 }
