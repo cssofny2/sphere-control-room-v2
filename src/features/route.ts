@@ -1,9 +1,9 @@
 // Deep links: each workspace page has a hash address (#/vna), and ?embed=1 asks for a compact view for iframes.
 
 /** The page ids the app can show. Anything else in a link is ignored rather than trusted. */
-export const PAGE_IDS = ['overview', 'dashboard', 'chamber', 'copilot', 'protocol', 'overdrive', 'timeline', 'spatial', 'vna', 'ldv', 'scope', 'clock', 'runs', 'insights', 'notebook', 'training', 'challenges', 'faults', 'learn', 'settings', 'changelog'] as const;
+export const PAGE_IDS = ['overview', 'dashboard', 'chamber', 'copilot', 'protocol', 'overdrive', 'timeline', 'spatial', 'vna', 'ldv', 'scope', 'clock', 'runs', 'insights', 'notebook', 'training', 'challenges', 'faults', 'learn', 'settings', 'changelog', 'validation'] as const;
 export type PageId = typeof PAGE_IDS[number];
-export const PAGE_LABELS: Record<PageId, string> = { overview:'Lab Overview', dashboard:'Operator Console', chamber:'Twin Enclosed Platforms (simulated)', copilot:'AI Copilot', protocol:'LOC-1A Protocol', overdrive:'Resonance Overdrive', timeline:'Live Timeline', spatial:'Spatial Field Explorer', vna:'VNA Analysis', ldv:'LDV Scanner', scope:'Oscilloscope', clock:'Frequency Reference', runs:'Experiment Runs', insights:'Insights', notebook:'Lab Notebook', training:'Training & Checklist', challenges:'Challenge Mode', faults:'Fault Injector', learn:'Learning Paths', settings:'Display & Units', changelog:'Version & Changes' };
+export const PAGE_LABELS: Record<PageId, string> = { overview:'Lab Overview', dashboard:'Operator Console', chamber:'Twin Enclosed Platforms (simulated)', copilot:'AI Copilot', protocol:'LOC-1A Protocol', overdrive:'Resonance Overdrive', timeline:'Live Timeline', spatial:'Spatial Field Explorer', vna:'VNA Analysis', ldv:'LDV Scanner', scope:'Oscilloscope', clock:'Frequency Reference', runs:'Experiment Runs', insights:'Insights', notebook:'Lab Notebook', training:'Training & Checklist', challenges:'Challenge Mode', faults:'Fault Injector', learn:'Learning Paths', settings:'Display & Units', changelog:'Version & Changes', validation:'Disclosure & Validation' };
 
 export const isPageId = (v: unknown): v is PageId => typeof v === 'string' && (PAGE_IDS as readonly string[]).includes(v);
 

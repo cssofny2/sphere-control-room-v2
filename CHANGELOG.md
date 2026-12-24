@@ -19,6 +19,16 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 - Simplified mobile view (<768 px): workstation notice, plain-English summary, twin-platform status, run/pause + scenario, simplified frequency/Δ ppb readout; full simulator on demand. Desktop unchanged.
 - Lab Overview guided “Start here” workflow: seven live-checked steps (power on, configure twin spheres, pump down & stabilize, calibrate, ABBA sequence, monitor quality, analyze/export/review) with progress ring, twin-platform diagram, simulation-only truth notice, and actions wired to the real simulator controls. Existing lab map, inspector, readiness, alarms and help index retained below.
 
+## [2.7.0] - 2026-12-24
+
+### Added
+- **2026-12-24** — Disclosure & Validation workspace (`#/validation`) at every simulation level: persistent simulation-only disclosure, no physical apparatus built, no experimental measurements, synthetic readouts from stated assumptions, education/design rehearsal/analysis testing only, not evidence for or against the hypothesis, pre-results, $0 raised, version/date, and authorship conceived/directed by Mike Goodman and built with artificial intelligence (AI) assistance and human review.
+- **2026-12-24** — Assumptions ledger inventoried from simulator code with item, value, unit, measured/calculated/assumed/demo-invented status, source, uncertainty, and limitation; unknown sources remain unknown and no row claims an apparatus measurement.
+- **2026-12-24** — Deterministic injection-and-recovery tool including zero planted effect, coded A-B-B-A observations, blinded locked analysis, recovered estimate, standard and expanded uncertainty, interval, error, and pass/fail.
+- **2026-12-24** — Confound and sensitivity gate for temperature, mount, vibration, magnetism, drive heating, handling, and clock error, with combined noise floor, variance shares, minimum detectable effect, and explicit non-detectable range.
+- **2026-12-24** — Automated validation tests cover disclosure wording, ledger completeness, deterministic generation, zero/positive/negative recovery, linear-drift cancellation, sensitivity arithmetic, routing, mobile disclosure, and synthetic image labels.
+- **2026-12-24** — Synthetic-simulation watermark strengthened inside exported chart images and oscilloscope PNG (Portable Network Graphics) screenshots; mobile view carries the full simulation-only disclosure.
+
 ## [2.6.3] - 2026-12-20
 
 - **2026-12-20** — Whitepaper identity updated to v2.3.1 (DOI 10.5281/zenodo.25469288) in exports, UI, citation metadata and Dr. Wire knowledge; export schema is now SPHERE-WP-v2.3.1-export.

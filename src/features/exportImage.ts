@@ -1,7 +1,7 @@
 // Save a chart as a PNG. The pure helpers build the standalone SVG document; the DOM part draws it to a canvas.
 
 const XMLNS = 'http://www.w3.org/2000/svg';
-const EVIDENCE_CAPTION = 'Conceptual rendering of a proposed S.P.H.E.R.E. facility. Not a photograph of existing equipment. Instrument appearance is approximate, and equipment selections are provisional. Copper artifact not to scale.';
+const EVIDENCE_CAPTION = 'SYNTHETIC SIMULATION — NOT EXPERIMENTAL EVIDENCE. Conceptual rendering of a proposed S.P.H.E.R.E. (Spatial Positioning Harmonic Empirical Resonance Experiment) facility. No physical apparatus has been built and no experimental measurements have been taken. Not a photograph of existing equipment. Copper artifact not to scale.';
 
 export function safeFilename(title: string, ext = 'png'): string {
   const base = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'chart';
@@ -27,9 +27,9 @@ export function svgDocument(pieces: readonly SvgPiece[], background = '#0b121b',
   const esc = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
   const text = title ? `<text x="12" y="20" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${esc(title)}</text>` : '';
   const captionLines = [
-    'Conceptual rendering of a proposed S.P.H.E.R.E. facility.',
-    'Not a photograph of existing equipment. Instrument appearance is approximate,',
-    'and equipment selections are provisional. Copper artifact not to scale.'
+    'SYNTHETIC SIMULATION — NOT EXPERIMENTAL EVIDENCE',
+    'Conceptual rendering only. No physical apparatus built; no experimental measurements taken.',
+    'Not a photograph of existing equipment. Copper artifact not to scale. Pre-results, $0 raised.'
   ];
   const caption = `<g aria-label="${esc(EVIDENCE_CAPTION)}"><rect x="0" y="${contentHeight}" width="${width}" height="${footerHeight}" fill="#090b0f"/>${captionLines.map((line, i) => `<text x="${width / 2}" y="${contentHeight + 13 + i * 14}" text-anchor="middle" fill="#fde68a" font-family="system-ui,sans-serif" font-size="8" font-weight="600">${esc(line)}</text>`).join('')}</g>`;
   return { width, height, svg: `<svg xmlns="${XMLNS}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${background}"/>${text}${body}${caption}</svg>` };
