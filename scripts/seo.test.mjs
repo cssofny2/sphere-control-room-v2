@@ -31,7 +31,7 @@ for (const k of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type', 
 for (const k of ['twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) assert.ok(meta('name', k), k);
 assert.equal(meta('property', 'og:image'), 'https://spheredesci.org/assets/brand/sphere-og-card-1200x630-navy.webp'); assert.equal(meta('property', 'og:title'), title); assert.equal(meta('property', 'og:description'), desc);
 assert.equal((html.match(/<h1>/g) || []).length, 1, 'exactly one h1'); assert.ok(html.includes('rel="icon"') && html.includes('apple-touch-icon'));
-assert.ok(html.includes('https://spheredesci.org/apple-touch-icon.png'), 'apple-touch icon is the official twin-cube mark'); assert.ok(!html.includes('og-image.png') && !html.includes('lab.spheredesci.org/apple-touch-icon.png'), 'no legacy orbit-sphere logo references');
+assert.ok(html.includes('/icons/apple-touch-icon.png'), 'apple-touch icon is the local official twin-cube mark (PWA install)'); assert.ok(!html.includes('og-image.png') && !html.includes('lab.spheredesci.org/apple-touch-icon.png'), 'no legacy orbit-sphere logo references');
 console.log('PASS title, description, canonical, robots, Open Graph, Twitter, icons and one h1');
 
 // structured data
