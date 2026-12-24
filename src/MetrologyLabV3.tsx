@@ -56,6 +56,7 @@ const PlanBuilder = lazy(() => import('./PlanBuilder'));
 const Insights = lazy(() => import('./insights/Insights').then(m => ({ default: m.Insights })));
 const SettingsPage = lazy(() => import('./features/SettingsPage').then(m => ({ default: m.SettingsPage })));
 const ChangelogPage = lazy(() => import('./features/ChangelogPage').then(m => ({ default: m.ChangelogPage })));
+const ValidationWorkspace = lazy(() => import('./validation/ValidationWorkspace'));
 import { LatestChangesCard } from './features/LatestChangesCard';
 const LabScene3D = lazy(() => import('./labscene/LabScene3D'));
 const EngineeringTwin3D = lazy(() => import('./engineering/EngineeringTwin3D'));
@@ -1508,6 +1509,7 @@ export default function MetrologyLab() {
       group: "Preferences",
       items: [
         ["settings", "Display & Units", SlidersHorizontal],
+        ["validation", "Disclosure & Validation", ShieldCheck],
         ["changelog", "Version & Changes", History],
       ]
     }
@@ -1803,6 +1805,9 @@ export default function MetrologyLab() {
             <label>Simulation level <select aria-label="Simulation difficulty" value={difficulty} onChange={e => chooseDifficulty(e.target.value)}>{DIFFICULTIES.map(level => <option key={level}>{level}</option>)}</select></label>
             <span>{difficultyHelp[difficulty]}</span>
           </div>
+          <div role="note" data-simulation-disclosure className="border-b border-amber-700/70 bg-amber-950/50 px-3 py-2 text-xs font-semibold text-amber-100">
+            Simulation only — no physical apparatus built, no experimental measurements, all readouts synthetic from stated assumptions. Education, design rehearsal, and analysis testing only; not evidence for or against the hypothesis. Pre-results, $0 raised. <button type="button" className="underline" onClick={() => navigate("validation")}>Disclosure, assumptions, and validation</button>
+          </div>
           {!availableAt(difficulty, active) ? <div role="status" className="rounded border border-amber-700 p-3 text-sm">This workspace is not available at the {difficulty} level. Choose a higher level or return to the console.</div> : <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading workspace…</div>}>
           {active === "dashboard" && (difficulty === "Beginner" ? <div className="space-y-4"><div className="beginner-card"><h1>Welcome to the simulator</h1><p>This is a simulation, not physical laboratory equipment. Use the Power button above to start, then open a guided learning path or ask the Copilot for help.</p><div><button className="chrome-button" onClick={() => navigate("learn")}>Open learning paths</button> <button className="chrome-button" onClick={() => navigate("copilot")}>Open Copilot</button></div><p>Change the simulation level above when you are ready for more instruments.</p></div><LatestChangesCard onOpenChangelog={() => navigate("changelog")} /></div> : <><PageAlert k="facility" name="Facility" onGo={navigate} /><Dashboard state={state} dispatch={dispatch} f0={f0} validationResult={validationResult} sweep={performSweep} HelpInfo={HelpInfo} onSaveOperator={saveProfile} onOpenChangelog={() => navigate("changelog")} /></>)}
           {active === "overview" && <LabOverview state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS, resolveHelp }} />}
@@ -1822,6 +1827,7 @@ export default function MetrologyLab() {
           {active === "timeline" && <Timeline />}
           {active === "insights" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading insights…</div>}><AnalyticsReport records={state.experiment.records} /><Insights records={state.experiment.records} events={state.events} operator={operatorFullName(state.operator)} /></Suspense>}
           {active === "settings" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading settings…</div>}><SettingsPage /></Suspense>}
+          {active === "validation" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading disclosure and validation…</div>}><ValidationWorkspace /></Suspense>}
           {active === "changelog" && <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading version history…</div>}><ChangelogPage /></Suspense>}
           {active === "learn" && <LearningPaths dispatch={dispatch} learnerName={operatorFullName(state.operator)} />}
           {active === "notebook" && <LabNotebook state={state} dispatch={dispatch} validationResult={validationResult} f0={f0} />}
@@ -1857,7 +1863,7 @@ export default function MetrologyLab() {
         <img className="workspace-footer-mark" src="/brand/sphere-mark.svg" alt="" width={18} height={18} />
         <span data-copyright>{COPYRIGHT_LINE}</span>
         <span className="workspace-footer-sep" aria-hidden="true">·</span>
-        <span data-credit>Designed and developed by <strong>{AUTHOR}</strong>.</span>
+        <span data-credit>Conceived and directed by <strong>{AUTHOR}</strong>; built with artificial intelligence (AI) assistance and human review.</span>
         <span className="workspace-footer-sep" aria-hidden="true">·</span>
         <button type="button" className="workspace-footer-link" data-footer-version onClick={() => navigate("changelog")} title="View site version and chronological changelog">Version {APP_VERSION} · Latest changes</button>
       </footer>

@@ -26,6 +26,7 @@ export default function MobileLab({ onFull }: { onFull: () => void }) {
         <span>Simplified mobile view below — same idea, phone-sized.</span>
       </div>
       <span className="mobile-truth">LEVEL 0 · SYNTHETIC · PRE-RESULTS</span>
+      <p className="mobile-plain"><strong>Simulation only.</strong> No physical apparatus has been built, no experimental measurements have been taken, and every readout is synthetic from stated assumptions. Education, design rehearsal, and analysis testing only; not evidence for or against the hypothesis. Pre-results, $0 raised. Conceived and directed by Mike Goodman; built with artificial intelligence (AI) assistance and human review.</p>
       <h1>Does every object contain its location?</h1>
       <p className="mobile-plain">
         Two identical hollow copper spheres sit in twin sealed chambers. We ask whether a
@@ -44,7 +45,7 @@ export default function MobileLab({ onFull }: { onFull: () => void }) {
       </section>
       <section className="mobile-readout" aria-live="polite">
         <div><span>Frequency</span><strong>~{freqKhz.toFixed(3)} kHz</strong></div>
-        <div><span>Difference (Δ)</span><strong>{deltaPpb >= 0 ? '+' : ''}{deltaPpb.toFixed(1)} ppb</strong></div>
+        <div><span>Difference (Δ)</span><strong>{deltaPpb >= 0 ? '+' : ''}{deltaPpb.toFixed(1)} parts per billion (ppb)</strong></div>
         <div><span>Status</span><strong>{running ? 'Running (simulated)' : tick ? 'Paused' : 'Not started'}</strong></div>
       </section>
       <label className="mobile-field">Scenario

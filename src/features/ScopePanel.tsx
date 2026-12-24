@@ -115,7 +115,7 @@ export const Scope = memo(function Scope({ HelpInfo }: { HelpInfo: any }) {
     img.onload = () => {
       const cv = document.createElement('canvas'); cv.width = 1000; cv.height = 560; const g = cv.getContext('2d'); if (!g) return;
       g.fillStyle = '#02060a'; g.fillRect(0, 0, 1000, 560); g.drawImage(img, 0, 0, 1000, 500);
-      g.fillStyle = '#9fd3f0'; g.font = '14px ui-monospace,monospace'; g.fillText(`SPHERE Teledyne LeCroy WaveSurfer 4104HD  ·  ${stamp}${who ? `  ·  operator ${who}` : ''}  ·  ${fmtT(sc.timebase * 1e-6)}/div`, 12, 530);
+      g.fillStyle = '#9fd3f0'; g.font = '14px ui-monospace,monospace'; g.fillStyle = '#fde68a'; g.font = 'bold 15px ui-monospace,monospace'; g.fillText('SYNTHETIC SIMULATION — NOT EXPERIMENTAL EVIDENCE · NO APPARATUS BUILT · NO MEASUREMENTS TAKEN', 12, 512); g.fillStyle = '#9fd3f0'; g.font = '14px ui-monospace,monospace'; g.fillText(`SPHERE Teledyne LeCroy WaveSurfer 4104HD  ·  ${stamp}${who ? `  ·  operator ${who}` : ''}  ·  ${fmtT(sc.timebase * 1e-6)}/div`, 12, 540);
       cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `sphere-scope-${stamp.replace(/[: ]/g, '-')}.png`; a.click(); window.setTimeout(() => URL.revokeObjectURL(a.href), 3000); setSaved(`Saved ${stamp}`); dispatch({ type: 'EVENT', text: 'Oscilloscope screen saved as PNG.', level: 'info', subsystem: 'SCOPE' }); }, 'image/png');
     };
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml.includes('xmlns=') ? xml : xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}`;
