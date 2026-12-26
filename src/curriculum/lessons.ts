@@ -63,7 +63,7 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'cal', text: 'Calibrate the VNA', check: ({ state }) => !!state.vna?.calibrated },
       { id: 'sweep', text: 'Take a sweep that produces a successful resonance fit', check: ({ state }) => state.vna?.lastMetrics?.fitOk === true },
     ],
-    hints: ['Open VNA Analysis and use the Calibrate Wizard.', 'The lab must be powered, the VNA on with RF output, before a sweep is accepted.'],
+    hints: ['Open Frequency Sweep (VNA) and use the Calibrate Wizard.', 'The lab must be powered, the VNA on with RF output, before a sweep is accepted.'],
   },
   {
     id: 'quiet-trace', level: 1, title: 'Shield the measurement', goal: 'Remove outside noise and see the uncertainty fall.',
@@ -83,7 +83,7 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'clear', text: 'Clear the clock drift fault', check: ({ state }) => state.failures?.clockDrift === false },
       { id: 'lock', text: 'Have the clock locked again', check: ({ state }) => !!state.clock?.locked },
     ],
-    hints: ['The alarm list and the Frequency Reference page show what is wrong.', 'The Fault Injector page can clear an injected fault.', 'After clearing, the clock may need to re-lock; give it simulated time.'],
+    hints: ['The alarm list and the Reference Clock page show what is wrong.', 'The Fault Injector page can clear an injected fault.', 'After clearing, the clock may need to re-lock; give it simulated time.'],
   },
   {
     id: 'averaging', level: 2, title: 'Beat the noise with averaging', goal: 'Average many sweeps and watch the uncertainty shrink.',
@@ -122,7 +122,7 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'repeats', text: 'Measure at least 3 positions with at least 3 repeats each', check: ({ state }) => summarizePositions(records(state)).filter(s => s.n >= 3).length >= 3 },
       { id: 'tight', text: 'Have every such position known to within 1 Hz at 95 %', check: ({ state }) => { const s = summarizePositions(records(state)).filter(p => p.n >= 3); return s.length >= 3 && s.every(p => p.expandedUncertaintyHz !== null && p.expandedUncertaintyHz < 1); } },
     ],
-    hints: ['Set repeats per position to 3 or more in the Plan Builder and tick randomized order.', 'Wait for the stage to settle and the temperature to hold so repeats agree.', 'The Repeatability table on Experiment Runs shows the 95 % figure.'],
+    hints: ['Set repeats per position to 3 or more in the Plan Builder and tick randomized order.', 'Wait for the stage to settle and the temperature to hold so repeats agree.', 'The Repeatability table on Simulation Runs shows the 95 % figure.'],
   },
 ];
 

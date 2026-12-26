@@ -6,6 +6,8 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 
 ### Changed
 
+- **2026-12-26** — Virtual Lab navigation/UI Option B (quick wins + medium from the Claude/Grok/Antigravity audit synthesis, preview approved by Mike): plain-English page renames with acronym sublabels (Frequency Sweep (VNA), Surface Vibration (LDV), Reference Clock, Start Here & Overview, Operator Console, Simulated Twin Chambers (3D), Lab Assistant), five task groups in navigation, one Simulation Controls card (mode + speed once) with Workspace depth pill, command palette aliases/fuzzy/groups/recents/glossary (e.g. "laser" finds Surface Vibration (LDV)), locked pages visible with switch prompt, Exports index, Glossary/Procedure/Videos/Shortcuts promoted to header, larger type and 44 px targets, fresh visitors land on Start Here at Beginner with no launch modal, Lab Assistant drawer (Assistant/Glossary/Procedure/Videos, `#/copilot` preserved), Simulation Runs / Simulation Readiness Check renames, and summary rows on instrument pages. Simulation-only disclosure wording and all 22 hash routes unchanged; still a Level 0 synthetic pre-results simulator, no apparatus or measurements.
+
 - Lab logo now uses Mike's transparent twin-cube artwork enlarged: header 44→110 px tall (38→84 px small screens; requested 330% of original = 145 px capped at max fitting 110 px to avoid header consuming the workspace), Lab Overview title 34→88 px, footer 18→46 px; favicon and brand mark updated, transparency preserved, navy plate removed.
 
 ### Added

@@ -71,7 +71,7 @@ const S = (t, o = {}) => ({ t, pressureTorr: 1, temperatureC: 22, f0Hz: 230500, 
 }
 {
   const app = fs.readFileSync(new URL('../src/MetrologyLabV3.tsx', import.meta.url), 'utf8');
-  assert.ok(/installTelemetry\(\)/.test(app) && /<Timeline \/>/.test(app) && /"timeline", "Live Timeline"/.test(app));
+  assert.ok(/installTelemetry\(\)/.test(app) && /<Timeline \/>/.test(app) && /"timeline", PAGE_LABELS.timeline/.test(app));
   assert.equal(route.pageFromHash('#/timeline'), 'timeline');
   console.log('PASS the timeline page is in the navigation, sampling from start-up, and linkable');
 }

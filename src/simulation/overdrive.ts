@@ -359,7 +359,7 @@ export function extractLiveVnaProfile(
   };
 }
 
-/** Group recorded measurements from Experiment Runs ledger into selectable locational FrequencyProfiles. */
+/** Group recorded measurements from Simulation Runs ledger into selectable locational FrequencyProfiles. */
 export function extractLedgerProfiles(records: readonly Record<string, any>[]): FrequencyProfile[] {
   if (!Array.isArray(records) || records.length === 0) return [];
   const valid = records.filter(r => r && r.valid !== false && Number.isFinite(Number(r.resonance)));
@@ -394,7 +394,7 @@ export function extractLedgerProfiles(records: readonly Record<string, any>[]): 
       xyzMm,
       baselineFreqHz: Number(meanF0.toFixed(3)),
       baseQ: Math.round(meanQ),
-      notes: `Imported from Experiment Runs ledger (${list.length} valid measurement${list.length === 1 ? '' : 's'}, mean u = ${meanUnc.toFixed(3)} Hz).`,
+      notes: `Imported from Simulation Runs ledger (${list.length} valid measurement${list.length === 1 ? '' : 's'}, mean u = ${meanUnc.toFixed(3)} Hz).`,
       lines: [
         { id: `led-${idx}-1`, label: 'Ledger Fitted f0', freqHz: Number(meanF0.toFixed(3)), weight: 1.0, phaseDeg: 0, qFactor: Math.round(meanQ), enabled: true, source: 'ledger', uncertaintyHz: Number(meanUnc.toFixed(4)) },
         { id: `led-${idx}-2`, label: 'Sideband +1/Q Harmonic', freqHz: Number((meanF0 + meanF0 / Math.max(500, meanQ)).toFixed(3)), weight: 0.55, phaseDeg: 90, qFactor: Math.round(meanQ * 0.85), enabled: true, source: 'ledger', uncertaintyHz: Number((meanUnc * 1.3).toFixed(4)) },

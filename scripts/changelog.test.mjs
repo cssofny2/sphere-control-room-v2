@@ -104,11 +104,11 @@ const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
   assert.ok(vercel.redirects.some(r => r.source.includes('changelog')), 'vercel.json redirects /changelog');
 
   const hdr = read('../src/WorkspaceHeader.tsx');
-  assert.ok(hdr.includes("onNavigate('changelog')") && hdr.includes('data-app-version'), 'header version badge opens changelog');
+  assert.ok(!hdr.includes('data-app-version'), 'Option B: changelog demoted from header to footer/nav');
 
   const app = read('../src/MetrologyLabV3.tsx');
   for (const needle of [
-    '["changelog", "Version & Changes", History]',
+    '["changelog", PAGE_LABELS.changelog, History]',
     "lazy(() => import('./features/ChangelogPage')",
     'active === "changelog" && <Suspense',
     '<ChangelogPage />',

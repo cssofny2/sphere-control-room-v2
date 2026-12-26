@@ -126,7 +126,7 @@ const solved = {
 }
 {
   const app = fs.readFileSync(new URL('../src/MetrologyLabV3.tsx', import.meta.url), 'utf8');
-  assert.ok(/"learn", "Learning Paths"/.test(app) && /<LearningPaths /.test(app));
+  assert.ok(/"learn", PAGE_LABELS.learn/.test(app) && /<LearningPaths /.test(app));
   assert.equal(route.pageFromHash('#/learn'), 'learn');
   const sim = fs.readFileSync(new URL('../src/simulation/model.ts', import.meta.url), 'utf8');
   assert.ok(/THERMAL_HZ_PER_C/.test(sim) && !/\(chamber\.temperature - 20\) \* 5/.test(sim), 'the model and the lesson share one thermal constant');

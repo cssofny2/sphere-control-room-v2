@@ -439,7 +439,7 @@ export default function OverdriveWorkspace({ state, dispatch, f0 }: Props) {
               </span>
             </div>
             <p className="mt-1 max-w-4xl text-xs leading-relaxed text-zinc-400">
-              Import measured ultra-precise vibrational frequencies from the VNA, 3D SLDV, or Experiment Runs ledger, match the capacitive PZT-8 transducer load to 50 Ω via the L-type LC network, overwhelm the 101.6 mm (4 in) OFHC copper sphere with coherent multi-tone energy &amp; orthogonal EM coupling, and observe its simulated locational state (<span className="font-mono text-cyan-300">δΛ</span>), tri-axial 3D SLDV displacement, cavity Q, and thermal response.
+              Import measured ultra-precise vibrational frequencies from the VNA, 3D SLDV, or Simulation Runs ledger, match the capacitive PZT-8 transducer load to 50 Ω via the L-type LC network, overwhelm the 101.6 mm (4 in) OFHC copper sphere with coherent multi-tone energy &amp; orthogonal EM coupling, and observe its simulated locational state (<span className="font-mono text-cyan-300">δΛ</span>), tri-axial 3D SLDV displacement, cavity Q, and thermal response.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -591,7 +591,7 @@ export default function OverdriveWorkspace({ state, dispatch, f0 }: Props) {
                     <label className="text-[11px] text-zinc-400">
                       Recorded Ledger Points ({ledgerProfiles.length})
                       <select
-                        aria-label="Import from Experiment Runs ledger"
+                        aria-label="Import from Simulation Runs ledger"
                         className={inputCls}
                         value={ledgerProfiles.some(p => p.id === profile.id) ? profile.id : ''}
                         disabled={ledgerProfiles.length === 0}

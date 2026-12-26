@@ -285,7 +285,7 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
     },
     {
       n: 2, icon: Settings2, title: 'Configure the twin spheres', page: 'chamber',
-      goal: 'Seal and shield the twin enclosed platforms (101.6 mm copper spheres, 0.400 m pilot separation).',
+      goal: 'Seal and shield the Simulated Twin Chambers (3D) — 101.6 mm copper spheres, 0.400 m pilot separation.',
       why: 'Shielding and isolation keep outside fields and vibration from masquerading as a position effect.',
       items: [
         { label: 'Chamber door closed', ok: !c.doorOpen },
@@ -340,7 +340,7 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
         { label: `No failed points (${failed})`, ok: failed === 0 },
         { label: `Data quality: ${qualityText}`, ok: records.length > 0 && !/fail/i.test(qualityText) },
       ],
-      action: { label: 'Open Experiment Runs', disabled: false, run: () => go('runs') },
+      action: { label: 'Open Simulation Runs', disabled: false, run: () => go('runs') },
     },
     {
       n: 7, icon: BarChart3, title: 'Analyze, export & review', page: 'insights',
@@ -401,10 +401,10 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
   /* ───── Render ───── */
   return (
     <HelpCtx.Provider value={helpCtx}>
-      <section className={`ov-root${showHelp ? '' : ' ov-help-off'}${reduced ? ' ov-reduced' : ''}`} aria-label="Living Lab Overview">
+      <section className={`ov-root${showHelp ? '' : ' ov-help-off'}${reduced ? ' ov-reduced' : ''}`} aria-label="Start Here & Overview">
         <div className="ov-head">
           <div>
-            <h1 className="ov-title"><img className="ov-title-mark" src="/brand/sphere-mark.svg" alt="" width={82} height={88} />Living Lab Overview<Q k="ov.overview" big /></h1>
+            <h1 className="ov-title"><img className="ov-title-mark" src="/brand/sphere-mark.svg" alt="" width={82} height={88} />Start Here &amp; Overview<Q k="ov.overview" big /></h1>
             <p className="ov-sub">
               See every piece of lab <T k="ov.equipment">equipment</T>, what <T k="ov.state">state</T> it is in, and how <T k="ov.signals">signals</T>,{' '}
               <T k="ov.vacuum_flow">vacuum</T> and <T k="ov.data_flow">data</T> move between them. Everything comes from one <T k="ov.live_model">live simulation model</T>.
@@ -490,6 +490,17 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
           </ol>
         </div>
 
+        <div className="ov-panel" aria-label="Learning Paths">
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px 16px' }}>
+            <div>
+              <div className="ov-eyebrow">Keep learning</div>
+              <h2 style={{ marginTop: 4, fontSize: 17, fontWeight: 800, color: '#f4f8ff' }}>Learning Paths</h2>
+              <p className="ov-sub">Eight guided lessons that check your work in the live simulated lab, from getting started to diagnosing and improving. Progress is saved in this browser.</p>
+            </div>
+            <button type="button" className="ov-btn is-primary" onClick={() => go('learn')}>Open Learning Paths <ChevronRight size={13} aria-hidden="true" /></button>
+          </div>
+        </div>
+
         <div className="ov-tiles" role="list" aria-label="Lab summary">
           {tiles.map(t => (
             <div key={t.k} role="listitem" className="ov-tile" style={{ '--c': t.hex, '--p': (t as any).ring ?? 0 } as React.CSSProperties} >
@@ -501,6 +512,13 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
           ))}
         </div>
 
+        {/* Item 10 landing order: Start Here, then Learning Paths above; the
+            map/inspector/readiness/alarms/help-index sit below in expandable
+            rows. Native <details> keeps every panel mounted, so selection,
+            step and simulator state stay in sync while a row is collapsed. */}
+        <details className="ov-panel">
+          <summary style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px 10px', cursor: 'pointer', fontSize: 13, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase', color: '#cfe0f1' }}><span>Living lab map &amp; inspector</span><span className="ov-hint" style={{ textTransform: 'none', letterSpacing: 0 }}>{sel.name} selected</span></summary>
+          <div style={{ marginTop: 12 }}>
         <div className="ov-main">
           <div className="ov-panel">
             <div className="ov-panel-h">
@@ -638,7 +656,12 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
             </div>
           </div>
         </div>
+          </div>
+        </details>
 
+        <details className="ov-panel">
+          <summary style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px 10px', cursor: 'pointer', fontSize: 13, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase', color: '#cfe0f1' }}><span>Readiness, alarms &amp; events</span><span className="ov-hint" style={{ textTransform: 'none', letterSpacing: 0 }}>{passed}/{checks.length} checks pass · {openAlarms.length} open alarms</span></summary>
+          <div style={{ marginTop: 12 }}>
         <div className="ov-lower">
           <div className="ov-panel">
             <div className="ov-panel-h"><h2>Ready to measure?<Q k="ov.readiness" /></h2><span className="ov-hint ov-mono">{passed} of {checks.length} checks pass</span></div>
@@ -688,6 +711,14 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
             )}
           </div>
 
+        </div>
+          </div>
+        </details>
+
+        <details className="ov-panel">
+          <summary style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px 10px', cursor: 'pointer', fontSize: 13, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase', color: '#cfe0f1' }}><span>Equipment at a glance &amp; help index</span><span className="ov-hint" style={{ textTransform: 'none', letterSpacing: 0 }}>{HELP_KEYS.length} terms explained</span></summary>
+          <div style={{ marginTop: 12 }}>
+        <div className="ov-lower">
           <div className="ov-panel">
             <div className="ov-panel-h">
               <h2>Equipment at a glance<Q k="ov.table" /></h2>
@@ -718,6 +749,8 @@ function LabOverview({ state, dispatch, lab, quality, reduced }: Props) {
             </div>
           </div>
         </div>
+          </div>
+        </details>
       </section>
     </HelpCtx.Provider>
   );

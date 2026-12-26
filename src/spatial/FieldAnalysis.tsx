@@ -4,7 +4,7 @@ import { coverage, fitField, suggestPoints, type FieldRecord } from './field';
 
 type Dispatch = (a: { type: string; [k: string]: unknown }) => void;
 
-/** Field model, real coverage and suggested next measurement points for the Spatial Field Explorer. */
+/** Field model, real coverage and suggested next measurement points for the Spatial Field Analysis. */
 export function FieldAnalysis({ records, blind, dispatch, canMove }: { records: FieldRecord[]; blind: boolean; dispatch: Dispatch; canMove: boolean }) {
   const fit = useMemo(() => fitField(records), [records]);
   const why = 'reason' in fit ? fit.reason : '';

@@ -78,7 +78,7 @@ assert.equal(Route.hashForPage('validation'), '#/validation');
 for (const level of Difficulty.DIFFICULTIES) assert.equal(Difficulty.availableAt(level, 'validation'), true, level);
 const app = read('../src/MetrologyLabV3.tsx');
 assert.ok(app.includes('data-simulation-disclosure'));
-assert.ok(app.includes('["validation", "Disclosure & Validation", ShieldCheck]'));
+assert.ok(app.includes('["validation", PAGE_LABELS.validation, ShieldCheck]')); assert.ok(read('../src/features/route.ts').includes("validation:'Disclosure & Readiness Check'"));
 assert.ok(app.includes('active === "validation"'));
 assert.ok(read('../src/MobileLab.tsx').includes('No physical apparatus has been built'));
 assert.ok(read('../src/features/exportImage.ts').includes('SYNTHETIC SIMULATION — NOT EXPERIMENTAL EVIDENCE'));

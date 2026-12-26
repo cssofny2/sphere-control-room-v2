@@ -22,3 +22,7 @@ export const difficultyHelp: Record<Difficulty, string> = {
   Expert: 'Add the exploratory VNA, spatial analysis and challenges.',
   'Full Simulation': 'All simulator workspaces, including fault injection, are available.',
 };
+
+export function requiredLevel(page: string): Difficulty {
+  return DIFFICULTIES.find(level => pages[level].includes(page)) ?? 'Full Simulation';
+}

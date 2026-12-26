@@ -1,4 +1,4 @@
-// Plain-language help for every term, item and feature on the Lab Overview page.
+// Plain-language help for every term, item and feature on the Start Here & Overview page.
 // Keys are namespaced with "ov." so they never collide with the older GLOSSARY keys.
 // `glossary` optionally points at a GLOSSARY entry whose technical text is shown
 // under "Technical detail" in the help dialog.
@@ -17,7 +17,7 @@ export type ResolvedHelp = HelpEntry & { key: string; tech?: string };
 export const OVERVIEW_HELP: Record<string, HelpEntry> = {
   /* ───────── The page and its controls ───────── */
   "ov.overview": {
-    title: "Living Lab Overview",
+    title: "Start Here & Overview",
     desc: "A map of the whole simulated laboratory on one screen. Every box is a piece of equipment, every line is something travelling between them (a timing signal, a radio signal, laser light, data or air), and the colours show what each piece is doing right now.",
     why: "It is the quickest way to see what is ready, what is busy and what is broken before you start a measurement.",
     tip: "Click any box to inspect it. Use the checklist lower down to see what is still missing before you can take good data.",
@@ -53,7 +53,7 @@ export const OVERVIEW_HELP: Record<string, HelpEntry> = {
   },
   "ov.live_model": {
     title: "Live simulation model",
-    desc: "A single running simulation that every page of the lab reads from. If you change something on the VNA page, this overview updates immediately, because they are looking at the same model.",
+    desc: "A single running simulation that every page of the lab reads from. If you change something on the Frequency Sweep (VNA) page, this overview updates immediately, because they are looking at the same model.",
     why: "Nothing here is a real measurement. It is a safe practice version of the lab.",
   },
   "ov.reset_view": {
@@ -220,14 +220,14 @@ export const OVERVIEW_HELP: Record<string, HelpEntry> = {
   "ov.rf": {
     title: "RF output",
     desc: "RF stands for radio frequency. When this is ON, the VNA is sending its test signal toward the sample. When it is OFF, nothing is sent and no trace can be drawn.",
-    tip: "Turn it on from the VNA page.",
+    tip: "Turn it on from the Frequency Sweep (VNA) page.",
     related: ["ov.s11"],
   },
   "ov.calibration": {
     title: "Calibration",
     desc: "A short routine that teaches the VNA to ignore the errors of its own cables and connectors. Without it, the readings include those errors.",
     why: "An uncalibrated VNA can give a believable-looking result that is slightly wrong.",
-    tip: "Run it from the VNA page. It goes stale after about an hour.",
+    tip: "Run it from the Frequency Sweep (VNA) page. It goes stale after about an hour.",
   },
   "ov.s11": {
     title: "S11 (reflection)",

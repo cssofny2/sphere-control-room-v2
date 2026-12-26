@@ -1,11 +1,11 @@
 // Keyboard shortcuts: "?" lists them, and "g" followed by a letter goes to a page (like many web apps).
 
 export const GOTO_KEYS: Readonly<Record<string, { page: string; label: string }>> = {
-  o: { page: 'overview', label: 'Lab Overview' }, d: { page: 'dashboard', label: 'Operator Console' }, c: { page: 'chamber', label: '3D Chamber & Stage' },
-  s: { page: 'spatial', label: 'Spatial Field Explorer' }, v: { page: 'vna', label: 'VNA Analysis' }, l: { page: 'ldv', label: 'LDV Scanner' },
-  p: { page: 'scope', label: 'Oscilloscope' }, k: { page: 'clock', label: 'Frequency Reference' }, r: { page: 'runs', label: 'Experiment Runs' },
+  o: { page: 'overview', label: 'Lab Overview' }, d: { page: 'dashboard', label: 'Operator Console' }, c: { page: 'chamber', label: 'Simulated Twin Chambers (3D)' },
+  s: { page: 'spatial', label: 'Spatial Field Analysis' }, v: { page: 'vna', label: 'Frequency Sweep (VNA)' }, l: { page: 'ldv', label: 'Surface Vibration (LDV)' },
+  p: { page: 'scope', label: 'Oscilloscope' }, k: { page: 'clock', label: 'Reference Clock' }, r: { page: 'runs', label: 'Simulation Runs' },
   n: { page: 'notebook', label: 'Lab Notebook' }, t: { page: 'timeline', label: 'Live Timeline' }, e: { page: 'learn', label: 'Learning Paths' },
-  x: { page: 'overdrive', label: 'Resonance Overdrive' }, u: { page: 'changelog', label: 'Version & Changes' }, y: { page: 'validation', label: 'Disclosure & Validation' },
+  x: { page: 'overdrive', label: 'Resonance Overdrive' }, u: { page: 'changelog', label: 'Version & Changes' }, y: { page: 'validation', label: 'Disclosure & Readiness Check' },
 };
 
 export const OTHER_SHORTCUTS: ReadonlyArray<{ keys: string; does: string }> = [

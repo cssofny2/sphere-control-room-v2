@@ -55,7 +55,7 @@ export const FAULT_SCRIPTS: Record<FaultKey, FaultScript> = {
     name: 'clock drift', headline: 'The reference clock is drifting.',
     cause: 'Cause: the Rubidium reference has lost its steady 10 MHz, or the clock cable is faulty.',
     effect: 'Effect: the VNA peak wanders and every frequency value gets suspicious.',
-    check: 'Check: the Frequency Reference panel and the clock-lock rule in validation.',
+    check: 'Check: the Reference Clock panel and the clock-lock rule in validation.',
     fix: 'Fix: clear the drift, then wait for a green LOCKED indicator.',
     hold: 'Pause measurements until lock is confirmed.',
     symptom: 'The frequency reference looks unstable and the resonance peak is wandering.', focus: 'rack',
@@ -158,7 +158,7 @@ export function createTechnician(opts: {
     if (!f.calibrated) return T('s-cal', 'The VNA is not calibrated yet. Garbage in, garbage out.', 'rack');
     if (!f.ldvPower || !f.shutter) return T('s-ldv', 'Turn on the vibrometer and open the shutter once everyone has eye protection.', 'rack');
     if (!f.homed) return T('s-home', 'Home the stage so we know where zero really is.', 'stage');
-    if (f.records === 0) return T('s-scan', 'Everything is green. Start a scan from Experiment Runs and let us get data.', 'bench');
+    if (f.records === 0) return T('s-scan', 'Everything is green. Start a scan from Simulation Runs and let us get data.', 'bench');
     return T('s-review', 'Data is in. Review the spatial map and check the quality gate.', 'bench');
   };
 
@@ -278,7 +278,7 @@ export function createTechnician(opts: {
       const pt = mem.lastScan.accepted + mem.lastScan.suspect + mem.lastScan.failed;
       if (pt) { const pr = mem.lastScan.accepted / pt; if (rate - pr > 0.1) out.push('That is better than the previous scan.'); else if (pr - rate > 0.1) out.push('That is worse than the previous scan. Something changed.'); }
     }
-    out.push(f.failed > 0 ? 'Next: check which points failed, fix the cause, and rescan them.' : 'Next: open the Spatial Field Explorer and check the shift against position.');
+    out.push(f.failed > 0 ? 'Next: check which points failed, fix the cause, and rescan them.' : 'Next: open the Spatial Field Analysis and check the shift against position.');
     return out;
   }
 

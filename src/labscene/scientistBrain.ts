@@ -115,7 +115,7 @@ export function nextStep(f: Facts): { text: string; focus: Focus } {
   if (!f.calibrated) return { text: "The VNA isn't calibrated yet. Garbage in, garbage out.", focus: 'rack' };
   if (!f.ldvPower || !f.shutter) return { text: "Turn on the vibrometer and open its shutter when everyone has eye protection.", focus: 'rack' };
   if (!f.homed) return { text: "Home the stage so we know where zero really is.", focus: 'stage' };
-  if (f.records === 0) return { text: "Everything's green. Start a scan from Experiment Runs and let's get data.", focus: 'bench' };
+  if (f.records === 0) return { text: "Everything's green. Start a scan from Simulation Runs and let's get data.", focus: 'bench' };
   return { text: "Data is in the bank. Review the spatial map and check the quality gate.", focus: 'bench' };
 }
 
