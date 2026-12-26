@@ -122,7 +122,7 @@ function deriveAlert(s: any, key: AlertKey): AlertInfo {
     if (ex.scanActive && ex.scanPaused) return mk('stuck', 'Scan paused', ex.scanMessage || 'The scan is paused and will not continue by itself.', 'Resume or abort the scan.', 'runs');
     if (ex.scanActive) return mk('running', 'Scan running', `${ex.scanMessage || 'Working'} · ${Math.round((ex.scanProgress || 0) * 100)}%`);
     if (ex.active) return mk('running', 'Recording', `Run ${ex.id || ''} is recording measurements.`);
-    if ((ex.failedPoints || 0) > 0) return mk('attention', 'Failed points', `${ex.failedPoints} point(s) failed the quality gate.`, 'Open Experiment Runs.', 'runs');
+    if ((ex.failedPoints || 0) > 0) return mk('attention', 'Failed points', `${ex.failedPoints} point(s) failed the quality gate.`, 'Open Simulation Runs.', 'runs');
     return idle('Idle', 'No run is active.');
   }
   if (key === 'spatial') {

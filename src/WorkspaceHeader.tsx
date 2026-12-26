@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, MoreHorizontal, Power, Search, Terminal, Maximize, Minimize2, Target } from 'lucide-react';
+import { BookOpen, FileText, Keyboard, Menu, MessageCircle, MoreHorizontal, Play, Power, Search, Terminal, Maximize, Minimize2 } from 'lucide-react';
 
-import { VERSION_LABEL, VERSION_TITLE } from './siteInfo';
 import { LabClock } from './features/LabClock';
 import { OperatorChip } from './features/OperatorProfile';
 import type { OperatorProfile } from './features/operator';
@@ -9,7 +8,6 @@ import { FROZEN_ITEMS, QUALIFICATION_GATED_ITEMS, TWIN_PLATFORM, twinPlatformSta
 
 type Props = {
   state: any;
-  navOptions: { id: string; label: string }[];
   focus: boolean;
   fullscreen: boolean;
   journalOpen: boolean;
@@ -21,9 +19,8 @@ type Props = {
   onFullscreen: () => void;
   onPower: () => void;
   onSearch: () => void;
+  onAssistant: () => void;
   onTool: (tool: string) => void;
-  onMode: (mode: string) => void;
-  onSpeed: (speed: number) => void;
   detailsOpen: boolean;
   onDetails: () => void;
   settings: React.ReactNode;
@@ -59,18 +56,8 @@ export default function WorkspaceHeader(props: Props) {
           <Menu size={17} />
         </button>
         <a className="workspace-logo" href="https://spheredesci.org/demo" target="_blank" rel="noreferrer" aria-label="S.P.H.E.R.E. project website">
-          <img className="workspace-logo-mark" src="/brand/sphere-mark.svg" alt="" width={102} height={110} /><span>S.P.H.E.R.E.<small>SIMULATOR</small></span>
+          <img className="workspace-logo-mark" src="/brand/sphere-mark.svg" alt="" width={44} height={44} /><span>S.P.H.E.R.E.<small>SIMULATOR</small></span>
         </a>
-        <button
-          type="button"
-          className="app-version"
-          data-app-version
-          title={`${VERSION_TITLE} — View chronological changelog`}
-          aria-label={`${VERSION_TITLE}. Open Version and Changes`}
-          onClick={() => props.onNavigate('changelog')}
-        >
-          {VERSION_LABEL}
-        </button>
         <button type="button" onClick={() => props.onNavigate('validation')} title="Synthetic educational simulator. Pre-results; no real instrument is connected. Frozen geometry: 4 in (101.6 mm) OD hollow copper sphere, 1.5875 mm wall, ~21 kHz breathing-mode estimate, modal survey pending."
           className="header-truth-pill" style={{ fontSize: 10, fontWeight: 800, letterSpacing: 0.6, color: '#fbbf24', border: '1px solid rgba(251,191,36,.55)', borderRadius: 6, padding: '3px 7px', whiteSpace: 'nowrap' }}>
           LEVEL 0 · SYNTHETIC · PRE-RESULTS
@@ -89,13 +76,27 @@ export default function WorkspaceHeader(props: Props) {
           ))}
         </span>
       </div>
-      <select className="workspace-view-select" aria-label="Active workspace" value={props.state.ui.active} onChange={e => props.onNavigate(e.target.value)}>
-        {props.navOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
-      </select>
       <div className="workspace-actions">
         <LabClock variant="chip" />
         <OperatorChip operator={props.operator} onClick={props.onOperator} />
-        <button className="chrome-button icon-button" aria-label="Search commands" title="Search commands (Ctrl/Cmd+K)" onClick={props.onSearch}><Search size={16} /></button>
+        <button type="button" className="chrome-button" aria-label="Search / commands" title="Search / commands (Ctrl/Cmd+K)" onClick={props.onSearch}>
+          <Search size={16} /><span>Search / commands</span><kbd className="header-search-kbd">Ctrl/Cmd+K</kbd>
+        </button>
+        <button type="button" className="chrome-button" aria-label="Lab Assistant" onClick={props.onAssistant}>
+          <MessageCircle size={16} /><span>Lab Assistant</span>
+        </button>
+        <button type="button" className="chrome-button" aria-label="Glossary" onClick={() => props.onTool('glossary')}>
+          <BookOpen size={16} /><span>Glossary</span>
+        </button>
+        <button type="button" className="chrome-button" aria-label="Procedure" onClick={() => props.onTool('procedure')}>
+          <FileText size={16} /><span>Procedure</span>
+        </button>
+        <button type="button" className="chrome-button" aria-label="Videos" onClick={() => props.onTool('videos')}>
+          <Play size={16} /><span>Videos</span>
+        </button>
+        <button type="button" className="chrome-button" aria-label="Keyboard shortcuts" onClick={() => props.onTool('shortcuts')}>
+          <Keyboard size={16} /><span>Keyboard shortcuts</span>
+        </button>
         <button className={`chrome-button ${props.journalOpen ? 'is-active' : ''}`} aria-label={props.journalOpen ? 'Collapse operations journal' : 'Open operations journal'} aria-expanded={props.journalOpen} aria-controls="operations-journal" onClick={props.onJournal}>
           <Terminal size={16} /><span className="chrome-action-label">Journal</span><span className="chrome-count">{props.state.events.length}</span>
         </button>
@@ -111,25 +112,10 @@ export default function WorkspaceHeader(props: Props) {
             <div id="workspace-tools-panel" className="workspace-tools-panel">
               <strong>Workspace tools</strong>
               <button onClick={() => tool('wizard')}>Startup Wizard</button>
-              <button onClick={() => tool('videos')}>Videos</button>
-              <button onClick={() => tool('procedure')}>Procedure</button>
-              <button onClick={() => tool('glossary')}>Glossary</button>
-              <button onClick={() => { setToolsOpen(false); props.onNavigate('changelog'); }}>Version &amp; changes ({VERSION_LABEL})</button>
               <button onClick={() => tool('share')}>Copy link to this page</button>
-              <button onClick={() => tool('shortcuts')}>Keyboard shortcuts (?)</button>
               <button aria-pressed={props.detailsOpen} onClick={props.onDetails}>{props.detailsOpen ? 'Hide detailed telemetry' : 'Show detailed telemetry'}</button>
-              <label>Operating mode
-                <select aria-label="Operating mode" value={props.state.facility.mode} onChange={e => props.onMode(e.target.value)}>
-                  <option value="training">Training</option><option value="free">Free lab</option><option value="challenge">Challenge</option><option value="peer">Peer review</option>
-                </select>
-              </label>
-              <label>Simulation speed
-                <select aria-label="Simulation speed" value={props.state.facility.speed} onChange={e => props.onSpeed(Number(e.target.value))}>
-                  <option value={1}>1× real time</option><option value={10}>10× accelerated</option><option value={60}>60× accelerated</option>
-                </select>
-              </label>
               {props.settings}
-              <small>F: focus · Escape: restore · Ctrl/Cmd+K: search</small>
+              <small>F: focus · Escape: restore</small>
             </div>
           )}
         </div>

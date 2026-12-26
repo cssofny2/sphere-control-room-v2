@@ -50,7 +50,7 @@ const ok: Check = { ok: true };
 const no = (reason: string): Check => ({ ok: false, reason });
 const LIMIT_MM = 35;
 const PAGES = ['dashboard', 'chamber', 'spatial', 'vna', 'ldv', 'scope', 'clock', 'runs', 'training', 'challenges'];
-const PAGE_LABEL: Record<string, string> = { dashboard: 'Operator Console', chamber: '3D Chamber & Stage', spatial: 'Spatial Field Explorer', vna: 'VNA Analysis', ldv: 'LDV Scanner', scope: 'Oscilloscope', clock: 'Frequency Reference', runs: 'Experiment Runs', training: 'Training & Checklist', challenges: 'Challenge Mode' };
+const PAGE_LABEL: Record<string, string> = { dashboard: 'Operator Console', chamber: 'Simulated Twin Chambers (3D)', spatial: 'Spatial Field Analysis', vna: 'Frequency Sweep (VNA)', ldv: 'Surface Vibration (LDV)', scope: 'Oscilloscope', clock: 'Reference Clock', runs: 'Simulation Runs', training: 'Training & Checklist', challenges: 'Challenge Mode' };
 const powered = (s: State) => !!s.facility.power;
 const needPower = (s: State): Check | null => (powered(s) ? null : no('The main breaker is open. Close it first.'));
 const stageBlocked = (s: State): Check | null =>

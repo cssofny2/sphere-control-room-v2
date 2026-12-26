@@ -19,7 +19,7 @@ import {
   toWhitepaperCsv,
   toWhitepaperRecord,
 } from './protocol/loc1';
-import { DIFFICULTIES, availableAt, difficultyHelp, isDifficulty } from './features/difficulty';
+import { DIFFICULTIES, availableAt, difficultyHelp, isDifficulty, requiredLevel } from './features/difficulty';
 import { createPortal } from 'react-dom';
 import { Timeline, installTelemetry, useTelemetrySamples } from './features/Timeline';
 import { EmptyState, SaveImageButton, ShortcutsDialog, Sparkline } from './features/UiBits';
@@ -32,7 +32,7 @@ import { fromTorr, fmtTemperature, getUnits } from './features/units';
 import { useUnits } from './features/useUnits';
 import { TemplatePicker } from './simulation/TemplatePicker';
 import { installDisplaySettings } from './features/displaySettings';
-import { hashForPage, isEmbed, pageFromHash, shareUrl, PAGE_IDS, PAGE_LABELS } from './features/route';
+import { hashForPage, isEmbed, pageFromHash, shareUrl, PAGE_IDS, PAGE_LABELS, PAGE_SUBLABELS, PAGE_ALIASES } from './features/route';
 import { installModalA11y } from './features/modalA11y';
 import { Announcer } from './features/Announcer';
 import { coverage as spatialCoverage } from './spatial/field';
@@ -133,7 +133,7 @@ const GLOSSARY = {
   roughing_pump: { title: "Roughing Pump", desc: "Mechanical vacuum pump used to evacuate the chamber from atmospheric pressure down to rough vacuum (~50 Torr)." },
   turbo_pump: { title: "Turbomolecular Pump", desc: "High-speed rotor vacuum pump used to achieve deep high-vacuum (< 1e-3 Torr) by removing residual gas molecules." },
   thermostat: { title: "Active Thermostat", desc: "Peltier and resistive heater control loop maintaining precise thermal setpoints within the chamber." },
-  spatial_field: { title: "Spatial Field Explorer", desc: "Volumetric visualization workspace mapping measured resonance shifts, uncertainty, and spatial coverage across X, Y, and Z coordinates." },
+  spatial_field: { title: "Spatial Field Analysis", desc: "Volumetric visualization workspace mapping measured resonance shifts, uncertainty, and spatial coverage across X, Y, and Z coordinates." },
   interpolation: { title: "Spatial Interpolation", desc: "Mathematical estimation of values between discrete measurement points. Requires adequate coverage before being scientifically valid." },
   isosurface: { title: "Isosurface Rendering", desc: "3D contour surfaces connecting points of equal value, such as equal resonance frequency shift (\\Delta f)." },
   roi: { title: "Region of Interest (ROI)", desc: "Sub-volume selection tool used to calculate descriptive statistics and isolate specific coordinate bounds." },
@@ -187,7 +187,7 @@ const PROCEDURE_STEPS = [
 const labHelpersRef: { current: { performSweep?: () => void; exportCsv?: () => void; exportJson?: () => void } | undefined } = { current: undefined };
 
 const savedDifficulty = () => {
-  try { const level = localStorage.getItem('sphere.difficulty'); return isDifficulty(level) ? level : null; } catch { return null; }
+  try { const level = typeof window === 'undefined' ? null : localStorage.getItem('sphere.difficulty'); return isDifficulty(level) ? level : null; } catch { return null; }
 };
 const initialState = {
   protocol: { dataOrigin: "SYNTHETIC", osfStrict: false, alpha: 0.05, separationM: 0.4 },
@@ -250,7 +250,7 @@ const initialState = {
     id: null, active: false, axis: "x", start: -20, stop: 20,
     step: 5, repeats: 3, randomized: true, records: []
   },
-  ui: { active: (typeof window !== "undefined" ? pageFromHash(window.location.hash) : null) ?? "dashboard", difficulty: "Full Simulation", modal: null, alarmsOpen: false, helpModal: null, glossaryOpen: false, manualOpen: false, peerModal: false, videoModal: false, activeVideo: TUTORIAL_VIDEOS[0], confirmModal: null, validatorModalOpen: false, wizardOpen: false, cmdPaletteOpen: false, navCollapsed: false, calModalOpen: false },
+  ui: { active: (typeof window !== "undefined" ? pageFromHash(window.location.hash) : null) ?? ((() => { try { return typeof localStorage !== "undefined" && localStorage.getItem('sphere.difficulty') ? "dashboard" : "overview"; } catch { return "overview"; } })()), difficulty: (() => { try { const l = typeof localStorage !== "undefined" ? localStorage.getItem('sphere.difficulty') : null; return l && ["Beginner","Novice","Advanced","Expert","Full Simulation"].includes(l) ? l : "Beginner"; } catch { return "Beginner"; } })(), modal: null, alarmsOpen: false, helpModal: null, glossaryOpen: false, manualOpen: false, peerModal: false, videoModal: false, activeVideo: TUTORIAL_VIDEOS[0], confirmModal: null, validatorModalOpen: false, wizardOpen: false, cmdPaletteOpen: false, navCollapsed: false, calModalOpen: false },
   notebook: [],
   operator: { ...EMPTY_OPERATOR },
   faultDrill: { hiddenKey: null, revealed: false, startedAt: null },
@@ -395,7 +395,7 @@ function getAxisPlanInput(state) {
 }
 
 const FAULT_CATALOG = {
-  clockDrift: { title: "Rubidium clock drift", symptoms: "Reference reports unlocked, VNA peak wanders, clock-noise term rises.", fix: "Check the Frequency Reference panel and Validation rules; clear the drift fault and confirm lock before measuring." },
+  clockDrift: { title: "Rubidium clock drift", symptoms: "Reference reports unlocked, VNA peak wanders, clock-noise term rises.", fix: "Check the Reference Clock panel and Validation rules; clear the drift fault and confirm lock before measuring." },
   ldvMisalign: { title: "LDV misalignment", symptoms: "Optical return and signal quality drop; scan data becomes patchy.", fix: "Re-align LDV X/Y and refocus; verify optical quality recovers." },
   vacuumLeak: { title: "Vacuum leak", symptoms: "Pressure rises again after pumping; turbo cannot hold deep vacuum.", fix: "Watch the pressure rate on the Chamber panel; the leak must be cleared before pressure can drop below 1e-3 Torr." },
   emiSpike: { title: "EMI spike", symptoms: "Strong interference tone on the scope and elevated VNA noise even with the Faraday cage on.", fix: "Inspect the scope FFT; shielding alone will not fix an active source, so clear the fault." },
@@ -421,7 +421,7 @@ function getCopilotAdvice(state, validation) {
   const active = Object.keys(state.failures).filter(k => state.failures[k]);
   if (active.length && !(state.faultDrill?.hiddenKey && !state.faultDrill.revealed)) active.forEach(k => push(1, `Active fault: ${FAULT_CATALOG[k]?.title || k}`, FAULT_CATALOG[k]?.fix || "Clear this fault.", "faults"));
   const recs = state.experiment.records || [];
-  if (recs.length === 0 && tips.length === 0) push(7, "Ready to measure", "All validation rules pass. Start a scan plan from Experiment Runs.", "runs");
+  if (recs.length === 0 && tips.length === 0) push(7, "Ready to measure", "All validation rules pass. Start a scan plan from Simulation Runs.", "runs");
   if (recs.length >= 3) {
     const bad = recs.filter(r => r.valid === false || r.excluded).length;
     const maxU = Math.max(...recs.map(r => Number(r.uncertaintyHz) || 0));
@@ -957,7 +957,7 @@ export default function MetrologyLab() {
   useUnits(); // re-render when the display units change
   // The shell still needs the whole picture (header, alarms, validation); instrument panels subscribe to their own slice.
   const state: any = useLab(s => s);
-  const [launchOpen, setLaunchOpen] = useState(() => !savedDifficulty());
+  const [launchOpen, setLaunchOpen] = useState(false); // Option B item 9: no blocking launch modal; tours/tutorial live on Start Here
   const [chamberSection, setChamberSection] = useState<ChamberSection>('twin');
   const [tourCam, setTourCam] = useState<{ cam: string; n: number }>({ cam: 'overview', n: 0 });
   const [activeTour, setActiveTour] = useState<TourId | null>(null);
@@ -982,6 +982,10 @@ export default function MetrologyLab() {
   const [wideDock, setWideDock] = useState(() => window.matchMedia('(min-width: 1100px)').matches);
   const labRootRef = useRef<HTMLDivElement>(null);
   const [operatorOpen, setOperatorOpen] = useState(false);
+  const [assistantTab, setAssistantTab] = useState<'assistant'|'glossary'|'procedure'|'videos'>('assistant');
+  const [assistantFull, setAssistantFull] = useState(false);
+  const [exportsOpen, setExportsOpen] = useState(false);
+  const lastPageRef = useRef<string>('overview');
   const resizeStart = useRef<{ coordinate: number; size: number } | null>(null);
   useEffect(() => {
     const media = window.matchMedia('(min-width: 1100px)');
@@ -1217,6 +1221,7 @@ export default function MetrologyLab() {
   }, [state.macro.status, state.macro.ldvScanId, state.experiment.contract?.status, state.ldv.scanActive, state.ldv.scanResult?.id, validationResult.overall]);
   const unresolved = state.alarms.filter(a => !a.acknowledged).length;
   const active = state.ui.active;
+  useEffect(() => { if (active !== 'copilot') lastPageRef.current = active; }, [active]);
   const firstRoute = useRef(true);
   useEffect(() => {
     if (firstRoute.current) { firstRoute.current = false; return; }
@@ -1466,64 +1471,41 @@ export default function MetrologyLab() {
   };
 
   const navGroups: { group: string; items: [string, string, LucideIcon][] }[] = [
-    {
-      group: "Operations",
-      items: [
-        ["overview", "Lab Overview", Layers],
-        ["dashboard", "Operator Console", Radio],
-        ["chamber", "Twin Enclosed Platforms (simulated)", Wind],
-        ["copilot", "AI Copilot", BrainCircuit],
-        ["protocol", "LOC-1A Protocol", FileSpreadsheet],
-        ["overdrive", "Resonance Overdrive", Zap],
-        ["timeline", "Live Timeline", Activity],
-      ]
-    },
-    {
-      group: "Instruments",
-      items: [
-        ["spatial", "Spatial Field Explorer", Box],
-        ["vna", "VNA Analysis", Waves],
-        ["ldv", "LDV Scanner", ScanLine],
-        ["scope", "Oscilloscope", Activity],
-        ["clock", "Frequency Reference", TimerReset],
-      ]
-    },
-    {
-      group: "Research",
-      items: [
-        ["runs", "Experiment Runs", FlaskConical],
-        ["insights", "Insights", Gauge],
-        ["notebook", "Lab Notebook", FileText],
-      ]
-    },
-    {
-      group: "Learning",
-      items: [
-        ["learn", "Learning Paths", BookOpen],
-        ["training", "Training & Checklist", CheckSquare],
-        ["challenges", "Challenge Mode", Award],
-        ["faults", "Fault Injector", AlertTriangle],
-      ]
-    },
-    {
-      group: "Preferences",
-      items: [
-        ["settings", "Display & Units", SlidersHorizontal],
-        ["validation", "Disclosure & Validation", ShieldCheck],
-        ["changelog", "Version & Changes", History],
-      ]
-    }
+    { group: "Start & Learn", items: [
+      ["overview", PAGE_LABELS.overview, Layers], ["learn", PAGE_LABELS.learn, BookOpen],
+      ["training", PAGE_LABELS.training, CheckSquare], ["challenges", PAGE_LABELS.challenges, Award],
+      ["faults", PAGE_LABELS.faults, AlertTriangle] ] },
+    { group: "Control Room", items: [
+      ["dashboard", PAGE_LABELS.dashboard, Radio], ["chamber", PAGE_LABELS.chamber, Wind],
+      ["protocol", PAGE_LABELS.protocol, FileSpreadsheet], ["overdrive", PAGE_LABELS.overdrive, Zap] ] },
+    { group: "Virtual Instruments", items: [
+      ["vna", PAGE_LABELS.vna, Waves], ["ldv", PAGE_LABELS.ldv, ScanLine],
+      ["scope", PAGE_LABELS.scope, Activity], ["clock", PAGE_LABELS.clock, TimerReset] ] },
+    { group: "Analysis & Logs", items: [
+      ["runs", PAGE_LABELS.runs, FlaskConical], ["insights", PAGE_LABELS.insights, Gauge],
+      ["spatial", PAGE_LABELS.spatial, Box], ["timeline", PAGE_LABELS.timeline, Activity],
+      ["notebook", PAGE_LABELS.notebook, FileText], ["exports", "Exports", Download] ] },
+    { group: "Settings & Help", items: [
+      ["settings", PAGE_LABELS.settings, SlidersHorizontal], ["validation", PAGE_LABELS.validation, ShieldCheck],
+      ["glossary", "Glossary", Book], ["changelog", PAGE_LABELS.changelog, History] ] }
   ];
 
   const difficulty = isDifficulty(state.ui.difficulty) ? state.ui.difficulty : "Full Simulation";
   const chooseDifficulty = (next: string) => {
     if (!isDifficulty(next)) return;
-    set("ui", { difficulty: next, ...(!availableAt(next, active) ? { active: "dashboard" } : {}) });
+    set("ui", { difficulty: next });
     try { localStorage.setItem('sphere.difficulty', next); } catch { toast('Difficulty will not be saved in this browser.', 'warn'); }
   };
-  const visibleNavGroups = navGroups.map(group => ({ ...group, items: group.items.filter(([id]) => availableAt(difficulty, id)) })).filter(group => group.items.length);
+  const visibleNavGroups = navGroups; // item 4: gated rows stay visible, locked-with-reason
   const collapsed = navCompact && !navDrawerOpen;
-  const navigate = (id: string) => { set("ui", { active: id }); setNavDrawerOpen(false); };
+  const navigate = (id: string) => {
+    if (id === 'exports') { setExportsOpen(true); setNavDrawerOpen(false); return; }
+    if (id === 'glossary') { setAssistantTab('glossary'); set("ui", { active: 'copilot' }); setNavDrawerOpen(false); return; }
+    if (id !== 'copilot') lastPageRef.current = id;
+    set("ui", { active: id }); setNavDrawerOpen(false);
+  };
+  const openAssistant = (tab: 'assistant'|'glossary'|'procedure'|'videos' = 'assistant') => { setAssistantTab(tab); if (active !== 'copilot') lastPageRef.current = active; set("ui", { active: 'copilot' }); };
+  const closeAssistant = () => { setAssistantFull(false); set("ui", { active: lastPageRef.current || 'overview' }); };
   const startTour = (id: TourId) => {
     // Tours visit the chamber, which Beginner cannot open: use Novice explicitly for the tour.
     if (difficulty === 'Beginner') chooseDifficulty('Novice');
@@ -1609,21 +1591,6 @@ export default function MetrologyLab() {
       <style>{TW_FALLBACK}</style>
       <Announcer />
       <ToastHost />
-      {launchOpen && <div className="launch-backdrop">
-        <div className="launch-dialog" role="dialog" aria-modal="true" aria-labelledby="launch-title">
-          <h1 id="launch-title">Choose your simulation level</h1>
-          <p>Start with a level that suits you. You can change it at any time. All data is simulated.</p>
-          <div className="launch-options" role="radiogroup" aria-label="Simulation level">
-            {DIFFICULTIES.map(level => <label key={level}><input type="radio" name="launch-difficulty" checked={difficulty === level} autoFocus={level === difficulty} onChange={() => chooseDifficulty(level)} /><span><strong>{level}</strong><small>{difficultyHelp[level]}</small></span></label>)}
-          </div>
-          <p><strong>New here?</strong> Take an automatic guided tour with sound and captions. Synthetic simulator, pre-results, nothing built yet.</p>
-          <div className="tour-launch-grid" style={{ marginBottom: 12 }}>
-            <button type="button" className="tour-launch-card" data-launch-tutorial onClick={startTutorial}><strong>Guided macro tutorial (recommended)</strong><span>12 chapters · Talia narration, plain English + scientific detail · drives the simulated lab, scrub/pause any time</span></button>
-            {TOURS.map(t => <button key={t.id} type="button" className="tour-launch-card" data-launch-tour={t.id} onClick={() => startTour(t.id)}><strong>{t.label}</strong><span>{t.duration} · automatic walkthrough with audio explanations{t.id === 'brief' || t.id === 'detailed' ? ' in plain English' : ''}</span></button>)}
-          </div>
-          <button type="button" className="chrome-button launch-exit" onClick={() => { chooseDifficulty(difficulty); setLaunchOpen(false); }}>Start simulation — explore myself</button>
-        </div>
-      </div>}
       <aside
         aria-label="Mandatory simulator evidence notice"
         data-evidence-caption
@@ -1636,10 +1603,11 @@ export default function MetrologyLab() {
       {!activeTour && tourResume && <button type="button" className="tour-resume" onClick={() => startTour(tourResume.tourId)}>Resume tour</button>}
       {tutorialOpen && <Suspense fallback={<div role="status" className="p-4 text-xs text-zinc-400">Loading guided tutorial…</div>}><TutorialPlayer host={tutorialHost} /></Suspense>}
       {shortcutsOpen && <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />}
-      <WorkspaceHeader state={state} navOptions={visibleNavGroups.flatMap(group => group.items.map(([id, label]) => ({ id, label })))} focus={focusMode} fullscreen={fullscreen} journalOpen={journalOpen && !focusMode} alarms={unresolved}
+      <WorkspaceHeader state={state} focus={focusMode} fullscreen={fullscreen} journalOpen={journalOpen && !focusMode} alarms={unresolved}
         onNavigate={navigate} onNavigation={toggleNavigation} onJournal={toggleJournal} onFocus={() => { setFocusMode(v => !v); setNavDrawerOpen(false); }} onFullscreen={toggleFullscreen}
-        onSearch={() => set("ui", { cmdPaletteOpen: true })} onTool={tool => tool === "share" ? copyPageLink() : tool === "shortcuts" ? setShortcutsOpen(true) : set("ui", { [({ wizard: "wizardOpen", videos: "videoModal", procedure: "manualOpen", glossary: "glossaryOpen" })[tool]]: true })}
-        operator={state.operator} onOperator={() => setOperatorOpen(true)} onMode={mode => dispatch({ type: "SET_MODE", mode })} onSpeed={speed => set("facility", { speed })} detailsOpen={detailsOpen} onDetails={() => setDetailsOpen(v => !v)} settings={<FxSettings fx={fx} setFx={setFx} />}
+        onSearch={() => set("ui", { cmdPaletteOpen: true })} onAssistant={() => openAssistant('assistant')}
+        onTool={tool => tool === "share" ? copyPageLink() : tool === "shortcuts" ? setShortcutsOpen(true) : tool === "wizard" ? set("ui", { wizardOpen: true }) : openAssistant(tool as any)}
+        operator={state.operator} onOperator={() => setOperatorOpen(true)} detailsOpen={detailsOpen} onDetails={() => setDetailsOpen(v => !v)} settings={<FxSettings fx={fx} setFx={setFx} />}
         onPower={() => {
           if (state.facility.power) set("ui", { confirmModal: { title: "Open Main Breaker?", desc: "Opening the main breaker will cut AC power to all instruments and reset session state.", onConfirm: () => { dispatch({ type: "POWER", value: false }); set("ui", { confirmModal: null }); } } });
           else dispatch({ type: "POWER", value: true });
@@ -1754,74 +1722,114 @@ export default function MetrologyLab() {
             </button>
           </div>
 
+          {collapsed && <button type="button" className="chrome-button" aria-label="Simulation Controls" title="Simulation Controls" onClick={() => setNavCompact(false)}>Controls</button>}
+          {!collapsed && (
+            <div className="sim-controls-wrap">
+              <label className="depth-pill">Workspace depth
+                <select aria-label="Simulation difficulty" value={difficulty} onChange={e => chooseDifficulty(e.target.value)}>
+                  {DIFFICULTIES.map(level => <option key={level}>{level}</option>)}
+                </select>
+                <small>{difficultyHelp[difficulty]}</small>
+              </label>
+              <div className="sim-controls" aria-label="Simulation Controls">
+                <strong>Simulation Controls</strong>
+                <span>Operating mode</span>
+                <div role="group" aria-label="Operating mode">
+                  {[["training","Training"],["free","Free lab"],["challenge","Challenge"],["peer","Peer review"]].map(([v,l]) => (
+                    <button key={v} type="button" aria-pressed={state.facility.mode === v} className={state.facility.mode === v ? "is-active" : ""} onClick={() => dispatch({ type: "SET_MODE", mode: v })}>{l}</button>
+                  ))}
+                </div>
+                <span>Simulation speed</span>
+                <div role="group" aria-label="Simulation speed">
+                  {[1,10,60].map(v => (
+                    <button key={v} type="button" aria-pressed={state.facility.speed === v} className={state.facility.speed === v ? "is-active" : ""} onClick={() => set("facility", { speed: v })}>{v}×</button>
+                  ))}
+                </div>
+                <small>{({training:"Training mode",free:"Free lab mode",challenge:"Challenge mode",peer:"Peer review mode"})[state.facility.mode] || state.facility.mode}, running at {state.facility.speed}× simulated time.</small>
+              </div>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2 md:block md:space-y-4 overflow-y-auto flex-1 pr-1">
             {visibleNavGroups.map((group, idx) => (
               <div key={idx} className="space-y-1">
-                {!collapsed && <div className="text-[9px] font-bold uppercase tracking-widest text-zinc-600 px-2">{group.group}</div>}
+                {!collapsed && <div className="nav-group-heading">{group.group}</div>}
                 {group.items.map(([id, label, Icon]) => {
+                  const pseudo = id === 'exports' || id === 'glossary';
+                  const locked = !pseudo && !availableAt(difficulty, id);
+                  const need = locked ? requiredLevel(id) : null;
                   const isAlarmPage = id === "dashboard" && unresolved > 0;
                   const navSubsystem = ({vna:"vna",scope:"scope",ldv:"ldv",clock:"clock",chamber:"chamber",spatial:"spatial",runs:"experiment",overview:"facility"})[id];
                   const navState = navSubsystem ? getSubsystemVisualState(state, navSubsystem) : "standby";
                   const navToken = visualToken(active === id ? "selected" : navState);
                   const navAlert = PAGE_ALERT_KEYS[id] ? worstAlert(state, id === "overview" ? ALERT_ALL : PAGE_ALERT_KEYS[id]) : null;
+                  const sub = PAGE_SUBLABELS[id as keyof typeof PAGE_SUBLABELS];
                   return (
                     <button
                       key={id}
-                      onClick={() => navigate(id)}
-                      aria-label={label}
+                      onClick={() => { if (locked && need) { chooseDifficulty(need); } navigate(id); }}
+                      aria-label={locked ? `${label}. Available at ${need} — switch?` : label}
                       aria-current={active === id ? "page" : undefined}
-                      title={collapsed ? label : ""}
+                      title={collapsed ? (locked ? `${label} — Available at ${need}` : label) : ""}
                       data-visual-state={active === id ? "selected" : navState}
-                      className={`flex w-full items-center gap-2 rounded border px-2.5 py-2 text-left text-xs transition relative ${active === id ? `${visualClass("selected")} font-bold` : `${navToken.border} text-zinc-400 hover:bg-zinc-900`}`}
+                      className={`nav-row ${locked ? "locked-row" : ""} ${active === id ? `${visualClass("selected")} font-bold` : `${navToken.border} text-zinc-400 hover:bg-zinc-900`}`}
                     >
-                      <span className={`h-2 w-2 shrink-0 rounded-full ${navToken.led}`} style={{boxShadow:navState==="offline"?"none":`0 0 6px ${navToken.hex}`}} aria-hidden="true"/><Icon className="h-4 w-4 shrink-0" />
-                      {!collapsed && <span className="truncate">{label}</span>}
+                      <Icon className="h-4 w-4 shrink-0" />
+                      {!collapsed && <span className="nav-row-text"><span>{label}{locked ? " 🔒" : ""}</span>
+                        {sub && <small className="nav-sublabel">{sub}</small>}
+                        {locked && <small className="nav-sublabel">Available at {need} — switch?</small>}</span>}
                       {navAlert && navAlert.level !== "idle" && <span className="al-nav" title={`${navAlert.label}: ${navAlert.detail}`}><AlertGlyph level={navAlert.level} size={15} /></span>}
-                      {isAlarmPage && navAlert?.level === "idle" && (
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                      )}
+                      {isAlarmPage && navAlert?.level === "idle" && <span className="nav-alarm-dot" aria-label="Needs Attention" title="Needs Attention">△</span>}
                     </button>
                   );
                 })}
               </div>
             ))}
           </div>
-
-          {!collapsed && (
-            <div className="mt-auto border-t border-zinc-800 pt-3">
-              <div className="mb-2 text-[10px] font-bold uppercase tracking-[.2em] text-zinc-500">Simulation Speed</div>
-              <select value={state.facility.speed} onChange={e => set("facility", { speed: Number(e.target.value) })} className="w-full rounded border border-zinc-700 bg-zinc-900 p-1.5 text-zinc-200 text-xs font-mono">
-                <option value={1}>1x real-time</option>
-                <option value={10}>10x accelerated</option>
-                <option value={60}>60x accelerated</option>
-              </select>
-            </div>
-          )}
         </aside>
 
         <section className="workspace-instrument min-w-0 bg-zinc-950 flex flex-col" aria-label="Active instrument workspace" tabIndex={-1}>
           <PageBoundary pageKey={String(active)}>
-          <div className="difficulty-bar">
-            <label>Simulation level <select aria-label="Simulation difficulty" value={difficulty} onChange={e => chooseDifficulty(e.target.value)}>{DIFFICULTIES.map(level => <option key={level}>{level}</option>)}</select></label>
-            <span>{difficultyHelp[difficulty]}</span>
-          </div>
           <div role="note" data-simulation-disclosure className="border-b border-amber-700/70 bg-amber-950/50 px-3 py-2 text-xs font-semibold text-amber-100">
-            Simulation only — no physical apparatus built, no experimental measurements, all readouts synthetic from stated assumptions. Education, design rehearsal, and analysis testing only; not evidence for or against the hypothesis. Pre-results, $0 raised. <button type="button" className="underline" onClick={() => navigate("validation")}>Disclosure, assumptions, and validation</button>
+            Simulation only — no physical apparatus built, no experimental measurements, all readouts synthetic from stated assumptions. Education, design rehearsal, and analysis testing only; not evidence for or against the hypothesis. Pre-results, $0 raised. <button type="button" className="underline" onClick={() => navigate("validation")}>Disclosure &amp; Readiness Check</button>
           </div>
-          {!availableAt(difficulty, active) ? <div role="status" className="rounded border border-amber-700 p-3 text-sm">This workspace is not available at the {difficulty} level. Choose a higher level or return to the console.</div> : <Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading workspace…</div>}>
-          {active === "dashboard" && (difficulty === "Beginner" ? <div className="space-y-4"><div className="beginner-card"><h1>Welcome to the simulator</h1><p>This is a simulation, not physical laboratory equipment. Use the Power button above to start, then open a guided learning path or ask the Copilot for help.</p><div><button className="chrome-button" onClick={() => navigate("learn")}>Open learning paths</button> <button className="chrome-button" onClick={() => navigate("copilot")}>Open Copilot</button></div><p>Change the simulation level above when you are ready for more instruments.</p></div><LatestChangesCard onOpenChangelog={() => navigate("changelog")} /></div> : <><PageAlert k="facility" name="Facility" onGo={navigate} /><Dashboard state={state} dispatch={dispatch} f0={f0} validationResult={validationResult} sweep={performSweep} HelpInfo={HelpInfo} onSaveOperator={saveProfile} onOpenChangelog={() => navigate("changelog")} /></>)}
-          {active === "overview" && <LabOverview state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS, resolveHelp }} />}
+          {!availableAt(difficulty, active) && active !== "copilot" && <div role="status" className="rounded border border-amber-700 p-3 text-sm">Showing the {requiredLevel(active)} view for this link. Your level is {difficulty}. <button type="button" className="underline" onClick={() => chooseDifficulty(requiredLevel(active))}>Switch to {requiredLevel(active)}</button></div>}<Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading workspace…</div>}>
+          {active === "dashboard" && (difficulty === "Beginner" ? <div className="space-y-4"><div className="beginner-card"><h1>Welcome to the simulator</h1><p>This is a simulation, not physical laboratory equipment. Use the Power button above to start, then open a guided learning path or ask the Lab Assistant for help.</p><div><button className="chrome-button" onClick={() => navigate("learn")}>Open learning paths</button> <button className="chrome-button" onClick={() => navigate("copilot")}>Open Lab Assistant</button></div><p>Change the workspace depth in the sidebar when you are ready for more instruments.</p></div><LatestChangesCard onOpenChangelog={() => navigate("changelog")} /></div> : <><PageAlert k="facility" name="Facility" onGo={navigate} /><Dashboard state={state} dispatch={dispatch} f0={f0} validationResult={validationResult} sweep={performSweep} HelpInfo={HelpInfo} onSaveOperator={saveProfile} onOpenChangelog={() => navigate("changelog")} /></>)}
+          {active === "overview" && <><div className="start-here-tours" aria-label="Guided tours and tutorial">
+            <button type="button" className="tour-launch-card" data-launch-tutorial onClick={startTutorial}><strong>Guided macro tutorial (recommended)</strong><span>12 chapters · plain English + scientific detail · drives the simulated lab</span></button>
+            {TOURS.map(t => <button key={t.id} type="button" className="tour-launch-card" data-launch-tour={t.id} onClick={() => startTour(t.id)}><strong>{t.label}</strong><span>{t.duration} · automatic walkthrough with captions</span></button>)}
+          </div><LabOverview state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS, resolveHelp }} /></>}
           {active === "chamber" && <><PageAlert k={["chamber", "pumps", "stage"]} name="Chamber & stage" onGo={navigate} /><Chamber state={state} dispatch={dispatch} HelpInfo={HelpInfo} section={chamberSection} setSection={setChamberSection} tourCam={tourCam} startTour={startTour} startTutorial={startTutorial} onNavigate={navigate} /></>}
           {active === "spatial" && <><PageAlert k="spatial" name="Data quality" onGo={navigate} /><SpatialField state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
-          {active === "vna" && <><PageAlert k="vna" name="VNA" onGo={navigate} /><Vna sweep={stableSweep} HelpInfo={HelpInfo} /></>}
-          {active === "ldv" && <><Ldv state={state} dispatch={dispatch} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="ldv" /></Suspense></>}
-          {active === "scope" && <><PresetBar id="scope" label="Oscilloscope"
+          {active === "vna" && <SummaryRow page="vna" title="Frequency Sweep (VNA)" subtitle="Vector network analyzer — synthetic impedance & resonance sweep"
+            status={{ text: state.vna.power ? (state.vna.calibrated ? 'RF on · Calibrated' : 'RF on · Needs calibration') : 'RF off', needs: state.vna.power && !state.vna.calibrated }}
+            readout={`Center ${(state.vna.center / 1000).toFixed(3)} kHz · Span ${state.vna.span} Hz · Synthetic`}
+            primaryLabel="Capture single sweep" onPrimary={stableSweep}>
+            <PageAlert k="vna" name="VNA" onGo={navigate} /><Vna sweep={stableSweep} HelpInfo={HelpInfo} /></SummaryRow>}
+          {active === "ldv" && <SummaryRow page="ldv" title="Surface Vibration (LDV)" subtitle="Laser Doppler vibrometer — synthetic surface-vibration scan"
+            status={{ text: state.ldv.shutter ? 'Laser shutter open (simulated)' : 'Laser shutter closed', needs: false }}
+            readout={`Scan ${state.ldv.scanActive ? 'running' : 'idle'} · Optical return ${Math.round(state.ldv.opticalReturn)}% · Synthetic`}
+            primaryLabel="Start scan" onPrimary={() => dispatch({ type: "PATCH", domain: "ldv", patch: { power: true, shutter: true, genOn: true } })}>
+            <Ldv state={state} dispatch={dispatch} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="ldv" /></Suspense></SummaryRow>}
+          {active === "scope" && <SummaryRow page="scope" title="Oscilloscope" subtitle="Time-domain signal monitor — synthetic waveforms"
+            status={{ text: state.scope.power ? 'Powered · Channels active' : 'Power off', needs: false }}
+            readout={`Timebase ${state.scope.timebase} µs/div · Trigger ${state.scope.triggerSource} · Synthetic`}
+            primaryLabel="Autoset" onPrimary={() => dispatch({ type: "PATCH", domain: "scope", patch: { power: true, running: true } })}>
+            <PresetBar id="scope" label="Oscilloscope"
             capture={() => ({ timebase: state.scope.timebase, scale: state.scope.scale, triggerMode: state.scope.triggerMode, triggerSource: state.scope.triggerSource, triggerLevel: state.scope.triggerLevel, triggerSlope: state.scope.triggerSlope, acquisitionMode: state.scope.acquisitionMode, channels: state.scope.channels })}
-            apply={p => dispatch({ type: "PATCH", domain: "scope", patch: p })} /><Scope HelpInfo={HelpInfo} /></>}
-          {active === "clock" && <><PageAlert k="clock" name="Reference clock" onGo={navigate} /><Clock state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></>}
-          {active === "runs" && <><PageAlert k="experiment" name="Experiment run" onGo={navigate} /><Runs state={state} dispatch={dispatch} exportCsv={exportCsv} exportJson={exportJson} sweep={performSweep} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="runs" /></Suspense></>}
+            apply={p => dispatch({ type: "PATCH", domain: "scope", patch: p })} /><Scope HelpInfo={HelpInfo} /></SummaryRow>}
+          {active === "clock" && <SummaryRow page="clock" title="Reference Clock" subtitle="Rubidium frequency reference — synthetic 10 MHz + 1 PPS"
+            status={{ text: clockStatus === 'LOCKED' ? 'Locked' : state.clock.holdover ? 'Holdover' : 'Unlocked', needs: state.clock.power && clockStatus !== 'LOCKED' }}
+            readout={`10 MHz ${state.clock.locked ? 'locked' : 'not locked'} · Holdover ${state.clock.holdover ? 'yes' : 'no'} · Synthetic`}
+            primaryLabel="Wait for lock" onPrimary={() => dispatch({ type: "PATCH", domain: "clock", patch: { power: true } })}>
+            <PageAlert k="clock" name="Reference clock" onGo={navigate} /><Clock state={state} dispatch={dispatch} HelpInfo={HelpInfo} /></SummaryRow>}
+          {active === "runs" && <SummaryRow page="runs" title="Simulation Runs" subtitle="Planned synthetic runs, records, compare and export"
+            status={{ text: state.experiment.active ? 'Running (simulated)' : 'Idle', needs: false }}
+            readout={`${state.experiment.records.length} record(s) · ${state.experiment.id || 'No active run'} · Synthetic`}
+            primaryLabel="Start simulation run">
+            <PageAlert k="experiment" name="Simulation run" onGo={navigate} /><Runs state={state} dispatch={dispatch} exportCsv={exportCsv} exportJson={exportJson} sweep={performSweep} HelpInfo={HelpInfo} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="runs" /></Suspense></SummaryRow>}
           {active === "training" && <TrainingMode state={state} dispatch={dispatch} HelpInfo={HelpInfo} />}
-          {active === "copilot" && <LabCopilot state={state} dispatch={dispatch} validationResult={validationResult} f0={f0} />}
+          {active === "copilot" && assistantFull && <LabCopilot state={state} dispatch={dispatch} validationResult={validationResult} f0={f0} />}
+          {active === "copilot" && !assistantFull && (() => { const under = lastPageRef.current || "overview"; return <div className="p-4 text-sm text-zinc-300">Lab Assistant is open over {PAGE_LABELS[under as keyof typeof PAGE_LABELS] || under}. Close the drawer to return, or expand it to full view.</div>; })()}
           {active === "protocol" && <><ProtocolWorkspace state={state} dispatch={dispatch} records={state.experiment.records} onExportJson={exportProtocolJson} onExportManifest={exportProtocolManifest} onExportWhitepaperJson={exportWhitepaperJson} onExportWhitepaperCsv={exportWhitepaperCsv} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="protocol" /></Suspense></>}
           {active === "overdrive" && <><OverdriveWorkspace state={state} dispatch={dispatch} f0={f0} /><Suspense fallback={<Phase2Fallback />}><Phase2SectionTools section="overdrive" /></Suspense></>}
           {active === "timeline" && <Timeline />}
@@ -1833,7 +1841,7 @@ export default function MetrologyLab() {
           {active === "notebook" && <LabNotebook state={state} dispatch={dispatch} validationResult={validationResult} f0={f0} />}
           {active === "faults" && <FaultInjector state={state} dispatch={dispatch} />}
           {active === "challenges" && <ChallengeMode state={state} dispatch={dispatch} HelpInfo={HelpInfo} />}
-          </Suspense>}
+          </Suspense>
                   </PageBoundary>
         </section>
 
@@ -1869,7 +1877,7 @@ export default function MetrologyLab() {
       </footer>
 
       {state.ui.cmdPaletteOpen && (
-        <CommandPalette state={state} dispatch={dispatch} close={() => set("ui", { cmdPaletteOpen: false })} performSweep={performSweep} exportCsv={exportCsv} exportJson={exportJson} />
+        <CommandPalette state={state} dispatch={dispatch} close={() => set("ui", { cmdPaletteOpen: false })} performSweep={performSweep} exportCsv={exportCsv} exportJson={exportJson} difficulty={difficulty} chooseDifficulty={chooseDifficulty} navigate={navigate} openAssistant={openAssistant} openExports={() => setExportsOpen(true)} />
       )}
 
       {state.ui.wizardOpen && (
@@ -1884,7 +1892,7 @@ export default function MetrologyLab() {
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <div className="bg-zinc-900 border border-zinc-700 rounded-lg w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden font-mono text-xs">
             <div className="bg-zinc-800 p-4 border-b border-zinc-700 flex justify-between items-center">
-              <h3 className="font-bold text-sm flex items-center gap-2 text-sky-300 font-sans"><ShieldCheck size={18}/> Measurement Validation Inspector</h3>
+              <h3 className="font-bold text-sm flex items-center gap-2 text-sky-300 font-sans"><ShieldCheck size={18}/> Simulation Readiness Check</h3>
               <button onClick={() => set("ui", { validatorModalOpen: false })} className="text-gray-400 hover:text-white"><X size={20}/></button>
             </div>
             <div className="p-6 overflow-y-auto space-y-4">
@@ -1950,6 +1958,66 @@ export default function MetrologyLab() {
               <button onClick={() => set("ui", { confirmModal: null })} className="px-4 py-1.5 bg-zinc-800 text-zinc-300 rounded text-xs font-bold">Cancel</button>
               <button onClick={state.ui.confirmModal.onConfirm} className="px-4 py-1.5 bg-amber-600 text-white rounded text-xs font-bold">Confirm Action</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {active === "copilot" && !assistantFull && (
+        <aside className="assistant-drawer" role="dialog" aria-label="Lab Assistant">
+          <div className="assistant-drawer-head">
+            <strong>Lab Assistant</strong>
+            <span>
+              <button type="button" className="chrome-button" onClick={() => setAssistantFull(true)}>Full view</button>
+              <button type="button" className="chrome-button" aria-label="Close Lab Assistant" onClick={closeAssistant}><X size={16} /></button>
+            </span>
+          </div>
+          <div role="tablist" aria-label="Lab Assistant sections" className="assistant-tabs">
+            {([["assistant","Assistant"],["glossary","Glossary"],["procedure","Procedure"],["videos","Videos"]] as const).map(([id,l]) => (
+              <button key={id} role="tab" aria-selected={assistantTab === id} className={assistantTab === id ? "is-active" : ""} onClick={() => setAssistantTab(id)}>{l}</button>
+            ))}
+          </div>
+          <div className="assistant-drawer-body">
+            {assistantTab === 'assistant' && <LabCopilot state={state} dispatch={dispatch} validationResult={validationResult} f0={f0} />}
+            {assistantTab === 'glossary' && <div>{Object.values(GLOSSARY).map((item, i) => (
+              <div key={i} className="bg-zinc-950 border border-zinc-800 p-3 rounded mb-2"><h4 className="font-bold text-sky-300 mb-1">{item.title}</h4><p className="text-zinc-300 text-sm leading-relaxed">{item.desc}</p></div>))}</div>}
+            {assistantTab === 'procedure' && <div>{PROCEDURE_STEPS.map((step, i) => (
+              <div key={i} className="flex gap-3 bg-zinc-950 border border-zinc-800 p-3 rounded mb-2"><strong>{step.step}</strong><div><h4 className="font-bold text-zinc-100">{step.title}</h4><p className="text-zinc-400 text-sm">{step.desc}</p></div></div>))}</div>}
+            {assistantTab === 'videos' && <div>{TUTORIAL_VIDEOS.map(v => (
+              <button key={v.id} type="button" className="w-full text-left p-3 rounded border border-zinc-800 bg-zinc-950 mb-2" onClick={() => set("ui", { activeVideo: v, videoModal: true })}>
+                <strong className="text-sm">{v.title}</strong><span className="block text-xs text-zinc-400">{v.speaker} · {v.duration}</span></button>))}</div>}
+          </div>
+        </aside>
+      )}
+      {active === "copilot" && assistantFull && (
+        <div className="assistant-fullbar"><button type="button" className="chrome-button" onClick={() => setAssistantFull(false)}>Back to drawer</button>
+        <button type="button" className="chrome-button" onClick={closeAssistant}>Close Lab Assistant</button></div>
+      )}
+      {exportsOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-16 p-4" onClick={e => e.target === e.currentTarget && setExportsOpen(false)}>
+          <div className="exports-panel" role="dialog" aria-modal="true" aria-label="Export / download">
+            <div className="flex items-center justify-between"><h2>Export / download</h2>
+              <button type="button" className="chrome-button" aria-label="Close exports" onClick={() => setExportsOpen(false)}><X size={16} /></button></div>
+            <p className="text-sm text-zinc-400">Every download in one place. Synthetic simulation data only; watermarks and disclosure stay in exported files.</p>
+            {([
+              ["Simulation run records (CSV)", "Simulation Runs · CSV", () => exportCsv()],
+              ["Session bundle (JSON)", "Simulation Runs · JSON bundle, re-importable", () => exportJson()],
+              ["Operations journal (CSV)", "Journal · CSV", () => exportJournalCsv()],
+              ["Operations journal (JSON)", "Journal · JSON", () => exportJournalJson()],
+              ["LOC-1A planning record (JSON)", "LOC-1A Protocol · JSON", () => exportProtocolJson()],
+              ["Provenance manifest (JSON)", "LOC-1A Protocol · JSON", () => exportProtocolManifest()],
+              ["Whitepaper-schema records (JSON)", "LOC-1A Protocol · JSON, schema keys unchanged", () => exportWhitepaperJson()],
+              ["Whitepaper-schema records (CSV)", "LOC-1A Protocol · CSV, schema keys unchanged", () => exportWhitepaperCsv()],
+              ["Readiness quality summary (JSON)", "Simulation Runs · JSON", () => exportQualityJson(state.experiment)],
+              ["Readiness quality results (CSV)", "Simulation Runs · CSV", () => exportQualityCsv(state.experiment)],
+              ["Lab notebook (Markdown)", "Lab Notebook page · .md", () => navigate("notebook")],
+              ["Sweep trace / scope screenshot (PNG, watermarked)", "Frequency Sweep / Oscilloscope pages · PNG", () => navigate("scope")],
+              ["Insights printable report", "Insights page · print/PDF", () => navigate("insights")],
+              ["Overdrive telemetry (CSV)", "Resonance Overdrive page · CSV", () => navigate("overdrive")],
+            ] as [string, string, () => void][]).map(([label, meta, run]) => (
+              <button key={label} type="button" className="exports-row" onClick={() => { run(); setExportsOpen(false); }}>
+                <span>{label}</span><small>{meta}</small>
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -2221,23 +2289,85 @@ function VnaCalibrationModal({ state, dispatch, close }) {
   );
 }
 
-function CommandPalette({ state, dispatch, close, performSweep, exportCsv, exportJson }) {
+function SummaryRow({ page, title, subtitle, status, readout, primaryLabel, onPrimary, children }: any) {
+  const key = `sphere.summary.${page}`;
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem(key) === '1'; } catch { return false; } });
+  const toggle = () => { const next = !open; setOpen(next); try { localStorage.setItem(key, next ? '1' : '0'); } catch { /* ignore */ } };
+  return (
+    <div className="summary-row">
+      <div className="summary-row-head">
+        <div>
+          <h2>{title}</h2>
+          <p>{subtitle}</p>
+          <p className="summary-status"><span aria-hidden="true">{status?.needs ? '△' : '●'}</span> {status?.text}{status?.needs ? ' — Needs Attention' : ''}</p>
+          {readout && <p className="summary-readout">{readout}</p>}
+        </div>
+        <div className="summary-actions">
+          {primaryLabel && <button type="button" className="chrome-button" onClick={onPrimary || toggle}>{primaryLabel}</button>}
+          <button type="button" className="chrome-button" aria-expanded={open} aria-controls={`summary-detail-${page}`} onClick={toggle}>
+            {open ? 'Hide details' : 'Expand details'}
+          </button>
+        </div>
+      </div>
+      {open && <div id={`summary-detail-${page}`} className="summary-detail">{children}</div>}
+    </div>
+  );
+}
+
+function CommandPalette({ state, dispatch, close, performSweep, exportCsv, exportJson, difficulty, chooseDifficulty, navigate, openAssistant, openExports }) {
   const [query, setQuery] = useState("");
   const [sel, setSel] = useState(0);
   const [actionsMod, setActionsMod] = useState<typeof import('./technician/actions') | null>(null);
   const inputRef = useRef(null);
-
   useEffect(() => { inputRef.current?.focus(); }, []);
   useEffect(() => {
     let alive = true;
     import('./technician/actions').then(m => { if (alive) setActionsMod(m); });
     return () => { alive = false; };
   }, []);
-
   const ctx = { getState: () => state, dispatch, helpers: { performSweep, exportCsv, exportJson } };
-  const commands = actionsMod ? actionsMod.paletteEntries(state).map(e => ({
+  const remember = (label: string) => {
+    try {
+      const prev = JSON.parse(localStorage.getItem('sphere.paletteRecents') || '[]');
+      localStorage.setItem('sphere.paletteRecents', JSON.stringify([label, ...prev.filter((x: string) => x !== label)].slice(0, 4)));
+    } catch { /* ignore */ }
+  };
+  const recents: string[] = (() => { try { return JSON.parse(localStorage.getItem('sphere.paletteRecents') || '[]').slice(0, 4); } catch { return []; } })();
+  type Entry = { label: string; group: string; aliases: string; disabled?: boolean; reason?: string; detail?: string; action: () => void };
+  const gotoCommands: Entry[] = PAGE_IDS.map(id => {
+    const locked = !availableAt(difficulty, id);
+    const need = requiredLevel(id);
+    return {
+      label: id === 'copilot' ? 'Open Lab Assistant' : `Go to ${PAGE_LABELS[id]}`,
+      group: 'Jump to Workspace',
+      aliases: `${PAGE_LABELS[id]} ${PAGE_SUBLABELS[id] || ''} ${PAGE_ALIASES[id] || ''}`,
+      detail: locked ? `${PAGE_LABELS[id]} — raise level to ${need}` : (PAGE_SUBLABELS[id] || ''),
+      action: () => { if (locked) chooseDifficulty(need); if (id === 'copilot') openAssistant('assistant'); else navigate(id); },
+    };
+  });
+  const exportCommands: Entry[] = [
+    { label: 'Export / download — all downloads', group: 'Export', aliases: 'download export csv json png report bundle', action: () => openExports() },
+    { label: 'Export simulation run CSV', group: 'Export', aliases: 'download export csv runs records', action: () => exportCsv() },
+    { label: 'Export session bundle JSON', group: 'Export', aliases: 'download export json bundle', action: () => exportJson() },
+  ];
+  const helpCommands: Entry[] = [
+    { label: 'Open Lab Assistant (help)', group: 'Glossary & Help', aliases: 'help assistant copilot dr wire ask', action: () => openAssistant('assistant') },
+    { label: 'Open Glossary', group: 'Glossary & Help', aliases: 'help glossary terms definitions', action: () => openAssistant('glossary') },
+    { label: 'Open Procedure', group: 'Glossary & Help', aliases: 'help procedure manual steps', action: () => openAssistant('procedure') },
+    { label: 'Open Videos', group: 'Glossary & Help', aliases: 'help videos tutorials', action: () => openAssistant('videos') },
+    ...Object.values(GLOSSARY).map((g: any) => ({
+      label: `Glossary: ${g.title}`, group: 'Glossary & Help', aliases: `${g.title} ${g.desc}`,
+      detail: g.desc.slice(0, 140), action: () => openAssistant('glossary'),
+    })),
+    ...Object.values(OVERVIEW_HELP).slice(0, 121).map((g: any) => ({
+      label: `Help: ${g.title}`, group: 'Glossary & Help', aliases: `${g.title} ${g.desc || ''}`,
+      detail: (g.desc || '').slice(0, 140), action: () => { navigate('overview'); },
+    })),
+  ];
+  const actionCommands: Entry[] = actionsMod ? actionsMod.paletteEntries(state).map(e => ({
     label: e.disabled ? `${e.label} — ${e.reason}` : e.label,
-    category: e.category, disabled: e.disabled, reason: e.reason,
+    group: 'Run Safe Simulation Action', aliases: `${e.label} ${e.category}`,
+    disabled: e.disabled, reason: e.reason,
     action: () => {
       const r = actionsMod.execute(ctx, e.id);
       if (r.status === "needs-confirmation") {
@@ -2245,51 +2375,68 @@ function CommandPalette({ state, dispatch, close, performSweep, exportCsv, expor
       } else if (r.status !== "started") dispatch({ type: "ALARM", text: `${e.label}: ${r.reason}`, severity: "warning" });
     },
   })) : [];
-
-  const gotoCommands = PAGE_IDS.map(id => ({ label: `Go to ${PAGE_LABELS[id]}`, category: 'Workspace', disabled: false, reason: '', action: () => dispatch({ type: "SET_UI", patch: { active: id } }) }));
-  const filtered = [...gotoCommands, ...commands].filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
-
+  const all = [...gotoCommands, ...exportCommands, ...actionCommands, ...helpCommands];
+  const q = query.trim().toLowerCase();
+  const fuzzy = (text: string) => { let i = 0; for (const ch of text) { if (ch === q[i]) i++; if (i === q.length) return true; } return q.length === 0; };
+  const matches = (c: Entry) => {
+    if (!q) return true;
+    const hay = `${c.label} ${c.aliases}`.toLowerCase();
+    return q.split(/\s+/).every(tok => hay.includes(tok)) || fuzzy(hay.replace(/\s+/g, ''));
+  };
+  let filtered = all.filter(matches);
+  if (!q && recents.length) {
+    const recentEntries = recents.map(label => all.find(c => c.label === label)).filter(Boolean).map((c: any) => ({ ...c, group: 'Recent' }));
+    filtered = [...recentEntries, ...filtered.filter(c => !recents.includes(c.label))];
+  }
+  const groups = ['Recent', 'Jump to Workspace', 'Run Safe Simulation Action', 'Export', 'Glossary & Help'];
+  const ordered = groups.flatMap(g => filtered.filter(c => c.group === g));
+  const runEntry = (c: Entry) => { if (c.disabled) return; remember(c.label); c.action(); close(); };
   return (
     <div className="fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-20 p-4">
       <div className="bg-zinc-900 border border-zinc-700 rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden font-sans flex flex-col">
         <div className="p-3 border-b border-zinc-800 flex items-center gap-2 bg-zinc-950">
           <Search size={16} className="text-zinc-400" />
           <input
-            ref={inputRef}
-            value={query}
+            ref={inputRef} value={query}
             onChange={e => { setQuery(e.target.value); setSel(0); }}
-            onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowDown') { e.preventDefault(); setSel(v => Math.min(filtered.length - 1, v + 1)); } else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(v => Math.max(0, v - 1)); } else if (e.key === 'Enter') { const c = filtered[sel]; if (c && !c.disabled) { c.action(); close(); } } }}
+            onKeyDown={e => {
+              if (e.key === 'Escape') { e.preventDefault(); close(); }
+              else if (e.key === 'ArrowDown') { e.preventDefault(); setSel(v => Math.min(ordered.length - 1, v + 1)); }
+              else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(v => Math.max(0, v - 1)); }
+              else if (e.key === 'Enter') { const c = ordered[sel]; if (c) runEntry(c); else { openAssistant('assistant'); close(); } }
+            }}
             aria-label="Search commands and workspaces"
-            placeholder="Type a command or search workspace (e.g., 'sweep', 'vacuum', 'vna')..."
-            className="w-full bg-transparent text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none font-mono"
+            placeholder="Search workspaces, commands, glossary… (try 'sweep', 'start guided tour', 'vna')"
+            className="w-full bg-transparent text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
           />
           <button onClick={close} aria-label="Close search" className="text-zinc-300 hover:text-white px-2 py-1 text-xs">Esc</button>
         </div>
-
-        <div className="max-h-[380px] overflow-y-auto p-2 space-y-1">
-          {filtered.length ? filtered.map((c, i) => (
-            <button
-              key={i}
-              disabled={c.disabled}
-              onClick={() => {
-                if (!c.disabled) {
-                  c.action();
-                  close();
-                }
-              }}
-              className={`w-full text-left px-3 py-2 rounded flex justify-between items-center text-xs transition ${i === sel ? "bg-sky-500/20 text-sky-200 " : ""}${c.disabled ? "opacity-40 cursor-not-allowed bg-zinc-950 text-zinc-500" : "hover:bg-sky-500/10 hover:text-sky-300 text-zinc-300"}`}
-            >
-              <span className="font-medium">{c.label}</span>
-              <span className="text-[10px] font-mono bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800 text-zinc-500">{c.category}</span>
-            </button>
-          )) : (
-            <div className="p-8 text-center text-zinc-500 text-xs">No matching commands found.</div>
+        <div className="max-h-[420px] overflow-y-auto p-2 space-y-1" role="listbox" aria-label="Search results">
+          {ordered.length ? groups.map(g => {
+            const rows = ordered.filter(c => c.group === g);
+            if (!rows.length) return null;
+            return (
+              <div key={g}>
+                <div className="nav-group-heading px-2 pt-2">{g}</div>
+                {rows.map(c => {
+                  const i = ordered.indexOf(c);
+                  return (
+                    <button key={`${g}-${c.label}`} role="option" aria-selected={i === sel} disabled={c.disabled}
+                      onClick={() => runEntry(c)}
+                      className={`w-full text-left px-3 py-2 rounded flex justify-between items-center gap-3 text-sm transition ${i === sel ? "bg-sky-500/20 text-sky-200 " : ""}${c.disabled ? "opacity-40 cursor-not-allowed bg-zinc-950 text-zinc-500" : "hover:bg-sky-500/10 hover:text-sky-300 text-zinc-300"}`}>
+                      <span className="font-medium">{c.label}{c.detail ? <small className="block text-zinc-500">{c.detail}</small> : null}</span>
+                      <span className="text-[10px] font-mono bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800 text-zinc-500">{c.group}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          }) : (
+            <div className="p-8 text-center text-zinc-400 text-sm">No workspace, action, or glossary term matches '{query}'. Try searching by concept (e.g., 'vibration', 'clock', 'vacuum', '21 kHz') or press Enter to ask the Lab Assistant.</div>
           )}
         </div>
-
         <div className="bg-zinc-950 p-2.5 border-t border-zinc-800 text-[10px] text-zinc-500 flex justify-between">
-          <span>Use arrow keys / click to select</span>
-          <span>S.P.H.E.R.E. Command Palette</span>
+          <span>Use arrow keys / click to select</span><span>S.P.H.E.R.E. Command Palette</span>
         </div>
       </div>
     </div>
@@ -3518,7 +3665,7 @@ function Dashboard({ state, dispatch, f0, validationResult, sweep, HelpInfo, onS
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-zinc-100 flex items-center">Operator Dashboard <HelpInfo termKey="sphere" /></h1>
+          <h1 className="text-xl font-bold text-zinc-100 flex items-center">Operator Console <HelpInfo termKey="sphere" /></h1>
           <p className="mt-1 text-sm text-zinc-400">At-a-glance facility status, live resonance telemetry, and experiment quick actions.</p>
         </div>
         <div className="flex gap-2">
@@ -3753,7 +3900,7 @@ function Chamber({ state, dispatch, HelpInfo, section = 'twin', setSection, tour
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold flex items-center">Twin Enclosed Platforms (simulated) <HelpInfo termKey="chamber" /></h1>
+        <h1 className="text-xl font-bold flex items-center">Simulated Twin Chambers (3D) <HelpInfo termKey="chamber" /></h1>
         <p className="mt-1 text-sm text-zinc-400">Planned twin identical enclosed double-Faraday vacuum platforms with servo positioning and synchronized measurements. Synthetic simulator, pre-results; no physical facility is represented. Pick a section — only that workspace loads.</p>
       </div>
 
@@ -3868,7 +4015,7 @@ function SpatialField({ state, dispatch, HelpInfo }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold flex items-center">Spatial Field Explorer <HelpInfo termKey="spatial_field" /></h1>
+          <h1 className="text-xl font-bold flex items-center">Spatial Field Analysis <HelpInfo termKey="spatial_field" /></h1>
           <p className="mt-1 text-sm text-zinc-400">Volumetric field visualization mapping measured resonance shifts across X, Y, and Z coordinates.</p>
         </div>
         <div className="flex items-center gap-2">

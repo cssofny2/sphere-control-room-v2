@@ -829,10 +829,10 @@ export const KNOWLEDGE: KBEntry[] = [
  {
   "id": "glossary.spatial_field",
   "source": "MetrologyLabV3.tsx GLOSSARY",
-  "title": "Spatial Field Explorer",
+  "title": "Spatial Field Analysis",
   "keywords": [
    "spatial field",
-   "spatial field explorer"
+   "spatial field analysis"
   ],
   "text": "Volumetric visualization workspace mapping measured resonance shifts, uncertainty, and spatial coverage across X, Y, and Z coordinates."
  },
@@ -1126,7 +1126,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "clockdrift",
    "rubidium clock drift"
   ],
-  "text": "Symptoms: Reference reports unlocked, VNA peak wanders, clock-noise term rises. Fix: Check the Frequency Reference panel and Validation rules; clear the drift fault and confirm lock before measuring."
+  "text": "Symptoms: Reference reports unlocked, VNA peak wanders, clock-noise term rises. Fix: Check the Reference Clock panel and Validation rules; clear the drift fault and confirm lock before measuring."
  },
  {
   "id": "faultcatalog.ldvMisalign",
@@ -1171,9 +1171,9 @@ export const KNOWLEDGE: KBEntry[] = [
  {
   "id": "ov.overview",
   "source": "overview/overviewHelp.ts",
-  "title": "Living Lab Overview",
+  "title": "Start Here & Overview",
   "keywords": [
-   "living lab overview",
+   "start here & overview",
    "overview"
   ],
   "text": "A map of the whole simulated laboratory on one screen. Every box is a piece of equipment, every line is something travelling between them (a timing signal, a radio signal, laser light, data or air), and the colours show what each piece is doing right now. Why it matters: It is the quickest way to see what is ready, what is busy and what is broken before you start a measurement. Try: Click any box to inspect it. Use the checklist lower down to see what is still missing before you can take good data."
@@ -1236,7 +1236,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "live simulation model",
    "live model"
   ],
-  "text": "A single running simulation that every page of the lab reads from. If you change something on the VNA page, this overview updates immediately, because they are looking at the same model. Why it matters: Nothing here is a real measurement. It is a safe practice version of the lab."
+  "text": "A single running simulation that every page of the lab reads from. If you change something on the Frequency Sweep (VNA) page, this overview updates immediately, because they are looking at the same model. Why it matters: Nothing here is a real measurement. It is a safe practice version of the lab."
  },
  {
   "id": "ov.reset_view",
@@ -1546,7 +1546,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "rf output",
    "rf"
   ],
-  "text": "RF stands for radio frequency. When this is ON, the VNA is sending its test signal toward the sample. When it is OFF, nothing is sent and no trace can be drawn. Try: Turn it on from the VNA page."
+  "text": "RF stands for radio frequency. When this is ON, the VNA is sending its test signal toward the sample. When it is OFF, nothing is sent and no trace can be drawn. Try: Turn it on from the Frequency Sweep (VNA) page."
  },
  {
   "id": "ov.calibration",
@@ -1556,7 +1556,7 @@ export const KNOWLEDGE: KBEntry[] = [
    "calibration",
    "calibration"
   ],
-  "text": "A short routine that teaches the VNA to ignore the errors of its own cables and connectors. Without it, the readings include those errors. Why it matters: An uncalibrated VNA can give a believable-looking result that is slightly wrong. Try: Run it from the VNA page. It goes stale after about an hour."
+  "text": "A short routine that teaches the VNA to ignore the errors of its own cables and connectors. Without it, the readings include those errors. Why it matters: An uncalibrated VNA can give a believable-looking result that is slightly wrong. Try: Run it from the Frequency Sweep (VNA) page. It goes stale after about an hour."
  },
  {
   "id": "ov.s11",

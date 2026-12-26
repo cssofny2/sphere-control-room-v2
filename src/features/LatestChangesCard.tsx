@@ -10,7 +10,7 @@ type Props = {
   limit?: number;
 };
 
-/** Compact Operator Dashboard card showing the site version number and latest changes in chronological order. */
+/** Compact Operator Console card showing the site version number and latest changes in chronological order. */
 export const LatestChangesCard = memo(function LatestChangesCard({ onOpenChangelog, limit = 5 }: Props) {
   const latestRelease = useMemo(
     () => getLatestRelease(CHANGELOG_RELEASES, APP_VERSION),

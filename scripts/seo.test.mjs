@@ -53,7 +53,7 @@ assert.ok(/Designed and developed by Michael P\. Goodman/.test(html) && /SPHERE 
 // UI
 {
   const hdr = read('../src/WorkspaceHeader.tsx'), app = read('../src/MetrologyLabV3.tsx'), info = read('../src/siteInfo.ts');
-  assert.ok(hdr.includes('data-app-version') && hdr.includes('VERSION_LABEL')); assert.ok(hdr.indexOf('workspace-logo') < hdr.indexOf('data-app-version'), 'version sits right after the logo');
+  assert.ok(!hdr.includes('data-app-version'), 'Option B: header version removed, footer is sole version link'); assert.ok(app.includes('data-footer-version') && app.includes('APP_VERSION'));
   assert.ok(app.includes('data-app-footer') && app.includes('COPYRIGHT_LINE') && app.includes('AUTHOR')); assert.ok(info.includes('©') && info.includes('All rights reserved'));
-  console.log('PASS header shows the version beside the logo; footer shows copyright and author credit');
+  console.log('PASS footer shows version, copyright and author credit; header version demoted');
 }

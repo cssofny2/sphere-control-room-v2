@@ -394,3 +394,120 @@ html.disp-high-contrast .latest-changes-row { border-color: #a1a1aa; }
 .mobile-link{display:flex;align-items:center;min-height:52px;width:100%;padding:10px 0;border:0;background:none;color:#7dd3fc;font-size:16px;text-align:left;text-decoration:underline;cursor:pointer}
 .mobile-lab footer{color:#8295a9;font-size:13px;text-align:center}
 body:has(.mobile-lab){overflow:auto}
+
+/* Option B preview: calmer chrome, readable nav, 44px targets.
+   Neutral surfaces, high-contrast text, one accent; LEDs static. */
+.workspace-header { min-height: 56px; padding-block: 6px; }
+.workspace-logo-mark { width: 44px; height: 44px; }
+@media (max-width: 1099px) { .workspace-logo-mark { width: 44px; height: 44px; } }
+.workspace-header .chrome-button,
+.workspace-tools-panel > button { min-height: 44px; font-size: 14px; }
+.workspace-header .chrome-button.icon-button { width: 44px; min-width: 44px; }
+.workspace-tools-panel select { min-height: 44px; }
+.header-search-kbd {
+  padding: 2px 6px; border: 1px solid #52687e; border-bottom-width: 2px; border-radius: 4px;
+  background: #0a111b; color: #c9dbe8; font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.workspace-nav { width: 232px; }
+.workspace-nav button { min-height: 44px; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.workspace-nav .text-xs { font-size: 14px; }
+/* Group headings (first div child of each nav group) and the rail title. */
+.workspace-nav .grid > div > div:first-child {
+  font-size: 12px; font-weight: 600; letter-spacing: .06em; color: #a9bccd;
+}
+.workspace-nav > div:first-child > span { font-size: 12px; color: #a9bccd; }
+.nav-sublabel {
+  display: block; font-size: 12px; font-weight: 400; line-height: 1.35; color: #a9bccd;
+}
+/* Calm LEDs: static dots, no glow, no ping — alarm state is carried by text. */
+.workspace-nav button span.rounded-full { box-shadow: none !important; }
+.workspace-nav .animate-ping, .workspace-nav .animate-pulse { animation: none !important; }
+.locked-row {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; width: 100%;
+  padding: 8px 10px; border: 1px solid #2b3b4e; border-radius: 6px;
+  background: #0d141f; color: #a9bccd; font-size: 14px; line-height: 1.4;
+  text-align: left; cursor: not-allowed;
+}
+.locked-row .nav-sublabel { color: #8fa5ba; }
+
+/* Simulation controls card + workspace-depth pill (neutral, high contrast). */
+.sim-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin-bottom: 8px; padding: 8px 12px; border: 1px solid #345066; border-radius: 8px;
+  background: #13222f; color: #e6f0f8; font-size: 14px; line-height: 1.45;
+}
+.sim-controls label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.sim-controls select, .sim-controls button { min-height: 44px; font-size: 14px; }
+.sim-controls select {
+  border: 1px solid #526f85; border-radius: 6px; padding: 6px 8px;
+  background: #0a111b; color: #eef6ff;
+}
+.depth-pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+  padding: 4px 12px; border: 1px solid #526f85; border-radius: 999px;
+  background: #0d1a28; color: #e6f0f8; font-size: 13px; font-weight: 650;
+  line-height: 1.35; white-space: nowrap;
+}
+button.depth-pill { min-height: 44px; cursor: pointer; }
+button.depth-pill:hover, button.depth-pill:focus-visible { border-color: #7dd3fc; background: #16304a; }
+
+/* Assistant drawer + exports panel: calm neutral sheets over the workspace. */
+.assistant-drawer, .exports-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 60;
+  width: min(420px, 100vw); max-width: 100vw; overflow-y: auto;
+  padding: 16px; border-left: 1px solid #435166;
+  background: #101a26; color: #eef4fa; font-size: 14px; line-height: 1.55;
+  box-shadow: -16px 0 42px #000a;
+}
+.assistant-drawer h2, .exports-panel h2 { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+.assistant-drawer p, .exports-panel p { color: #c9dbe8; }
+.assistant-drawer button, .exports-panel button,
+.assistant-drawer select, .exports-panel select,
+.assistant-drawer input, .exports-panel input { min-height: 44px; font-size: 14px; }
+.exports-panel { width: min(480px, 100vw); }
+@media (max-width: 767px) {
+  .assistant-drawer, .exports-panel { width: 100vw; border-left: 0; }
+}
+
+/* Per-page summary row: label/value pairs, wraps instead of clipping. */
+.summary-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px;
+  padding: 10px 12px; border: 1px solid #2b3b4e; border-radius: 8px;
+  background: #0d1622; color: #e6f0f8; font-size: 14px; line-height: 1.45;
+}
+.summary-row > span { color: #a9bccd; }
+.summary-row strong { color: #ffffff; font-weight: 700; }
+.summary-row button { min-height: 44px; font-size: 14px; }
+
+/* Simplified mobile view: first-class full-simulator entry + page links. */
+.mobile-full-button {
+  min-height: 56px; width: 100%; padding: 12px 16px;
+  border: 1px solid #7dd3fc; border-radius: 14px;
+  background: #0c4a6e; color: #ffffff; font-size: 17px; font-weight: 750; cursor: pointer;
+}
+.mobile-full-button:hover, .mobile-full-button:focus-visible { background: #0e5a86; }
+.mobile-nav-links { display: flex; flex-direction: column; }
+.mobile-nav-links .mobile-link { min-height: 52px; }
+.simplified-view-button {
+  position: fixed; left: 12px; bottom: 72px; z-index: 80;
+  min-height: 44px; padding: 10px 16px; border: 1px solid #526f85; border-radius: 999px;
+  background: #101a26; color: #eef4fa; font-size: 14px; font-weight: 650; cursor: pointer;
+  box-shadow: 0 8px 24px #000a;
+}
+.simplified-view-button:hover, .simplified-view-button:focus-visible { border-color: #7dd3fc; background: #16304a; }
+
+/* Reduced motion: nothing in the chrome, drawer, panels or mobile view animates. */
+@media (prefers-reduced-motion: reduce) {
+  .workspace-header *, .workspace-nav *, .assistant-drawer, .assistant-drawer *,
+  .exports-panel, .exports-panel *, .summary-row, .sim-controls, .depth-pill,
+  .mobile-lab *, .simplified-view-button {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}
+.sim-controls [role="group"]{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.sim-controls [role="group"] button{flex:1 1 42%;padding:6px 8px;border:1px solid #345066;border-radius:8px;background:#0c1826;color:#dbeafe;cursor:pointer}
+.sim-controls [role="group"] button.is-active{background:#164e63;border-color:#38bdf8;color:#fff;font-weight:700}
+.depth-pill{display:flex;flex-direction:column;gap:4px}
+.depth-pill select{min-height:44px;font-size:14px}
+.start-here-tours{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}

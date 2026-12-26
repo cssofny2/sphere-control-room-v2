@@ -220,7 +220,7 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
   "title": "Analysis & the null: reading the answer",
   "page": "runs",
   "section": null,
-  "macro": "Macro opens Experiment Runs for analysis of simulated records. Standard physics expects no shift; a null is a publishable answer.",
+  "macro": "Macro opens Simulation Runs for analysis of simulated records. Standard physics expects no shift; a null is a publishable answer.",
   "macroSteps": [
    "Open Runs ledger / repeatability",
    "Planted effect remains OFF"
