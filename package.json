@@ -19,24 +19,24 @@
     "build:history": "node scripts/build-history.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.22.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vercel/analytics": "^2.0.1",
-    "@vitejs/plugin-react": "^6.3.1",
-    "lucide-react": "^1.94.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "recharts": "^3.11.3",
     "tailwindcss": "^4.3.3",
-    "three": "^0.187.0",
-    "zustand": "^5.1.0"
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.4"
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }
