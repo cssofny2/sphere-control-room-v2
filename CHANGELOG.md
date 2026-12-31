@@ -4,6 +4,19 @@ Versions follow semantic versioning. The version lives in `package.json`, is sho
 
 ## [Unreleased]
 
+### Added
+
+- **2026-12-31** — Mission Control (`#/mission`), the new first page for fresh visitors: every simulated instrument on one page as live tiles (twin chambers, VNA sweep, LDV, oscilloscope, reference clock, positioning stage, spatial field, measurement run, disclosure), each tile reading the same live simulator state as its full workspace and opening that workspace on click. One large Power On button runs a visible ten-step self-check (facility power, fault check, clock warm-up and lock, roughing and turbo pump-down, thermal stabilization, VNA calibration, scope self-test, LDV laser, stage homing) driven entirely by real simulator state at 60× simulated time; when every system reads 100% it starts the lab's own one-click measurement macro automatically. Available at every workspace depth; the simplified mobile view links to it. Simulation-only disclosure and the LEVEL 0 · SYNTHETIC · PRE-RESULTS truth pill are shown on the page throughout, and all run data remains SYNTHETIC.
+
+### Fixed
+
+- **2026-12-31** — Left navigation cut off at the bottom on shorter screens: the Simulation Controls card kept its full content height and squeezed the page list to 0 px, leaving the lower navigation entries unreachable. The controls card and the page list now share one scrolling column under the pinned nav header, with compact spacing on short viewports, so every entry is reachable at any height. Plain nav rows also shrank to their text width and wrapped side by side (only locked rows were full-width); all rows are now full-width flex rows like the locked ones.
+
+### Changed
+
+- **2026-12-31** — Fresh visitors now land on Mission Control instead of Start Here & Overview (returning visitors with a saved workspace depth still land on the Operator Console). Start Here & Overview is unchanged and remains in the navigation.
+- **2026-12-31** — SPHERE contact phone in the lab's structured data (`index.html` JSON-LD) and `public/llms.txt` updated from 585-748-0966 to 585-888-0010, the SPHERE Research, LLC line.
+
 ### Changed
 
 - **2026-12-26** — Virtual Lab navigation/UI Option B (quick wins + medium from the Claude/Grok/Antigravity audit synthesis, preview approved by Mike): plain-English page renames with acronym sublabels (Frequency Sweep (VNA), Surface Vibration (LDV), Reference Clock, Start Here & Overview, Operator Console, Simulated Twin Chambers (3D), Lab Assistant), five task groups in navigation, one Simulation Controls card (mode + speed once) with Workspace depth pill, command palette aliases/fuzzy/groups/recents/glossary (e.g. "laser" finds Surface Vibration (LDV)), locked pages visible with switch prompt, Exports index, Glossary/Procedure/Videos/Shortcuts promoted to header, larger type and 44 px targets, fresh visitors land on Start Here at Beginner with no launch modal, Lab Assistant drawer (Assistant/Glossary/Procedure/Videos, `#/copilot` preserved), Simulation Runs / Simulation Readiness Check renames, and summary rows on instrument pages. Simulation-only disclosure wording and all 22 hash routes unchanged; still a Level 0 synthetic pre-results simulator, no apparatus or measurements.

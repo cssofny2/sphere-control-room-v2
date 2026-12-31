@@ -32,7 +32,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outFile = path.join(root, 'src/features/history.json');
 const LAB = 'https://lab.spheredesci.org';
 // Mirror of PAGE_IDS in src/features/route.ts.
-const PAGE_IDS = ['overview', 'dashboard', 'chamber', 'copilot', 'protocol', 'overdrive', 'timeline', 'spatial', 'vna', 'ldv', 'scope', 'clock', 'runs', 'insights', 'notebook', 'training', 'challenges', 'faults', 'learn', 'settings', 'changelog'];
+const PAGE_IDS = ['mission', 'overview', 'dashboard', 'chamber', 'copilot', 'protocol', 'overdrive', 'timeline', 'spatial', 'vna', 'ldv', 'scope', 'clock', 'runs', 'insights', 'notebook', 'training', 'challenges', 'faults', 'learn', 'settings', 'changelog'];
 const HISTORY_COMMIT_PREFIX = 'chore(changelog): update complete history';
 const UNION = process.argv.includes('--union');
 
