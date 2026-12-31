@@ -34,6 +34,7 @@ export default function MobileLab({ onFull, onNavigate }: { onFull: () => void; 
       <p className="mobile-plain"><strong>Simulation only.</strong> No physical apparatus has been built, no experimental measurements have been taken, and every readout is synthetic from stated assumptions. Education, design rehearsal, and analysis testing only; not evidence for or against the hypothesis. Pre-results, $0 raised. Conceived and directed by Mike Goodman; built with artificial intelligence (AI) assistance and human review.</p>
       <button type="button" className="mobile-full-button" onClick={onFull}>Open full simulator</button>
       <nav className="mobile-nav-links" aria-label="Full simulator pages">
+        <button type="button" className="mobile-link" onClick={() => go('mission')}>Mission Control — power on &amp; watch it run</button>
         <button type="button" className="mobile-link" onClick={() => go('overview')}>Start Here &amp; Overview</button>
         <button type="button" className="mobile-link" onClick={() => go('learn')}>Learning Paths</button>
         <button type="button" className="mobile-link" onClick={() => go('overview')}>Help/Glossary</button>

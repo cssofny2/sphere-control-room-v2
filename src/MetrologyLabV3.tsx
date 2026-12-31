@@ -42,6 +42,7 @@ import { createAutosave } from './persistence/autosave';
 import { MAX_RECORDS, mergeRecords } from './persistence/sessions';
 import type { KV } from './persistence/store';
 const LabOverview = lazy(() => import('./overview/LabOverview'));
+const MissionControl = lazy(() => import('./features/MissionControl'));
 const ProtocolWorkspace = lazy(() => import('./protocol/ProtocolWorkspace'));
 const OverdriveWorkspace = lazy(() => import('./overdrive/OverdriveWorkspace'));
 const Scope = lazy(() => import('./features/ScopePanel'));
@@ -102,7 +103,7 @@ import {
   Zap, BookOpen, Book, HelpCircle, X, Info, ShieldCheck, Download, Archive, ListOrdered, Save, BrainCircuit, TimerReset,
   AlertTriangle, Radio, ScanLine, Waves, FlaskConical, Cpu, Award, CheckSquare, FileText,
   Sliders, Disc, Compass, Box, Orbit, Cuboid, Video, PlaySquare, MonitorPlay, Tv, Wrench, Compass as CompassIcon,
-  Search, Command, Filter, Terminal, Layers, FileSpreadsheet, Gauge, SlidersHorizontal, History
+  Search, Command, Filter, Terminal, Layers, FileSpreadsheet, Gauge, SlidersHorizontal, History, Rocket
 } from 'lucide-react';
 
 const ALERT_ALL: AlertKey[] = ["facility", "clock", "vna", "scope", "ldv", "chamber", "pumps", "stage", "experiment", "spatial"];
@@ -250,7 +251,7 @@ const initialState = {
     id: null, active: false, axis: "x", start: -20, stop: 20,
     step: 5, repeats: 3, randomized: true, records: []
   },
-  ui: { active: (typeof window !== "undefined" ? pageFromHash(window.location.hash) : null) ?? ((() => { try { return typeof localStorage !== "undefined" && localStorage.getItem('sphere.difficulty') ? "dashboard" : "overview"; } catch { return "overview"; } })()), difficulty: (() => { try { const l = typeof localStorage !== "undefined" ? localStorage.getItem('sphere.difficulty') : null; return l && ["Beginner","Novice","Advanced","Expert","Full Simulation"].includes(l) ? l : "Beginner"; } catch { return "Beginner"; } })(), modal: null, alarmsOpen: false, helpModal: null, glossaryOpen: false, manualOpen: false, peerModal: false, videoModal: false, activeVideo: TUTORIAL_VIDEOS[0], confirmModal: null, validatorModalOpen: false, wizardOpen: false, cmdPaletteOpen: false, navCollapsed: false, calModalOpen: false },
+  ui: { active: (typeof window !== "undefined" ? pageFromHash(window.location.hash) : null) ?? ((() => { try { return typeof localStorage !== "undefined" && localStorage.getItem('sphere.difficulty') ? "dashboard" : "mission"; } catch { return "mission"; } })()), difficulty: (() => { try { const l = typeof localStorage !== "undefined" ? localStorage.getItem('sphere.difficulty') : null; return l && ["Beginner","Novice","Advanced","Expert","Full Simulation"].includes(l) ? l : "Beginner"; } catch { return "Beginner"; } })(), modal: null, alarmsOpen: false, helpModal: null, glossaryOpen: false, manualOpen: false, peerModal: false, videoModal: false, activeVideo: TUTORIAL_VIDEOS[0], confirmModal: null, validatorModalOpen: false, wizardOpen: false, cmdPaletteOpen: false, navCollapsed: false, calModalOpen: false },
   notebook: [],
   operator: { ...EMPTY_OPERATOR },
   faultDrill: { hiddenKey: null, revealed: false, startedAt: null },
@@ -1472,7 +1473,7 @@ export default function MetrologyLab() {
 
   const navGroups: { group: string; items: [string, string, LucideIcon][] }[] = [
     { group: "Start & Learn", items: [
-      ["overview", PAGE_LABELS.overview, Layers], ["learn", PAGE_LABELS.learn, BookOpen],
+      ["mission", PAGE_LABELS.mission, Rocket], ["overview", PAGE_LABELS.overview, Layers], ["learn", PAGE_LABELS.learn, BookOpen],
       ["training", PAGE_LABELS.training, CheckSquare], ["challenges", PAGE_LABELS.challenges, Award],
       ["faults", PAGE_LABELS.faults, AlertTriangle] ] },
     { group: "Control Room", items: [
@@ -1503,6 +1504,12 @@ export default function MetrologyLab() {
     if (id === 'glossary') { setAssistantTab('glossary'); set("ui", { active: 'copilot' }); setNavDrawerOpen(false); return; }
     if (id !== 'copilot') lastPageRef.current = id;
     set("ui", { active: id }); setNavDrawerOpen(false);
+  };
+  // Tile-style navigation (Mission Control): same behaviour as clicking a locked nav row —
+  // switch the workspace depth to the level the page needs, then go there.
+  const openPage = (id: string) => {
+    if (!availableAt(difficulty, id)) { const need = requiredLevel(id); if (need) chooseDifficulty(need); }
+    navigate(id);
   };
   const openAssistant = (tab: 'assistant'|'glossary'|'procedure'|'videos' = 'assistant') => { setAssistantTab(tab); if (active !== 'copilot') lastPageRef.current = active; set("ui", { active: 'copilot' }); };
   const closeAssistant = () => { setAssistantFull(false); set("ui", { active: lastPageRef.current || 'overview' }); };
@@ -1722,6 +1729,7 @@ export default function MetrologyLab() {
             </button>
           </div>
 
+          <div className="nav-scroll">
           {collapsed && <button type="button" className="chrome-button" aria-label="Simulation Controls" title="Simulation Controls" onClick={() => setNavCompact(false)}>Controls</button>}
           {!collapsed && (
             <div className="sim-controls-wrap">
@@ -1749,7 +1757,7 @@ export default function MetrologyLab() {
               </div>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-2 md:block md:space-y-4 overflow-y-auto flex-1 pr-1">
+          <div className="grid grid-cols-2 gap-2 md:block md:space-y-4 pr-1">
             {visibleNavGroups.map((group, idx) => (
               <div key={idx} className="space-y-1">
                 {!collapsed && <div className="nav-group-heading">{group.group}</div>}
@@ -1785,6 +1793,7 @@ export default function MetrologyLab() {
               </div>
             ))}
           </div>
+          </div>
         </aside>
 
         <section className="workspace-instrument min-w-0 bg-zinc-950 flex flex-col" aria-label="Active instrument workspace" tabIndex={-1}>
@@ -1794,6 +1803,7 @@ export default function MetrologyLab() {
           </div>
           {!availableAt(difficulty, active) && active !== "copilot" && <div role="status" className="rounded border border-amber-700 p-3 text-sm">Showing the {requiredLevel(active)} view for this link. Your level is {difficulty}. <button type="button" className="underline" onClick={() => chooseDifficulty(requiredLevel(active))}>Switch to {requiredLevel(active)}</button></div>}<Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading workspace…</div>}>
           {active === "dashboard" && (difficulty === "Beginner" ? <div className="space-y-4"><div className="beginner-card"><h1>Welcome to the simulator</h1><p>This is a simulation, not physical laboratory equipment. Use the Power button above to start, then open a guided learning path or ask the Lab Assistant for help.</p><div><button className="chrome-button" onClick={() => navigate("learn")}>Open learning paths</button> <button className="chrome-button" onClick={() => navigate("copilot")}>Open Lab Assistant</button></div><p>Change the workspace depth in the sidebar when you are ready for more instruments.</p></div><LatestChangesCard onOpenChangelog={() => navigate("changelog")} /></div> : <><PageAlert k="facility" name="Facility" onGo={navigate} /><Dashboard state={state} dispatch={dispatch} f0={f0} validationResult={validationResult} sweep={performSweep} HelpInfo={HelpInfo} onSaveOperator={saveProfile} onOpenChangelog={() => navigate("changelog")} /></>)}
+          {active === "mission" && <MissionControl state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS }} onOpenPage={openPage} />}
           {active === "overview" && <><div className="start-here-tours" aria-label="Guided tours and tutorial">
             <button type="button" className="tour-launch-card" data-launch-tutorial onClick={startTutorial}><strong>Guided macro tutorial (recommended)</strong><span>12 chapters · plain English + scientific detail · drives the simulated lab</span></button>
             {TOURS.map(t => <button key={t.id} type="button" className="tour-launch-card" data-launch-tour={t.id} onClick={() => startTour(t.id)}><strong>{t.label}</strong><span>{t.duration} · automatic walkthrough with captions</span></button>)}
