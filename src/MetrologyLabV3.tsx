@@ -32,6 +32,9 @@ import { fromTorr, fmtTemperature, getUnits } from './features/units';
 import { useUnits } from './features/useUnits';
 import { TemplatePicker } from './simulation/TemplatePicker';
 import { installDisplaySettings } from './features/displaySettings';
+import AppMenuBar, { type MenuModel } from './features/AppMenuBar';
+import { usePowerOnDriver } from './features/powerOnDriver';
+import { activeFaultKeys } from './features/powerOn';
 import { hashForPage, isEmbed, pageFromHash, shareUrl, PAGE_IDS, PAGE_LABELS, PAGE_SUBLABELS, PAGE_ALIASES } from './features/route';
 import { installModalA11y } from './features/modalA11y';
 import { Announcer } from './features/Announcer';
@@ -1059,6 +1062,9 @@ export default function MetrologyLab() {
         dispatch({ type: "SET_UI", patch: { cmdPaletteOpen: !state.ui.cmdPaletteOpen } });
         return;
       }
+      // Alt+letter belongs to the application menu bar's accelerators (Alt+F, Alt+R, …);
+      // the plain-letter shortcuts below must not also fire on those combinations.
+      if (e.altKey) return;
       if (document.activeElement?.closest('input, textarea, select, button, [role="button"], [role="separator"], [contenteditable="true"]')) return;
 
       if (e.key === ' ') {
@@ -1240,6 +1246,9 @@ export default function MetrologyLab() {
   const recordQuality = !state.experiment.records.length ? "NO DATA" : validationResult.overall;
   // Heavy, animated views get a snapshot that refreshes four times a second instead of on every 50 ms tick.
   const overviewState = useThrottled(state, 250);
+  // One power-on sequence driver for the whole shell: Mission Control's big button and the
+  // menu bar's Run ▸ Power On drive the same bring-up (features/powerOnDriver.ts).
+  const powerDriver = usePowerOnDriver(overviewState, dispatch, WARMUP_SECONDS);
   const recordingState = state.experiment.active ? "RUNNING" : state.experiment.records.length > 0 ? "COMPLETE" : "IDLE";
 
   // Stable identity: a component defined inline would remount (and drop focus) on every 50 ms tick, so clicks and keyboard focus on the ? icon could be lost.
@@ -1592,12 +1601,106 @@ export default function MetrologyLab() {
     if (window.innerWidth < 1100) { setFocusMode(false); setNavDrawerOpen(v => !v); }
     else { setFocusMode(false); setNavCompact(v => !v); }
   };
+  // The header breaker button and the Run menu share this one handler, confirm included.
+  const toggleBreaker = () => {
+    if (state.facility.power) set("ui", { confirmModal: { title: "Open Main Breaker?", desc: "Opening the main breaker will cut AC power to all instruments and reset session state.", onConfirm: () => { dispatch({ type: "POWER", value: false }); set("ui", { confirmModal: null }); } } });
+    else dispatch({ type: "POWER", value: true });
+  };
+  // Menu navigation follows the nav rows exactly: a page locked at the current workspace
+  // depth first switches the depth to the level the page needs, then navigates.
+  const menuNavigate = (id: string) => {
+    const pseudo = id === 'exports' || id === 'glossary';
+    if (!pseudo && !availableAt(difficulty, id)) { const need = requiredLevel(id); if (need) chooseDifficulty(need); }
+    navigate(id);
+  };
+  // Classic desktop menu bar model (File / Edit / Run / Control / Window / Help). Every entry
+  // calls the same handler as the header button, nav row, panel or page control it mirrors —
+  // the menus are an additional navigation path, never a second implementation.
+  const menus: MenuModel[] = [
+    { id: 'file', label: 'File', accel: 'f', items: [
+      { kind: 'item', label: 'Export / Download…', run: () => setExportsOpen(true) },
+      { kind: 'separator' },
+      { kind: 'item', label: 'Run Records (CSV)', run: () => exportCsv() },
+      { kind: 'item', label: 'Session Bundle (JSON)', run: () => { void exportJson(); } },
+      { kind: 'item', label: 'Operations Journal (CSV)', run: () => exportJournalCsv() },
+      { kind: 'item', label: 'Operations Journal (JSON)', run: () => exportJournalJson() },
+      { kind: 'separator' },
+      { kind: 'item', label: 'Import Bundle / CSV…', run: () => menuNavigate('runs') },
+      { kind: 'item', label: 'Printable Report (Insights)…', run: () => menuNavigate('insights') },
+      { kind: 'separator' },
+      { kind: 'item', label: 'Copy Link to This Page', run: () => copyPageLink() },
+    ] },
+    { id: 'edit', label: 'Edit', accel: 'e', items: [
+      { kind: 'item', label: 'Operator Profile…', run: () => setOperatorOpen(true) },
+      { kind: 'separator' },
+      { kind: 'heading', label: 'Workspace depth' },
+      ...DIFFICULTIES.map(level => ({ kind: 'item' as const, label: level, check: 'radio' as const, checked: difficulty === level, run: () => chooseDifficulty(level) })),
+      { kind: 'separator' },
+      { kind: 'heading', label: 'Layout & effects' },
+      { kind: 'item', label: 'Reduce Motion', check: 'checkbox', checked: fx.reduced, run: () => setFx({ ...fx, reduced: !fx.reduced }) },
+      { kind: 'item', label: 'Hide Decorative Effects', check: 'checkbox', checked: fx.hide, run: () => setFx({ ...fx, hide: !fx.hide }) },
+      { kind: 'item', label: 'Compact Layout', check: 'checkbox', checked: !!fx.compact, run: () => setFx({ ...fx, compact: !fx.compact }) },
+      { kind: 'separator' },
+      { kind: 'item', label: 'Display & Units…', run: () => menuNavigate('settings') },
+    ] },
+    { id: 'run', label: 'Run', accel: 'r', items: [
+      powerDriver.running
+        ? { kind: 'item', label: 'Stop Power-On Sequence', run: () => powerDriver.stop() }
+        : { kind: 'item', label: 'Power On — Full Bring-Up & Measurement Run', run: () => powerDriver.start() },
+      { kind: 'item', label: state.facility.power ? 'Open Main Breaker…' : 'Close Main Breaker', hint: 'Space', run: () => toggleBreaker() },
+      { kind: 'separator' },
+      { kind: 'item', label: state.experiment.active ? 'Stop Run' : 'Start Run', hint: 'R', run: () => dispatch({ type: state.experiment.active ? 'STOP_RUN' : 'START_RUN' }) },
+      { kind: 'item', label: 'Run VNA Sweep', hint: 'S', run: () => stableSweep() },
+      { kind: 'item', label: state.experiment.scanPaused ? 'Resume Scan' : 'Pause Scan', disabled: !state.experiment.scanActive, run: () => dispatch({ type: state.experiment.scanPaused ? 'RESUME_SCAN' : 'PAUSE_SCAN' }) },
+      { kind: 'item', label: 'Abort Scan', disabled: !state.experiment.scanActive, run: () => dispatch({ type: 'ABORT_SCAN' }) },
+      { kind: 'separator' },
+      { kind: 'item', label: 'Home Stage', hint: 'H', run: () => dispatch({ type: 'HOME_STAGE' }) },
+      { kind: 'item', label: 'Clear Simulated Faults', disabled: activeFaultKeys(state).length === 0, run: () => dispatch({ type: 'CLEAR_FAILURES' }) },
+    ] },
+    { id: 'control', label: 'Control', accel: 'c', items: [
+      { kind: 'heading', label: 'Operating mode' },
+      ...([["training", "Training"], ["free", "Free Lab"], ["challenge", "Challenge"], ["peer", "Peer Review"]] as const).map(([v, l]) => ({ kind: 'item' as const, label: l, check: 'radio' as const, checked: state.facility.mode === v, run: () => dispatch({ type: 'SET_MODE', mode: v }) })),
+      { kind: 'heading', label: 'Simulation speed' },
+      ...[1, 10, 60].map(v => ({ kind: 'item' as const, label: `${v}×`, check: 'radio' as const, checked: state.facility.speed === v, run: () => set('facility', { speed: v }) })),
+      { kind: 'separator' },
+      { kind: 'item', label: 'Startup Wizard…', run: () => set('ui', { wizardOpen: true }) },
+      { kind: 'item', label: 'Command Palette…', hint: 'Ctrl+K', run: () => set('ui', { cmdPaletteOpen: true }) },
+    ] },
+    { id: 'window', label: 'Window', accel: 'w', items: [
+      ...navGroups.flatMap(group => [
+        { kind: 'heading' as const, label: group.group },
+        ...group.items.map(([id, label]) => ({ kind: 'item' as const, label, check: 'radio' as const, checked: active === id, run: () => menuNavigate(id) })),
+      ]),
+      { kind: 'separator' },
+      { kind: 'item', label: 'Operations Journal', check: 'checkbox', checked: journalOpen && !focusMode, run: () => toggleJournal() },
+      { kind: 'item', label: 'Detailed Telemetry', check: 'checkbox', checked: detailsOpen, run: () => setDetailsOpen(v => !v) },
+      { kind: 'item', label: 'Instrument Focus', check: 'checkbox', checked: focusMode, hint: 'F', run: () => { setFocusMode(v => !v); setNavDrawerOpen(false); } },
+      { kind: 'item', label: 'Fullscreen', check: 'checkbox', checked: fullscreen, run: () => { void toggleFullscreen(); } },
+      { kind: 'item', label: 'Navigation Panel', check: 'checkbox', checked: !collapsed, run: () => toggleNavigation() },
+    ] },
+    { id: 'help', label: 'Help', accel: 'h', items: [
+      { kind: 'item', label: 'Start Here & Overview', run: () => menuNavigate('overview') },
+      { kind: 'item', label: 'Guided Macro Tutorial…', run: () => startTutorial() },
+      { kind: 'heading', label: 'Guided tours' },
+      ...TOURS.map(t => ({ kind: 'item' as const, label: t.label, hint: t.duration, run: () => startTour(t.id) })),
+      { kind: 'separator' },
+      { kind: 'item', label: 'Lab Assistant', run: () => openAssistant('assistant') },
+      { kind: 'item', label: 'Glossary…', run: () => set('ui', { glossaryOpen: true }) },
+      { kind: 'item', label: 'Procedure Manual…', run: () => set('ui', { manualOpen: true }) },
+      { kind: 'item', label: 'Tutorial Videos', run: () => openAssistant('videos') },
+      { kind: 'item', label: 'Keyboard Shortcuts…', hint: '?', run: () => setShortcutsOpen(true) },
+      { kind: 'separator' },
+      { kind: 'item', label: 'About & Disclosure — Readiness Check', run: () => menuNavigate('validation') },
+      { kind: 'item', label: 'Version & Changes', run: () => menuNavigate('changelog') },
+    ] },
+  ];
 
   return (
     <div ref={labRootRef} className={`lab-root workspace-shell ${focusMode ? "workspace-focus" : ""} ${fx.reduced ? "fx-reduced" : ""} ${fx.hide ? "fx-hide" : ""} ${fx.compact ? "density-compact" : ""} bg-[#06080d] font-sans text-zinc-100 selection:bg-sky-500/40`}>
       <style>{TW_FALLBACK}</style>
       <Announcer />
       <ToastHost />
+      <AppMenuBar menus={menus} />
       <aside
         aria-label="Mandatory simulator evidence notice"
         data-evidence-caption
@@ -1615,10 +1718,7 @@ export default function MetrologyLab() {
         onSearch={() => set("ui", { cmdPaletteOpen: true })} onAssistant={() => openAssistant('assistant')}
         onTool={tool => tool === "share" ? copyPageLink() : tool === "shortcuts" ? setShortcutsOpen(true) : tool === "wizard" ? set("ui", { wizardOpen: true }) : openAssistant(tool as any)}
         operator={state.operator} onOperator={() => setOperatorOpen(true)} detailsOpen={detailsOpen} onDetails={() => setDetailsOpen(v => !v)} settings={<FxSettings fx={fx} setFx={setFx} />}
-        onPower={() => {
-          if (state.facility.power) set("ui", { confirmModal: { title: "Open Main Breaker?", desc: "Opening the main breaker will cut AC power to all instruments and reset session state.", onConfirm: () => { dispatch({ type: "POWER", value: false }); set("ui", { confirmModal: null }); } } });
-          else dispatch({ type: "POWER", value: true });
-        }}
+        onPower={toggleBreaker}
       />
       <div className="workspace-status" role="region" aria-label="Essential laboratory status">
         <AlertStrip state={state} onOpen={() => navigate("overview")} />
@@ -1803,7 +1903,7 @@ export default function MetrologyLab() {
           </div>
           {!availableAt(difficulty, active) && active !== "copilot" && <div role="status" className="rounded border border-amber-700 p-3 text-sm">Showing the {requiredLevel(active)} view for this link. Your level is {difficulty}. <button type="button" className="underline" onClick={() => chooseDifficulty(requiredLevel(active))}>Switch to {requiredLevel(active)}</button></div>}<Suspense fallback={<div className="p-4 text-xs text-zinc-400">Loading workspace…</div>}>
           {active === "dashboard" && (difficulty === "Beginner" ? <div className="space-y-4"><div className="beginner-card"><h1>Welcome to the simulator</h1><p>This is a simulation, not physical laboratory equipment. Use the Power button above to start, then open a guided learning path or ask the Lab Assistant for help.</p><div><button className="chrome-button" onClick={() => navigate("learn")}>Open learning paths</button> <button className="chrome-button" onClick={() => navigate("copilot")}>Open Lab Assistant</button></div><p>Change the workspace depth in the sidebar when you are ready for more instruments.</p></div><LatestChangesCard onOpenChangelog={() => navigate("changelog")} /></div> : <><PageAlert k="facility" name="Facility" onGo={navigate} /><Dashboard state={state} dispatch={dispatch} f0={f0} validationResult={validationResult} sweep={performSweep} HelpInfo={HelpInfo} onSaveOperator={saveProfile} onOpenChangelog={() => navigate("changelog")} /></>)}
-          {active === "mission" && <MissionControl state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS }} onOpenPage={openPage} />}
+          {active === "mission" && <MissionControl state={overviewState} dispatch={dispatch} quality={recordQuality} reduced={FX.reduced || FX.hide} lab={{ getSubsystemVisualState, visualToken, fmtPressure: fmtPressureShown, WARMUP_SECONDS }} onOpenPage={openPage} driver={powerDriver} />}
           {active === "overview" && <><div className="start-here-tours" aria-label="Guided tours and tutorial">
             <button type="button" className="tour-launch-card" data-launch-tutorial onClick={startTutorial}><strong>Guided macro tutorial (recommended)</strong><span>12 chapters · plain English + scientific detail · drives the simulated lab</span></button>
             {TOURS.map(t => <button key={t.id} type="button" className="tour-launch-card" data-launch-tour={t.id} onClick={() => startTour(t.id)}><strong>{t.label}</strong><span>{t.duration} · automatic walkthrough with captions</span></button>)}

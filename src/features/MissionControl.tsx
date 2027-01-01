@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React from 'react';
 import {
   Activity, Box, CheckCircle2, Circle, FlaskConical, Gauge, Loader2, Power,
   ScanLine, ShieldCheck, Square, Thermometer, TimerReset, Waves, Wind, XCircle,
 } from 'lucide-react';
 import { Sparkline } from './UiBits';
-import { buildPowerOnSteps, powerOnProgress } from './powerOn';
+import type { PowerOnDriver } from './powerOnDriver';
 import './mission.css';
 
 /* Mission Control: every simulated instrument on one page, plus the one big power-on button.
@@ -27,9 +27,9 @@ type Props = {
   quality: string;
   reduced: boolean;
   onOpenPage: (id: string) => void;
+  /** The shell-owned power-on sequence driver (features/powerOnDriver.ts), shared with the menu bar. */
+  driver: PowerOnDriver;
 };
-
-type Phase = 'idle' | 'bringup' | 'measuring' | 'blocked' | 'complete';
 
 const pct = (v: number) => `${Math.round(Math.min(1, Math.max(0, v)) * 100)}%`;
 
@@ -42,84 +42,14 @@ function StatusDot({ token }: { token: any }) {
   );
 }
 
-export default function MissionControl({ state, dispatch, lab, quality, onOpenPage }: Props) {
-  const steps = useMemo(() => buildPowerOnSteps(lab.WARMUP_SECONDS), [lab.WARMUP_SECONDS]);
-  const [phase, setPhase] = useState<Phase>('idle');
-  const [stepIdx, setStepIdx] = useState(0);
-  const stepSince = useRef(0);
-  const appliedStep = useRef(-1);
-  const prevSpeed = useRef<number | null>(null);
+export default function MissionControl({ state, lab, quality, onOpenPage, driver }: Props) {
+  // The sequence itself lives in the shell-owned driver (features/powerOnDriver.ts) so the
+  // application menu bar's Run ▸ Power On drives the exact same bring-up as this page's button.
+  const { steps, phase, stepIdx, overall, start, stop } = driver;
 
   const s = state;
-  const overall = powerOnProgress(steps, s);
   const macro = s.macro || { status: 'idle', message: '' };
   const exp = s.experiment || {};
-  const running = phase === 'bringup' || phase === 'measuring';
-
-  const restoreSpeed = () => {
-    if (prevSpeed.current !== null && s.facility.speed !== prevSpeed.current) {
-      dispatch({ type: 'PATCH', domain: 'facility', patch: { speed: prevSpeed.current } });
-    }
-    prevSpeed.current = null;
-  };
-
-  const start = () => {
-    if (running) return;
-    prevSpeed.current = s.facility.speed;
-    // 60x simulated time makes the warm-up, pump-down and thermal settle watchable in seconds.
-    dispatch({ type: 'PATCH', domain: 'facility', patch: { speed: 60 } });
-    appliedStep.current = -1;
-    setStepIdx(0);
-    setPhase('bringup');
-  };
-
-  const stop = () => {
-    if (phase === 'measuring') dispatch({ type: 'CANCEL_MACRO' });
-    restoreSpeed();
-    setPhase('idle');
-  };
-
-  // Bring-up driver: apply each step's real actions once, then advance only when live state
-  // confirms the step is done (with a short dwell so the sequence stays readable).
-  useEffect(() => {
-    if (phase !== 'bringup') return;
-    const step = steps[stepIdx];
-    if (!step) { setPhase('measuring'); return; }
-    if (appliedStep.current !== stepIdx) {
-      appliedStep.current = stepIdx;
-      stepSince.current = Date.now();
-      step.apply(dispatch);
-      return;
-    }
-    if (step.progress(s) >= 1 && Date.now() - stepSince.current > 400) {
-      if (stepIdx + 1 < steps.length) setStepIdx(stepIdx + 1);
-      else {
-        // Everything reads 100%: start the lab's own one-click measurement run.
-        dispatch({ type: 'START_MACRO' });
-        setPhase('measuring');
-      }
-    }
-  }, [phase, stepIdx, s, steps, dispatch]);
-
-  // Follow the macro the shell is driving: blocked, completed, or cancelled elsewhere.
-  // ('idle' is not a signal here: the state prop is throttled, so the first measuring
-  // render can still show the pre-START_MACRO macro while the run is already starting.)
-  useEffect(() => {
-    if (phase !== 'measuring') return;
-    if (macro.status === 'blocked') { setPhase('blocked'); restoreSpeed(); }
-    else if (macro.status === 'completed') { setPhase('complete'); restoreSpeed(); }
-    else if (macro.status === 'cancelled') { setPhase('idle'); restoreSpeed(); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, macro.status]);
-
-  // If the main breaker is opened from the header mid-sequence, fall back to idle.
-  // Only a real on->off transition counts: at sequence start the breaker is still off
-  // until the facility step's own POWER dispatch lands in the next state update.
-  const lastPower = useRef(false);
-  useEffect(() => {
-    if ((phase === 'bringup' || phase === 'measuring') && lastPower.current && !s.facility.power) setPhase('idle');
-    lastPower.current = s.facility.power;
-  }, [s.facility.power, phase]);
 
   const scanPct = exp.scanActive ? Math.round((exp.scanProgress || 0) * 100) : null;
   const ldvPct = s.ldv.scanActive ? Math.round((s.ldv.scanProgress || 0) * 100) : null;
