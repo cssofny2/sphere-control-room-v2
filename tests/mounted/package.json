@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "jsdom": "31.0.1"
+    "jsdom": "31.3.0"
   }
 }
